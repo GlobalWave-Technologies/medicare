@@ -7,9 +7,9 @@ Release candidate: Step 14, acceptance completed 4 November 2026; updated for ad
 Sign in with your assigned account; there is no role chooser. Administrators and Records Officers register patients, manage patient details, admit patients and change rooms. Medical Officers register and admit patients, change rooms, write clinical records and medication orders, and are the only staff who can discharge. An Administrator account does not grant clinical-record access. Roles are shown as Administrator, Records Officer and Medical Officer everywhere. Administrators manage staff accounts in **Staff & Access**; ask one of them for a new account, a role change, a new password if you forget yours, or to sign you out after a lost device.
 
 **Your first sign-in:** the password an administrator gives you is temporary. When you sign in with
-it, Medicare shows **Change your temporary password** before anything else:
+it, OsagyefoCare shows **Create your new password** before anything else:
 
-1. Enter the temporary password as your current password.
+1. Enter the temporary password in **Temporary password**.
 2. Choose your own password and type it twice.
 3. Select **Change password**.
 
@@ -17,17 +17,17 @@ You are then signed out and sign in again with your new password. The same happe
 administrator resets your password. There is no way to skip this step; **Sign out** is the only
 other choice.
 
-**If you forget your password,** select **Forgot your password?** on the sign-in page and contact
-your system administrator. They reset it and give you a new temporary password through the
+**If you forget your password or cannot sign in,** select **Need help signing in?** on the sign-in
+page and contact your system administrator. They reset it and give you a new temporary password through the
 hospital's approved channel.
 
-**Install Medicare (optional):** after your first sign-in with your own password, Medicare offers
+**Install OsagyefoCare (optional):** after your first sign-in with your own password, OsagyefoCare offers
 to add itself to the device so it opens in its own window.
 
-- Choose **Install Medicare** or **Not now**. Either way you go straight to your work.
-- You can install later from **Install Medicare** in the menu, where your browser supports it.
+- Choose **Install OsagyefoCare** or **Not now**. Either way you go straight to your work.
+- You can install later from **Install OsagyefoCare** in the menu, where your browser supports it.
 - On iPhone or iPad, use **Share** › **Add to Home Screen** › **Add**.
-- Medicare needs a network connection: it keeps no records on the device, and shows "Medicare
+- OsagyefoCare needs a network connection: it keeps no records on the device, and shows "OsagyefoCare
   needs a network connection to access hospital records." when it is offline.
 - When an update is available, a small notice offers **Refresh when safe**. Save or close any open
   form first.
@@ -38,13 +38,13 @@ Repeated failed sign-in attempts are temporarily limited (10 failures in 15 minu
 
 The menu lists only the workspaces your role can use. Medical Officers see Overview, Patients, Medical Records and Notifications. Records Officers see Overview, Patients, Notifications and Reports. Administrators see Overview, Patients, Staff & Access, Notifications and Reports. Choosing a workspace from the menu always returns to its main list. Your name and role are shown at the bottom of the menu. Under **Theme**, just above your name, choose **Light**, **Dark** or **System** (follows your device's setting). The same choice is on the sign-in screen. It applies at once and is remembered on this device only; it is a display setting and stores nothing about you.
 
-Everyone starts on **Overview**, which shows the figures for their own role. **Reports** (administrators and Records Officers) shows activity over a chosen period. Report exports, printing and downloads are not available in this release; do not promise them to staff or customers.
+Everyone starts on **Overview**, which shows the figures for their own role. **Reports** gives administrators and Records Officers the patient register, admissions and discharges, and the management report, each with PDF and CSV downloads; Medical Officers find their clinical reports there.
 
 ## Patients
 
 Search for an existing patient before registering another (you can type the full name, part of it, or part of the patient number): a patient keeps one record for life, and each hospital stay is added to it. Check the patient number, name and date of birth before admitting or entering clinical information. Registration asks for names and date of birth; phone numbers are no longer collected. The duplicate warning needs a phone number, so it rarely appears now: searching first is what prevents duplicates. Never alter identifying details just to bypass a duplicate warning. Report suspected duplicate patients to the records office.
 
-**Patients** has three views: **All patients**, **Currently admitted** and **Discharged**. Use **Register patient** to add someone (the record only), or **Register & admit** to save the record and go straight on to the room. If a name is missing, the field is marked and the cursor moves to it.
+**Patients** has three views: **All patients**, **Currently admitted** and **Discharged**. Use **Register patient** to add someone (the record only), or **Register & admit** to save the record and go straight on to the room. Choose the patient's **Sex** (Male or Female); it is required for every new patient. If a name or the sex is missing, the field is marked and the cursor moves to it. Patients registered before Sex was recorded show **Not recorded**: administrators and Records Officers can record it with **Edit details** when the patient is next seen. Never guess it.
 
 Lists show the first part of each patient number (for example PT-5FD1FD28…); hover over it to see the whole number, and search accepts any part of it. The patient record shows the full number with a **Copy patient number** button. Dates of birth are written out in full (for example 8 September 1968) so they cannot be misread.
 
@@ -65,7 +65,7 @@ Appointments are no longer used. Care is recorded per hospital stay (an **admiss
 
 ## Clinical records (Medical Officers)
 
-**Medical Records** lists the patients currently admitted. Open a patient's medical record and select **New clinical record**; new records can only be written during an admission, and they start in the patient's current room. Save a draft, refresh and reopen it to verify important entries. Complaints, diagnoses and medications are kept in the order you enter them, so list the principal diagnosis first. Check patient identity again before finalizing.
+**Medical Records** lists the patients currently admitted. Open a patient's medical record and select **New clinical record**; new records can only be written during an admission, and they start in the patient's current room. Save a draft, refresh and reopen it to verify important entries. Choose each presenting complaint from the complaint list: type part of it under **Add a complaint** and choose it (several can be chosen; remove one with its **×** button). If a complaint is missing, select **Add “…” to catalog**, check the name and select **Save complaint**: it is added and chosen, and nothing else in the record changes. If it is already in the list you are offered **Use …**; if it was deactivated, contact an administrator. Complaints, diagnoses and medications are kept in the order you enter them, so list the principal diagnosis first. Check patient identity again before finalizing.
 
 Record each medicine in the record's **Medications** section: select **Add medication**, type part of the name and choose it from the list (typing alone does not choose it), then enter the **Strength** (for example 500 mg, optional), **Dose** (for example 1 tablet), **Route**, **Frequency** (choose **Other** to type one that is not listed), **Duration** (optional) and **Instructions** (optional), and select **Add to record**. Each medicine appears as a card with **Edit** and **Remove**. If the same medicine is added twice you are warned; keep both only for separate dosing plans. If the medicine is not available, a Medical Officer may add it to the catalog during prescribing: when nothing matches what you typed, select **Add “…” to catalog** below the field, check the name (spelling and capitals; names cannot be changed later, and strength or dose go on the order, not in the name) and select **Save medication**. The medicine is added and chosen for the order, and you continue with its dose, route and frequency; nothing else in the record changes. If it is already in the list you are offered **Use …**; if it was deactivated, the message asks you to contact an Administrator, because Administrators retain control over deactivation and reactivation. Medications can be changed while the record is a draft and become permanent when it is finalized. The medical record lists every medication ordered during the admission, and each patient has a full medication history.
 
@@ -106,7 +106,18 @@ Administrators can send a **New broadcast** to all active staff or to one role. 
 
 **Overview** starts with four cards for today: **Currently admitted**, **Admissions today**, **Discharges today**, and **Total patients** (administrators and Records Officers) or **My unfinished records** (Medical Officers: your drafts, which must be finalized before discharge). Below is the **Admissions and discharges** chart for the whole hospital: choose **Last 7 days**, **Last 30 days** or **This month**. The solid line with dots is admissions and the dashed line with squares is discharges; point at a day, or select the chart and use the arrow keys, to see that day's numbers, or select **Show data table**. Then come the most recent admissions (and, for administrators and Records Officers, discharges). The figures update by themselves every minute while the Overview is open; select **Refresh** for them at once. **Register patient** at the top opens registration straight away. Days are UTC calendar days, as in Reports.
 
-**Reports** lets administrators and Records Officers review **Patient registrations** and **Admissions and discharges**. Choose a reporting period and how to group it (day, week or month), then select **Apply**. Reporting dates are UTC calendar dates: around midnight, "today" may differ from your local date. Weeks start on Monday, and the first and last week or month can be partial. Admissions are counted by admission time and discharges by discharge time, so one stay can appear in two periods. A period with no activity is a valid result, not an error. Reports never include clinical notes, diagnoses, rooms or patient names.
+**Reports** lets administrators and Records Officers review the **Patient register** and **Admissions and discharges**. Choose a reporting period and how to group it (day, week or month), then select **Apply**. Reporting dates are Ghana calendar dates and times are Ghana time (GMT). Weeks start on Monday, and the first and last week or month can be partial. Admissions are counted by admission time and discharges by discharge time, so one stay can appear in two periods. A period with no activity is a valid result, not an error. Reports never include clinical notes, diagnoses, rooms or patient names.
+
+Below the summary of each tab is the detailed list:
+
+- **Patient register:** every patient registered in the period with patient number, name, sex, date of birth, age (babies in days or months), registration date and whether they are currently admitted. Filter by sex (including Not recorded), admission status or a name or patient number, then **Apply filters**.
+- **Admissions register:** one row per admission, with room, admission and discharge times, length of stay and status. Choose **Admitted in this period**, **Discharged in this period** or **Currently admitted**, and filter by status, sex, room or a name or number. A patient who returns is a new admission, not a new patient. Discharge notes are clinical and are never shown here.
+
+**Download PDF** (for reading and printing) or **Download CSV** (for Excel) gives every row that matches, not just the page on screen. While the file is made the page says **Preparing report…**. A PDF holds up to 2,000 rows and a CSV up to 5,000: for a longer list, narrow the filters (or use the CSV). These files name patients: they are **confidential** and say so on every page. Keep them only as long as needed, never email them outside the hospital's approved channels, and delete copies you no longer need. Every download is recorded for security.
+
+**Clinical reports (Medical Officers):** **Reports** shows **Clinical activity**, the finalized clinical records written in the period (everyone's or **My records**), with a CSV summary (patient, Medical Officer, complaints, diagnoses and medicines; never clinical notes). To export a patient's clinical documentation as a PDF, open their medical record: **Export PDF** on a finalized record, **Export admission report** on an admission, or **Export clinical history** for a period you choose. Only finalized records are exported; drafts never are. The PDF is confidential medical information.
+
+The **Management report** tab summarises a period for meetings and planning: patients registered, admissions, discharges, clinical records written and patients currently admitted; Male / Female / Not recorded counts with their shares; the most common complaints (as recorded, never turned into diagnoses); and the admissions and discharges trend. Choose a period (**This month** is offered too), select **Apply**, then **Download PDF** (for reading, printing and meetings) or **Download CSV** (for Excel). The file is named after the period, for example `osagyefocare-management-report-2026-11.pdf` for November. It contains counts only, but treat it as hospital information all the same.
 
 ## Staff Activity (administrators)
 

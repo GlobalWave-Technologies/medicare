@@ -9,7 +9,11 @@ import { localTimezone } from '../../lib/time'
 import { ClinicalDialog } from './ClinicalDialog'
 import { ClinicalFeedback } from './ClinicalFeedback'
 import { canAddToCatalog } from '../medications/catalog-utils'
+import { sexLabel } from '../patients/patient-utils'
 import { MedicationOrders } from './MedicationOrders'
+import { ComplaintPicker } from './ComplaintPicker'
+import { complaintsApi } from '../../api/complaints'
+import { useCatalogOptions } from '../catalogs/useCatalogOptions'
 import { canEditDraft, clinicalFormValues, clinicalInput, hasClinicalAccess, validateClinical } from './clinical-utils'
 
 export type AdmissionContext = { id: string; admissionNumber: string; roomNumber?: string }
@@ -24,6 +28,8 @@ function Editor({ user, patient, admission, encounter, onClose, onSaved }: Props
   const [initial] = useState(() => clinicalFormValues(encounter, admission?.roomNumber ?? '')), [values, setValues] = useState(initial)
   const [error, setError] = useState<unknown>(), [validation, setValidation] = useState<string | null>(null), [busy, setBusy] = useState(false)
   const pending = useRef(false), nextKey = useRef(31), [keys] = useState(submissionKeys)
+  // Active complaints, loaded once while the editor is open; a Medical Officer may add a missing one.
+  const complaintCatalog = useCatalogOptions(complaintsApi.options), canAdd = canAddToCatalog(user.role)
   // A medication order still being entered counts as unsaved work.
   const [orderOpen, setOrderOpen] = useState(false)
   const dirty = orderOpen || JSON.stringify(values) !== JSON.stringify(initial)
@@ -53,7 +59,7 @@ function Editor({ user, patient, admission, encounter, onClose, onSaved }: Props
   const stay = encounter?.admission ?? admission
   return <ClinicalDialog size="wide" title={encounter ? 'Edit clinical draft' : 'New clinical record'} busy={busy} onClose={close}>
     <form className="clinical-form" noValidate onSubmit={submit}>
-      <p className="modal-lead"><strong>{personName(patient)}</strong> · <PatientNumber value={patient.patientNumber} />{stay && <> · <span className="nowrap">Admission {stay.admissionNumber}</span></>}</p>
+      <p className="modal-lead"><strong>{personName(patient)}</strong>{patient.sex !== undefined && <> · {sexLabel(patient.sex)}</>} · <PatientNumber value={patient.patientNumber} />{stay && <> · <span className="nowrap">Admission {stay.admissionNumber}</span></>}</p>
       <div className="callout tone-info draft-final-guide"><ul>
         <li><strong>Save draft</strong>: the record stays a draft that you can still change.</li>
         <li><strong>Finalize record</strong> (from the saved record, when it is complete): it becomes part of the permanent medical record and can no longer be changed. Corrections are added as amendments.</li>
@@ -66,9 +72,9 @@ function Editor({ user, patient, admission, encounter, onClose, onSaved }: Props
         <div className="clinical-form-grid"><label>Encounter time<input name="occurredAt" type="datetime-local" aria-describedby="clinical-time-help" value={values.occurredAt} onChange={(event) => setValues({ ...values, occurredAt: event.target.value })} /></label>
           <label>Follow-up time (optional)<input name="followUpAt" type="datetime-local" aria-describedby="clinical-time-help" value={values.followUpAt} onChange={(event) => setValues({ ...values, followUpAt: event.target.value })} /></label></div>
         <label>Room (optional)<input name="roomLabel" maxLength={100} value={values.roomLabel} onChange={(event) => setValues({ ...values, roomLabel: event.target.value })} /></label>
-        <section aria-label="Complaints"><h3 id="clinical-complaints" tabIndex={-1}>Complaints</h3><p>Add each presenting complaint separately.</p>
-          {values.complaints.map((item, index) => <div className="clinical-child" key={item.key}><label>Complaint {index + 1}<textarea name={`complaint-${index}`} rows={2} maxLength={200} value={item.description} onChange={(event) => setValues({ ...values, complaints: values.complaints.map((current) => current.key === item.key ? { ...current, description: event.target.value } : current) })} /></label><button type="button" className="button button-ghost" onClick={() => setValues({ ...values, complaints: values.complaints.filter((current) => current.key !== item.key) })}>Remove complaint {index + 1}</button></div>)}
-          <button type="button" className="button button-ghost" disabled={values.complaints.length >= 30} onClick={() => setValues({ ...values, complaints: [...values.complaints, { key: nextKey.current++, description: '' }] })}>Add complaint</button>
+        <section aria-label="Complaints"><h3 id="clinical-complaints" tabIndex={-1}>Complaints</h3><p>Choose each presenting complaint from the complaint list{canAdd ? ' (a missing complaint can be added to it)' : ''}.</p>
+          <ComplaintPicker catalog={complaintCatalog} selected={values.complaints} nextKey={() => nextKey.current++} canAddToCatalog={canAdd} disabled={busy}
+            onChange={(complaints) => setValues((current) => ({ ...current, complaints }))} />
         </section>
         <section aria-label="Notes"><h3 id="clinical-narrative" tabIndex={-1}>Notes</h3>
           {(['historySummary', 'clinicalNotes'] as const).map((key) => <label key={key}>{key === 'historySummary' ? 'History summary' : 'Clinical notes'}<textarea name={key} rows={7} maxLength={20000} aria-describedby="clinical-text-help" value={values[key]} onChange={(event) => setValues({ ...values, [key]: event.target.value })} /></label>)}
@@ -84,7 +90,7 @@ function Editor({ user, patient, admission, encounter, onClose, onSaved }: Props
         <section aria-label="Treatment"><h3 id="clinical-treatment" tabIndex={-1}>Treatment</h3>
           <label>Treatment plan<textarea name="treatmentPlan" rows={5} maxLength={20000} aria-describedby="clinical-text-help" value={values.treatmentPlan} onChange={(event) => setValues({ ...values, treatmentPlan: event.target.value })} /></label>
         </section>
-        <MedicationOrders orders={values.medications} nextKey={() => nextKey.current++} onPendingChange={setOrderOpen} canAddToCatalog={canAddToCatalog(user.role)}
+        <MedicationOrders orders={values.medications} nextKey={() => nextKey.current++} onPendingChange={setOrderOpen} canAddToCatalog={canAdd}
           onChange={(medications) => setValues((current) => ({ ...current, medications }))} />
       </fieldset>
       <div className="modal-footer"><button type="button" className="button button-ghost" disabled={busy} onClick={close}>Cancel</button><button className="button button-primary" disabled={busy}>{busy ? 'Saving draft…' : 'Save draft'}</button></div>

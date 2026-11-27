@@ -170,7 +170,7 @@ These are exactly the server's `statusTransitions`; impossible transitions are n
 shown.
 
 - **Suspend:** warns "{name} will be signed out on all devices and unable to access
-  Medicare until an administrator reactivates the account."
+  OsagyefoCare until an administrator reactivates the account."
 - **Reactivate and Activate:** reviewed with positive styling. Reactivation notes that
   the person is not signed in automatically.
 - **Disable:** a stronger dialog, "Disable account permanently", in danger tone: it
@@ -313,7 +313,7 @@ request ID appears as "Support reference". No mutation is retried automatically.
     instead.
   - **Temporary (Step 18.1):** the password an administrator types, at creation or in Reset or Set
     password, is temporary.
-    - **First sign-in:** the person is held at a "Change your temporary password" screen until
+    - **First sign-in:** the person is held at a "Create your new password" screen until
       they choose their own.
     - **Server enforcement:** the server refuses everything else meanwhile.
     - **Staff detail:** the directory and detail views do not show this state.

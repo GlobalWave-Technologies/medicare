@@ -1,4 +1,4 @@
--- Medicare application runtime role: the exact privileges the API and its maintenance commands use.
+-- OsagyefoCare application runtime role: the exact privileges the API and its maintenance commands use.
 --
 -- Run as the migration/owner identity after every `prisma migrate deploy` (grants on new tables
 -- are not automatic). It is safe to rerun: it revokes everything first, then grants again.
@@ -52,16 +52,16 @@ GRANT USAGE ON SCHEMA public TO :"runtime_role";
 -- Appointment is read-only history: appointments are no longer an application workflow.
 GRANT SELECT ON "StaffUser", "StaffSession", "Patient", "Appointment", "Encounter", "EncounterComplaint",
   "Diagnosis", "MedicationOrder", "EncounterAmendment", "Notification", "NotificationRecipient", "AuditEvent", "IdempotencyRecord",
-  "Admission", "AdmissionRoomHistory", "Medication"
+  "Admission", "AdmissionRoomHistory", "Medication", "Complaint"
   TO :"runtime_role";
 
 -- Rows the application edits: accounts and sessions, demographics, admissions (current room and
 -- the one-way discharge; triggers refuse anything else), closing a room assignment, draft
 -- encounters (finalized ones are refused by trigger), notification read state (set once, by
--- trigger) and the medication catalog (adding, deactivating and reactivating; names are permanent
--- by trigger and entries are never deleted).
+-- trigger) and the medication and complaint catalogs (adding, deactivating and reactivating; names
+-- are permanent by trigger and entries are never deleted).
 GRANT INSERT, UPDATE ON "StaffUser", "StaffSession", "Patient", "Admission", "AdmissionRoomHistory", "Encounter", "NotificationRecipient",
-  "Medication"
+  "Medication", "Complaint"
   TO :"runtime_role";
 
 -- Written once and never changed: audit history, amendments, notifications, retry records, and

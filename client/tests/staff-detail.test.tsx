@@ -135,7 +135,7 @@ it('warns about a self role change and ends the session only after the server ac
 it('confirms a suspension with its sign-out consequence', async () => {
   await open(officer); await click('Suspend account')
   expect(document.getElementById(dialog()!.getAttribute('aria-labelledby')!)?.textContent).toBe('Suspend account')
-  expect(warning()).toBe('Active →to SuspendedRhea Records will be signed out on all devices and unable to access Medicare until an administrator reactivates the account.')
+  expect(warning()).toBe('Active →to SuspendedRhea Records will be signed out on all devices and unable to access OsagyefoCare until an administrator reactivates the account.')
   expect(confirmButton().className).toContain('staff-button-caution')
   await press(confirmButton())
   expect(staffApi.changeStatus).toHaveBeenCalledExactlyOnceWith(officer.id, 'SUSPENDED')

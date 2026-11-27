@@ -46,7 +46,7 @@ const lastUsed = (sessionId: string, minutes: number) => db.staffSession.update(
   data: { createdAt: new Date(Date.now() - 120 * MINUTE), lastActivityAt: new Date(Date.now() - minutes * MINUTE) } })
 const session = (id: string) => db.staffSession.findUniqueOrThrow({ where: { id } })
 // Anything secret, clinical or identifying that must never appear in an activity response.
-const forbidden = /tokenHash|csrf|"password"|passwordHash|ipAddress|userAgent|metadata|requestId|"email"|PT-[0-9A-F]{8}|Private|diagnos|Paracetamol|dose|complaint|clinicalNotes|dischargeNotes|roomNumber|Ward/i
+const forbidden = /tokenHash|csrf|"password"|passwordHash|ipAddress|userAgent|metadata|requestId|"email"|PT-[0-9A-F]{8}|Private|diagnos|Paracetamol|dose|complaint|Menstrual|clinicalNotes|dischargeNotes|roomNumber|Ward/i
 
 beforeAll(async () => {
   hash = await hashPassword(PASSWORD)
@@ -220,10 +220,11 @@ describe('ending sessions', () => {
 describe('the activity list', () => {
   async function clinicalWork() {
     const doctor = actor('DOCTOR_IN_CHARGE'), ro = actor('RECORDS_OFFICER'), tag = randomUUID().slice(0, 8)
-    const patient = (await send('post', '/api/v1/patients', { firstName: 'Private', lastName: `Patient${tag}` }, ro)).body.data.patient
+    const patient = (await send('post', '/api/v1/patients', { firstName: 'Private', lastName: `Patient${tag}`, sex: 'FEMALE' }, ro)).body.data.patient
     const stay = (await send('post', '/api/v1/admissions', { patientId: patient.id, roomNumber: 'Ward Private 9' }, ro)).body.data.admission
     const medicine = await db.medication.findFirstOrThrow({ where: { name: 'Paracetamol' } })
-    const record = (await send('post', '/api/v1/encounters', { admissionId: stay.id, clinicalNotes: 'Private clinical note', complaints: [{ description: 'Private complaint' }],
+    const complaint = await db.complaint.findFirstOrThrow({ where: { name: 'Menstrual Pain' } })
+    const record = (await send('post', '/api/v1/encounters', { admissionId: stay.id, clinicalNotes: 'Private clinical note', complaints: [{ complaintId: complaint.id }],
       diagnoses: [{ description: 'Private diagnosis malaria' }], medications: [{ medicationId: medicine.id, dose: 'Private dose 2 tablets', route: 'Oral', frequency: 'Twice daily' }] }, doctor)).body.data.encounter
     expect((await send('post', `/api/v1/encounters/${record.id}/finalize`, {}, doctor)).status).toBe(200)
     expect((await send('post', `/api/v1/admissions/${stay.id}/discharge`, { dischargeNotes: 'Private discharge note' }, doctor)).status).toBe(200)

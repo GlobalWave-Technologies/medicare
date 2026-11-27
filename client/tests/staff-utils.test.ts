@@ -90,7 +90,7 @@ it.each([
   ['VALIDATION_ERROR', 400, 'Check the details and try again. Some information wasn’t accepted.'],
   ['CSRF_INVALID', 403, 'Your security token needs refreshing. Please try again.'],
   ['AUTHENTICATION_REQUIRED', 401, 'Your session has expired. Sign in again.'],
-  ['INTERNAL_ERROR', 500, 'Medicare could not complete this just now. Please try again in a moment.'],
+  ['INTERNAL_ERROR', 500, 'OsagyefoCare could not complete this just now. Please try again in a moment.'],
 ] as const)('maps %s to a safe message', (code, status, message) => {
   const text = staffError(new ApiError(status, 'Raw server text: duplicate key value violates unique constraint', code, 'req-1'))
   expect(text).toBe(message); expect(text).not.toMatch(/Raw server|constraint|req-1/)

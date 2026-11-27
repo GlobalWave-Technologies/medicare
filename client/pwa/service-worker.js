@@ -1,7 +1,8 @@
-/* Medicare service worker.
+/* OsagyefoCare service worker.
  *
  * It caches only the static application files of one release (the page shell, fingerprinted
- * JavaScript and CSS, icons, manifest, favicon and theme script). It never caches, stores or
+ * JavaScript and CSS, logo, icons, manifest, favicon and theme script). Its cache names keep the
+ * original `medicare-static-` prefix, so earlier releases' caches are still found and removed. It never caches, stores or
  * replays API traffic: patients, appointments, clinical records, notifications, staff, dashboard
  * and report data always come from the network. There is no background sync, no push
  * subscription and no periodic sync. The build writes the release version and file list below.
@@ -19,7 +20,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    // Remove only Medicare's own earlier release caches; never any other cache on the origin.
+    // Remove only this app's own earlier release caches; never any other cache on the origin.
     for (const name of await caches.keys()) {
       if (name.startsWith(PREFIX) && name !== CACHE) await caches.delete(name)
     }

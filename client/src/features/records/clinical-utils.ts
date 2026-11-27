@@ -25,7 +25,8 @@ export const medicationSummary = (order: Partial<Pick<Medication, 'dose' | 'rout
 export type MedicationValues = Record<MedicationField, string> & { key: number; medicationId: string; medicine: string }
 export type ClinicalFormValues = {
   occurredAt: string; followUpAt: string; roomLabel: string; historySummary: string; clinicalNotes: string; treatmentPlan: string
-  complaints: { key: number; description: string }[]; diagnoses: { key: number; description: string; code: string; notes: string }[]
+  // Chosen from the complaint catalog; complaintId is null only for a complaint typed before the catalog.
+  complaints: { key: number; complaintId: string | null; name: string }[]; diagnoses: { key: number; description: string; code: string; notes: string }[]
   medications: MedicationValues[]
 }
 export const emptyMedication = (key: number): MedicationValues => ({ key, medicationId: '', medicine: '', strength: '', dose: '', route: '', frequency: '', duration: '', notes: '' })
@@ -33,7 +34,7 @@ export const emptyMedication = (key: number): MedicationValues => ({ key, medica
 export function clinicalFormValues(encounter?: Encounter, defaultRoom = ''): ClinicalFormValues {
   return { occurredAt: toLocalInput(encounter?.occurredAt ?? new Date().toISOString()), followUpAt: encounter?.followUpAt ? toLocalInput(encounter.followUpAt) : '',
     roomLabel: encounter ? encounter.roomLabel ?? '' : defaultRoom, historySummary: encounter?.historySummary ?? '', clinicalNotes: encounter?.clinicalNotes ?? '', treatmentPlan: encounter?.treatmentPlan ?? '',
-    complaints: encounter?.complaints.map((item, key) => ({ key, description: item.description })) ?? [],
+    complaints: encounter?.complaints.map((item, key) => ({ key, complaintId: item.complaintId, name: item.description })) ?? [],
     diagnoses: encounter?.diagnoses.map((item, key) => ({ key, description: item.description, code: item.code ?? '', notes: item.notes ?? '' })) ?? [],
     medications: encounter?.medications.map((item, index) => ({ key: 1000 + index, medicationId: item.medicationId ?? '', medicine: item.medicine, strength: item.strength ?? '',
       dose: item.dose ?? '', route: item.route ?? '', frequency: item.frequency ?? '', duration: item.duration ?? '', notes: item.notes ?? '' })) ?? [] }
@@ -51,9 +52,12 @@ export function clinicalInput(values: ClinicalFormValues, encounter?: Encounter)
     const value = values[key].trim() || null
     if (!encounter || value !== encounter[key]) result[key] = value
   }
-  const complaints = values.complaints.map(({ description }) => ({ description: description.trim() }))
+  // Compared by catalog entry (or recorded text for an older complaint), so an unchanged set is not resent.
+  const comparable = (items: Array<{ complaintId: string | null; name: string }>) => JSON.stringify(items.map((item) => item.complaintId ?? `typed:${item.name}`))
   const diagnoses = values.diagnoses.map(({ description, code, notes }) => ({ description: description.trim(), code: code.trim() || null, notes: notes.trim() || null }))
-  if (!encounter || JSON.stringify(complaints) !== JSON.stringify(encounter.complaints.map(({ description }) => ({ description })))) result.complaints = complaints
+  if (!encounter || comparable(values.complaints) !== comparable(encounter.complaints.map((item) => ({ complaintId: item.complaintId, name: item.description })))) {
+    result.complaints = values.complaints.map((item) => ({ complaintId: item.complaintId ?? '' }))
+  }
   if (!encounter || JSON.stringify(diagnoses) !== JSON.stringify(encounter.diagnoses.map(({ description, code, notes }) => ({ description, code, notes })))) result.diagnoses = diagnoses
   const medications = medicationInput(values.medications)
   if (!encounter || comparableOrders(medications) !== comparableOrders(encounter.medications)) result.medications = medications
@@ -70,8 +74,11 @@ export function validateClinical(values: ClinicalFormValues, encounter?: Encount
   if (values.roomLabel.length > 100) return 'Room allows up to 100 characters.'
   if ([values.historySummary, values.clinicalNotes, values.treatmentPlan].some((value) => value.length > 20000)) return 'Each clinical text field allows up to 20,000 characters.'
   if (values.complaints.length > 30 || values.diagnoses.length > 30 || values.medications.length > 30) return 'A clinical record allows up to 30 complaints, 30 diagnoses and 30 medication orders.'
-  if (values.complaints.some((item) => !item.description.trim() || item.description.length > 200)) return 'Each complaint needs a description of 1 to 200 characters.'
-  if (new Set(values.complaints.map((item) => item.description.trim())).size !== values.complaints.length) return 'Remove duplicate complaints.'
+  if (input.complaints) {
+    const older = values.complaints.find((item) => !item.complaintId)
+    if (older) return `Remove “${older.name}” (typed before the complaint list) and choose the matching complaint from the list before saving the complaints.`
+  }
+  if (new Set(values.complaints.map((item) => item.complaintId ?? item.name)).size !== values.complaints.length) return 'Remove duplicate complaints.'
   if (values.diagnoses.some((item) => !item.description.trim() || item.description.length > 500 || item.code.length > 64 || item.notes.length > 5000)) return 'Each diagnosis needs a description (up to 500 characters), optional code (64) and optional notes (5,000).'
   if (input.medications) {
     const older = values.medications.find((item) => !item.medicationId)
@@ -80,7 +87,7 @@ export function validateClinical(values: ClinicalFormValues, encounter?: Encount
   }
   const long = values.medications.flatMap((item) => medicationFields.filter((key) => item[key].trim().length > medicationLimits[key]))[0]
   if (long) return `The medication ${medicationLabels[long].toLowerCase()} allows up to ${medicationLimits[long].toLocaleString()} characters.`
-  const texts = [values.roomLabel, values.historySummary, values.clinicalNotes, values.treatmentPlan, ...values.complaints.map((item) => item.description), ...values.diagnoses.flatMap((item) => [item.description, item.code, item.notes]),
+  const texts = [values.roomLabel, values.historySummary, values.clinicalNotes, values.treatmentPlan, ...values.diagnoses.flatMap((item) => [item.description, item.code, item.notes]),
     ...values.medications.flatMap((item) => medicationFields.map((key) => item[key]))]
   if (texts.some((value) => !safeText(value))) return 'Remove unsupported control characters from the text.'
   if (new TextEncoder().encode(JSON.stringify(input)).length > 100 * 1024 - 512) return 'This draft is too long to save in one go. Shorten the content before saving.'
@@ -104,6 +111,8 @@ const errors: Record<string, string> = {
   ADMISSION_NOT_FOUND: 'Admission not found. Refresh the patient record.',
   MEDICATION_NOT_FOUND: 'A chosen medicine is no longer in the medication list. Choose it again from the list.',
   MEDICATION_INACTIVE: 'A chosen medicine has been removed from the medication list and cannot be newly prescribed. Choose another medicine.',
+  COMPLAINT_NOT_FOUND: 'A chosen complaint is no longer in the complaint list. Choose it again from the list.',
+  COMPLAINT_INACTIVE: 'A chosen complaint has been removed from the complaint list and cannot be newly recorded. Choose another complaint.',
   ADMISSION_NOT_CURRENT: 'This admission has been discharged. Clinical records can only be opened on a current admission; earlier records remain readable.',
   ENCOUNTER_REFERENCE_CONFLICT: 'The record reference could not be allocated. Please try again.',
   EMPTY_CLINICAL_RECORD: 'Add a history summary, clinical notes, treatment plan, complaint, diagnosis or medication before finalizing.',

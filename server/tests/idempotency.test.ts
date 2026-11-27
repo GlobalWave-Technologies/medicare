@@ -47,12 +47,14 @@ describe('Idempotency-Key header', () => {
 
 describe('operation fingerprints use accepted, normalized values', () => {
   it('normalizes patient whitespace, phone formatting and empty middle names', () => {
-    const a = patientFingerprint(createPatientSchema.parse({ firstName: ' Ama ', lastName: 'Mensah', middleName: '', phone: '+233 (24) 123-4567' }))
-    const b = patientFingerprint(createPatientSchema.parse({ lastName: 'Mensah', firstName: 'Ama', phone: '00233241234567', dateOfBirth: '' }))
-    expect(a).toEqual(b); expect(a).toEqual({ firstName: 'Ama', middleName: null, lastName: 'Mensah', dateOfBirth: null, phone: '+233241234567' })
+    const a = patientFingerprint(createPatientSchema.parse({ firstName: ' Ama ', lastName: 'Mensah', sex: 'FEMALE', middleName: '', phone: '+233 (24) 123-4567' }))
+    const b = patientFingerprint(createPatientSchema.parse({ lastName: 'Mensah', sex: 'FEMALE', firstName: 'Ama', phone: '00233241234567', dateOfBirth: '' }))
+    expect(a).toEqual(b); expect(a).toEqual({ firstName: 'Ama', middleName: null, lastName: 'Mensah', sex: 'FEMALE', dateOfBirth: null, phone: '+233241234567' })
+    // A different sex is a different registration, never a replay of the first.
+    expect(patientFingerprint(createPatientSchema.parse({ firstName: 'Ama', lastName: 'Mensah', sex: 'MALE' }))).not.toEqual(a)
   })
   it('compares encounter instants, not their offset spelling, and keeps entry order', () => {
-    const input = { admissionId: principal, occurredAt: '2026-11-04T09:00:00Z', complaints: [{ description: 'First' }, { description: 'Second' }] }
+    const input = { admissionId: principal, occurredAt: '2026-11-04T09:00:00Z', complaints: [{ complaintId: '11111111-1111-4111-8111-111111111111' }, { complaintId: '22222222-2222-4222-8222-222222222222' }] }
     const same = encounterFingerprint(createEncounterSchema.parse({ ...input, occurredAt: '2026-11-04T10:00:00+01:00' }))
     expect(encounterFingerprint(createEncounterSchema.parse(input))).toEqual(same)
     expect(same.occurredAt).toBe('2026-11-04T09:00:00.000Z')

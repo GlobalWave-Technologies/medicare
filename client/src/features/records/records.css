@@ -141,6 +141,19 @@
   .medication-add-catalog, .medication-use-existing { width: 100%; }
 }
 
+/* Complaints: chosen complaints as removable chips that wrap, then the search (Phase 19H). */
+.complaint-picker { display: grid; gap: 8px; }
+.complaint-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.complaint-chip { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; min-height: 36px; padding: 4px 4px 4px 12px; border: 1px solid var(--brand-line);
+  border-radius: 999px; background: var(--brand-soft); color: var(--deep); font-size: var(--text-md); font-weight: 600; }
+.complaint-chip > span { min-width: 0; overflow-wrap: anywhere; }
+.complaint-chip.is-legacy { border-style: dashed; border-color: var(--line-strong); background: var(--surface-muted); }
+.complaint-chip-remove { display: grid; flex: none; place-items: center; width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 999px;
+  background: transparent; color: var(--muted); cursor: pointer; }
+.complaint-chip-remove:hover:not(:disabled) { background: var(--surface); color: var(--deep); }
+.complaint-none { margin: 0; }
+.clinical-form .complaint-search-label { margin-top: 4px; }
+
 /* Medication history grouped by admission and clinical record. */
 .medication-history-section { display: grid; gap: 10px; margin-top: 16px; }
 .medication-history-section > h3 { margin: 0; }

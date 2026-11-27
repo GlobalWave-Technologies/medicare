@@ -65,8 +65,9 @@ it('chooses whole-number chart scales and at most four axis labels', () => {
   expect(labelIndexes(0)).toEqual([]); expect(labelIndexes(3)).toEqual([0, 1, 2]); expect(labelIndexes(30)).toEqual([0, 10, 19, 29]); expect(labelIndexes(367)).toEqual([0, 122, 244, 366])
 })
 it('offers only the reports each role may read', () => {
-  expect(reportKinds('ADMIN')).toEqual(['patients', 'admissions']); expect(reportKinds('RECORDS_OFFICER')).toEqual(['patients', 'admissions'])
-  expect(reportKinds('DOCTOR_IN_CHARGE')).toEqual([])
+  expect(reportKinds('ADMIN')).toEqual(['patients', 'admissions', 'management']); expect(reportKinds('RECORDS_OFFICER')).toEqual(['patients', 'admissions', 'management'])
+  // Phase 19I: Medical Officers read clinical activity, never the operational reports.
+  expect(reportKinds('DOCTOR_IN_CHARGE')).toEqual(['clinical'])
 })
 it.each([
   [new ApiError(403, 'Permission denied', 'FORBIDDEN'), 'report', 'You don’t have access to this report.'],

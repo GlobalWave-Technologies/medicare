@@ -60,7 +60,7 @@ function StaffWorkspace({ user, onSessionEnded, onViewActivity }: Props) {
     <section ref={directory} hidden={Boolean(selection)} className="panel staff-workspace" aria-labelledby="staff-directory-title" aria-busy={loading}>
       <div className="staff-header">
         <div><h2 id="staff-directory-title" ref={heading} tabIndex={-1}>Staff directory</h2>
-          <p>Every staff account with access to Medicare, its role and its current status.</p></div>
+          <p>Every staff account with access to OsagyefoCare, its role and its current status.</p></div>
         <div className="staff-toolbar">
           <button type="button" className="button button-ghost" aria-label="Refresh staff directory" disabled={loading} onClick={reload}><RefreshCw size={17} aria-hidden="true" />Refresh</button>
           <button type="button" className="button button-primary" onClick={() => setAdding(true)}><UserPlus size={17} aria-hidden="true" />Add staff member</button>

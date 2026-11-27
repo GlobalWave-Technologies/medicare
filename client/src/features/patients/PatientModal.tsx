@@ -1,7 +1,7 @@
 import { useUnsavedChanges } from '../../components/ui/useUnsavedChanges'
 import { useRef, useState, type FormEvent } from 'react'
 import type { BackendRole } from '../../api/auth'
-import { patientsApi, type Patient } from '../../api/patients'
+import { patientsApi, type Patient, type PatientSex } from '../../api/patients'
 import { submissionKeys } from '../../api/idempotency'
 import { PatientDialog } from './PatientDialog'
 import { PatientFeedback } from './PatientFeedback'
@@ -16,19 +16,21 @@ export function PatientModal({ role, patient, onClose, onCreated }: Props) {
   useUnsavedChanges(dirty)
   const [saving, setSaving] = useState<'register' | 'admit' | null>(null), [error, setError] = useState<unknown>(null)
   const inFlight = useRef(false), [keys] = useState(submissionKeys)
-  // Missing names are marked on the fields themselves, in the app's own style (no browser bubbles).
-  const [missing, setMissing] = useState<{ firstName?: boolean; lastName?: boolean }>({})
+  // Missing names and sex are marked on the fields themselves, in the app's own style (no browser bubbles).
+  const [missing, setMissing] = useState<{ firstName?: boolean; lastName?: boolean; sex?: boolean }>({})
   const close = () => { if (!inFlight.current && (!dirty || window.confirm('Discard unsaved patient changes?'))) onClose() }
   const maxDate = patient ? [todayDate(), patient.createdAt.slice(0, 10)].sort()[0] : todayDate()
   const allowed = patient ? canManagePatients(role) && !patient.archivedAt : canRegisterPatients(role)
   async function save(admitNext: boolean) {
     if (inFlight.current || !allowed) return
-    const invalid = validatePatientForm(values, maxDate)
-    const absent = { firstName: !values.firstName.trim(), lastName: !values.lastName.trim() }
+    // Sex is required for every new registration; an existing patient's "Not recorded" may stay.
+    const invalid = validatePatientForm(values, maxDate, !patient)
+    const absent = { firstName: !values.firstName.trim(), lastName: !values.lastName.trim(), sex: !patient && !values.sex }
     setMissing(absent)
     if (invalid) {
       setError(invalid)
-      if (absent.firstName || absent.lastName) document.getElementById(absent.firstName ? 'patient-first-name' : 'patient-last-name')?.focus()
+      const first = absent.firstName ? 'patient-first-name' : absent.lastName ? 'patient-last-name' : absent.sex ? 'patient-sex-male' : null
+      if (first) document.getElementById(first)?.focus()
       return
     }
     const changes = patient ? changedInput(values, initial) : undefined
@@ -46,15 +48,24 @@ export function PatientModal({ role, patient, onClose, onCreated }: Props) {
   if (!allowed) return null
   const busy = saving !== null
   const change = (key: keyof PatientFormValues, value: string) => { setValues((current) => ({ ...current, [key]: value })); setMissing((current) => ({ ...current, [key]: false })) }
+  const sexOption = (value: PatientSex, label: string) => <label htmlFor={`patient-sex-${value.toLowerCase()}`}>
+    <input type="radio" id={`patient-sex-${value.toLowerCase()}`} name="sex" value={value} checked={values.sex === value} required={!patient}
+      aria-invalid={missing.sex || undefined} onChange={() => change('sex', value)} />{label}</label>
   const missingNote = (key: 'firstName' | 'lastName') => missing[key] && <span id={`patient-${key}-missing`} className="field-error">{key === 'firstName' ? 'Enter the first name.' : 'Enter the last name.'}</span>
   return <PatientDialog title={patient ? 'Edit patient details' : 'Register patient'} busy={busy} onClose={close}>
     <form onSubmit={submit} aria-busy={busy} noValidate>
-      <p className="form-intro">{patient ? 'Permanent identity details. First and last names are required.' : 'First and last names are required. Search Patients first so the same person is not registered twice.'}</p>
+      <p className="form-intro">{patient ? 'Permanent identity details. First and last names are required.' : 'First and last names and sex are required. Search Patients first so the same person is not registered twice.'}</p>
       <fieldset disabled={busy} className="patient-fields">
         <div className="form-grid patient-form-grid">
           <label htmlFor="patient-first-name">First name<input id="patient-first-name" name="firstName" required maxLength={100} aria-invalid={missing.firstName || undefined} aria-describedby={missing.firstName ? 'patient-firstName-missing' : undefined} value={values.firstName} onChange={(e) => change('firstName', e.target.value)} />{missingNote('firstName')}</label>
           <label htmlFor="patient-middle-name">Middle name (optional)<input id="patient-middle-name" name="middleName" maxLength={100} value={values.middleName} onChange={(e) => change('middleName', e.target.value)} /></label>
           <label htmlFor="patient-last-name">Last name<input id="patient-last-name" name="lastName" required maxLength={100} aria-invalid={missing.lastName || undefined} aria-describedby={missing.lastName ? 'patient-lastName-missing' : undefined} value={values.lastName} onChange={(e) => change('lastName', e.target.value)} />{missingNote('lastName')}</label>
+          <fieldset className="wide patient-sex" aria-describedby={[missing.sex ? 'patient-sex-missing' : '', patient && !patient.sex ? 'patient-sex-help' : ''].filter(Boolean).join(' ') || undefined}>
+            <legend>Sex</legend>
+            <div className="patient-sex-options">{sexOption('MALE', 'Male')}{sexOption('FEMALE', 'Female')}</div>
+            {missing.sex && <span id="patient-sex-missing" className="field-error">Choose Male or Female.</span>}
+            {patient && !patient.sex && <small id="patient-sex-help" className="field-helper">Not recorded yet. Choose Male or Female if known; it is never guessed.</small>}
+          </fieldset>
           <label htmlFor="patient-dob">Date of birth (optional)<input id="patient-dob" name="dateOfBirth" type="date" aria-describedby="patient-dob-help" min="0001-01-01" max={maxDate} value={values.dateOfBirth} onChange={(e) => change('dateOfBirth', e.target.value)} /><small id="patient-dob-help" className="field-helper">Leave blank if unknown. Do not estimate a birth date.</small></label>
         </div>
       </fieldset>

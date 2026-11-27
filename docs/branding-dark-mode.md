@@ -1,6 +1,6 @@
 # Branding and dark mode
 
-Medicare uses the hospital's orange-and-white identity in a light theme and a matching
+OsagyefoCare uses the hospital's orange-and-white identity in a light theme and a matching
 dark theme. Both themes come from one set of colour tokens in
 `client/src/styles/App.css`, and every screen uses those tokens. This page records:
 
@@ -8,6 +8,55 @@ dark theme. Both themes come from one set of colour tokens in
 - what was adjusted for accessibility;
 - how the theme preference works;
 - how the themes were checked.
+
+## Name and logo
+
+The product is called **OsagyefoCare** (it was called Medicare until November 2026). The client
+asked for the new name and supplied its logo: the Kwame Nkrumah Hall Infirmary emblem, a black oval
+with a caduceus, "Kwame Nkrumah Hall" in orange, "Infirmary" in white and a stethoscope line.
+
+### Logo
+
+| File | Size | Made from the supplied image | Used for |
+| --- | --- | --- | --- |
+| `client/public/logo.png` | 437 × 324 | The oval cut out of its white background (transparent outside the oval, edge kept just inside the black so no white fringe shows) | The brand in the sidebar, mobile header, sign-in panel and status screens |
+| `client/public/favicon.png` | 64 × 64 | The oval on a transparent square | Browser tab |
+| `client/public/icons/icon-192.png`, `icon-512.png` | 192, 512 | The oval on a transparent square | Installed app (purpose `any`) |
+| `client/public/icons/icon-maskable-512.png` | 512 | The oval on its own black (`#010101`), inside the central safe circle | Android adaptive icons |
+| `client/public/icons/apple-touch-icon.png` | 180 | The oval on its own black | iPhone and iPad home screens |
+
+- **One brand component:** `Brand` (`client/src/components/branding/BrandMarks.tsx`) shows the logo,
+  then "OsagyefoCare" with "Hospital Records" beneath. The logo keeps its proportions (46 px high,
+  38 px in the compact mobile header).
+- **Screen readers:** the logo's text alternative is "Kwame Nkrumah Hall Infirmary", the words it
+  shows.
+- **Dark theme:** the logo's oval is black, so on dark surfaces a faint ring (`--logo-ring`)
+  traces its edge. The light theme needs none.
+- **Offline:** `logo.png` is part of the app shell the service worker keeps, so the sign-in and
+  connection-required screens show it without a network.
+- **Reports:** the management report PDF and CSV say "OsagyefoCare Hospital Records" and download
+  as `osagyefocare-report-<first date>-to-<last date>.pdf|csv`. The PDF has no logo image.
+- **Source image:** the supplied JPEG is 541 × 393 px, so the logo is sharp at the sizes used here
+  but would look soft printed large. Ask the client for a vector or larger original if it is needed
+  on posters or printed forms.
+
+- **Report PDFs (Phase 19I):** every report PDF carries the logo (`server/assets/report-logo.png`, a
+  240 px copy of the same image), "OsagyefoCare Hospital Records" and "Kwame Nkrumah Hall Infirmary",
+  with orange accents. See [reports and secure exports](reports-and-exports.md#pdf-design-and-fonts).
+- **Favicon review (Phase 19I):** the browser-tab and app icons are made from the client's logo only.
+  At 16 px the oval reads as a black mark (the lettering needs 32 px or more); no other emblem was
+  invented. If the client has a simplified authorized emblem (for example the caduceus alone), it would
+  make a clearer tab icon.
+
+### Internal names that stay "medicare"
+
+Only what people see was renamed. Technical names keep `medicare`, because changing them would sign
+everyone out, reset preferences or break deployments: the repository and npm packages
+(`@medicare/client`, `@medicare/server`), the session cookie (`medicare_session`), the database
+names and runtime role (`medicare_runtime`), the service worker's cache prefix
+(`medicare-static-`), browser storage keys, and environment variables. Dated review and acceptance
+records under `docs/` (the final UI/UX reviews and audit, the final release acceptance and the
+release readiness report) describe the product as it was then and still say Medicare.
 
 ## Original palette recovered
 
@@ -78,7 +127,8 @@ The dark theme can use the original primary orange directly. `#f97316` holds dar
 | `--deep` / `--ink` / `--muted` | `#111827` / `#1f2937` / `#4b5563` | Headings / body text / secondary text |
 | `--line` / `--line-strong` / `--field-border` | `#e5e7eb` / `#d1d5db` / `#7c8592` | Dividers / control outlines / field boundaries |
 | `--brand` / `--brand-strong` / `--brand-pressed` | `#c2410c` / `#9a3412` / `#7c2d12` | Primary fill and links / hover / pressed |
-| `--brand-accent` / `--brand-mark` | `#ea580c` / `#f97316` | Marks and charts / logo |
+| `--brand-accent` | `#ea580c` | Marks and charts (the logo's former orange square, `--brand-mark` `#f97316`, was removed with it) |
+| `--logo-ring` | `transparent` (dark theme `#ffffff38`) | A faint ring tracing the logo's black oval on dark surfaces |
 | `--brand-soft` / `--brand-line` | `#fff1e6` / `#fed7aa` | Active navigation, selected choices / their borders |
 | `--focus` | `#9a3412` | Focus ring |
 
@@ -147,7 +197,7 @@ their legend, text summary and data table.
 
 | Setting | Behaviour |
 | --- | --- |
-| **System** (default) | Follows the device's light or dark setting, and switches if that setting changes while Medicare is open |
+| **System** (default) | Follows the device's light or dark setting, and switches if that setting changes while OsagyefoCare is open |
 | **Light** / **Dark** | Applies at once and is remembered in this browser. Device changes are ignored until System is chosen again |
 
 Changing the theme does not reload the page, re-request any data or close an open menu.

@@ -71,7 +71,26 @@ function inEntryOrder<T extends object>(values: T[]) {
   const base = Date.now()
   return values.map((value, index) => ({ ...value, createdAt: new Date(base + index) }))
 }
-const complaintData = (values: NonNullable<UpdateEncounterInput['complaints']>) => inEntryOrder(values.map((v) => ({ description: v.description })))
+type ComplaintValues = NonNullable<UpdateEncounterInput['complaints']>
+// The catalog complaints a complaint set names, share-locked so a concurrent deactivation waits for
+// this write. A new complaint needs an active entry; one already on this draft may stay after it is
+// deactivated, so editing something else never forces a complaint to change.
+async function catalogComplaints(tx: Prisma.TransactionClient, values: ComplaintValues, alreadyRecorded: ReadonlySet<string>) {
+  const ids = [...new Set(values.map((value) => value.complaintId))]
+  if (!ids.length) return new Map<string, string>()
+  const rows = await tx.$queryRaw<Array<{ id: string; name: string; active: boolean }>>`
+    SELECT "id", "name", "active" FROM "Complaint" WHERE "id" IN (${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))}) FOR SHARE`
+  const found = new Map(rows.map((row) => [row.id, row]))
+  for (const id of ids) {
+    const row = found.get(id)
+    if (!row) throw new AppError(404, 'COMPLAINT_NOT_FOUND', 'Complaint not found')
+    if (!row.active && !alreadyRecorded.has(id)) throw new AppError(409, 'COMPLAINT_INACTIVE', 'This complaint is no longer in the catalog')
+  }
+  return new Map(rows.map((row) => [row.id, row.name]))
+}
+// "description" keeps the catalog name as it is now: the record stays readable whatever happens later.
+const complaintData = (values: ComplaintValues, names: ReadonlyMap<string, string>) =>
+  inEntryOrder(values.map((v) => ({ complaintId: v.complaintId, description: names.get(v.complaintId)! })))
 const diagnosisData = (values: NonNullable<UpdateEncounterInput['diagnoses']>) => inEntryOrder(values.map((v) => ({ description: v.description, code: v.code ?? null, notes: v.notes ?? null })))
 type MedicationValues = NonNullable<UpdateEncounterInput['medications']>
 // The catalog entries an order set names, share-locked so a concurrent deactivation waits for this
@@ -102,7 +121,7 @@ export function encounterFingerprint(input: CreateEncounterInput) {
     admissionId: input.admissionId, occurredAt: instant(input.occurredAt), followUpAt: instant(input.followUpAt),
     // Omitted (the admission's room is used) stays distinct from an explicit null: the canonical form drops undefined.
     roomLabel: input.roomLabel, historySummary: input.historySummary ?? null, clinicalNotes: input.clinicalNotes ?? null,
-    treatmentPlan: input.treatmentPlan ?? null, complaints: (input.complaints ?? []).map((value) => value.description),
+    treatmentPlan: input.treatmentPlan ?? null, complaints: (input.complaints ?? []).map((value) => value.complaintId),
     diagnoses: (input.diagnoses ?? []).map((value) => ({ description: value.description, code: value.code ?? null, notes: value.notes ?? null })),
     medications: (input.medications ?? []).map((value) => ({ medicationId: value.medicationId, strength: value.strength ?? null, dose: value.dose,
       route: value.route, frequency: value.frequency, duration: value.duration ?? null, notes: value.notes ?? null })),
@@ -118,14 +137,15 @@ export async function createEncounter(db: PrismaClient, auth: AuthContext, conte
       const occurredAt = input.occurredAt ? new Date(input.occurredAt) : new Date()
       const followUpAt = input.followUpAt ? new Date(input.followUpAt) : null
       validateEncounterTime(occurredAt, followUpAt)
-      const medications = input.medications ?? []
+      const medications = input.medications ?? [], complaints = input.complaints ?? []
       const names = await catalogMedicines(tx, medications, new Set())
+      const complaintNames = await catalogComplaints(tx, complaints, new Set())
       const value = await tx.encounter.create({ data: {
         patientId: admission.patientId, admissionId: admission.id, clinicianId: auth.principal.id, createdById: auth.principal.id,
         // The admission's current room is recorded unless the clinician states another.
         status: 'DRAFT', occurredAt, followUpAt, roomLabel: input.roomLabel === undefined ? admission.roomNumber : input.roomLabel,
         historySummary: input.historySummary ?? null, clinicalNotes: input.clinicalNotes ?? null, treatmentPlan: input.treatmentPlan ?? null,
-        complaints: { create: complaintData(input.complaints ?? []) }, diagnoses: { create: diagnosisData(input.diagnoses ?? []) },
+        complaints: { create: complaintData(complaints, complaintNames) }, diagnoses: { create: diagnosisData(input.diagnoses ?? []) },
         medications: { create: medicationData(medications, names) },
       }, select: encounterDetailSelect })
       await audit(tx, auth, context, value.id, 'MEDICAL_RECORD_CREATED', medications.length > 0)
@@ -178,8 +198,10 @@ export function updateEncounter(db: PrismaClient, auth: AuthContext, context: Au
     await tx.encounter.update({ where: { id }, data })
     // Child replacement is intentional only in drafts, under the parent lock.
     if (input.complaints !== undefined) {
+      const recorded = new Set(value.complaints.flatMap((complaint) => complaint.complaintId ? [complaint.complaintId] : []))
+      const names = await catalogComplaints(tx, input.complaints, recorded)
       await tx.encounterComplaint.deleteMany({ where: { encounterId: id } })
-      await tx.encounterComplaint.createMany({ data: complaintData(input.complaints).map((v) => ({ ...v, encounterId: id })) })
+      await tx.encounterComplaint.createMany({ data: complaintData(input.complaints, names).map((v) => ({ ...v, encounterId: id })) })
     }
     if (input.diagnoses !== undefined) {
       await tx.diagnosis.deleteMany({ where: { encounterId: id } })

@@ -4,7 +4,7 @@ export const presenceLabels: Record<Presence, string> = { ACTIVE_NOW: 'Active no
 export const presenceTones: Record<Presence, string> = { ACTIVE_NOW: 'tone-success', RECENTLY_ACTIVE: 'tone-info', IDLE: 'tone-neutral' }
 export const categoryLabels: Record<ActivityCategory | 'all', string> = {
   all: 'All activity', authentication: 'Sign-in and sign-out', patients: 'Patients', admissions: 'Admissions',
-  clinical: 'Clinical records', staff: 'Staff administration', catalog: 'Medication catalog',
+  clinical: 'Clinical records', staff: 'Staff administration', catalog: 'Catalogs', reports: 'Reports',
 }
 export const activityPeriods: [ActivityPeriod, string][] = [['today', 'Today'], ['last7', 'Last 7 days'], ['last30', 'Last 30 days']]
 

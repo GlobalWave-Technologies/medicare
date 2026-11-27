@@ -83,7 +83,7 @@ it('shows a support reference only for an unexpected sign-in failure, in plain w
   await act(async () => root.render(<Login onLogin={login} />))
   await change('email', 'test@example.test'); await change('password', 'private-password'); await submit()
   const alert = host.querySelector('[role="alert"]')!
-  expect(alert.textContent).toBe('Medicare could not complete this just now. Please try again in a moment.Support reference: req-500')
+  expect(alert.textContent).toBe('OsagyefoCare could not sign you in. Try again. If the problem continues, contact your system administrator.Support reference: req-500')
   expect(host.textContent).not.toContain('internal stack detail'); expect(host.querySelector('.login-user-icon, .login-footer')).toBeNull()
 })
 it('submits credentials once, disables pending controls and clears password on failure', async () => {
@@ -97,7 +97,7 @@ it('submits credentials once, disables pending controls and clears password on f
   expect(host.querySelector('form')?.getAttribute('aria-busy')).toBe('true')
   expect(host.textContent).toContain('Signing in')
   await act(async () => reject(new ApiError(401, 'Do not reveal account details', 'INVALID_CREDENTIALS', 'req-login')))
-  expect(host.querySelector('[role="alert"]')?.textContent).toContain('Invalid email or password.')
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe('The email address or password is incorrect.')
   // A wrong password is an expected answer: no support reference is shown for it.
   expect(host.textContent).not.toContain('req-login')
   expect(host.textContent).not.toContain('Do not reveal account details')

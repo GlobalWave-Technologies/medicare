@@ -3,7 +3,7 @@ import type { Prisma } from '../../generated/prisma/client.js'
 const staffSelect = { id: true, staffNumber: true, firstName: true, lastName: true } as const
 export const admissionSummarySelect = {
   id: true, admissionNumber: true, status: true, roomNumber: true, admittedAt: true, dischargedAt: true,
-  patient: { select: { id: true, patientNumber: true, firstName: true, middleName: true, lastName: true } },
+  patient: { select: { id: true, patientNumber: true, firstName: true, middleName: true, lastName: true, sex: true } },
   admittedBy: { select: staffSelect }, dischargedBy: { select: staffSelect },
 } as const satisfies Prisma.AdmissionSelect
 export const admissionDetailSelect = {
@@ -21,7 +21,7 @@ export function toAdmissionSummary(value: AdmissionSummary) {
     id: value.id, admissionNumber: value.admissionNumber, status: value.status, roomNumber: value.roomNumber,
     admittedAt: value.admittedAt.toISOString(), dischargedAt: value.dischargedAt?.toISOString() ?? null,
     patient: { id: value.patient.id, patientNumber: value.patient.patientNumber, firstName: value.patient.firstName,
-      middleName: value.patient.middleName, lastName: value.patient.lastName },
+      middleName: value.patient.middleName, lastName: value.patient.lastName, sex: value.patient.sex },
     admittedBy: staff(value.admittedBy), dischargedBy: value.dischargedBy ? staff(value.dischargedBy) : null,
   }
 }

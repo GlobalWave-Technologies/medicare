@@ -5,6 +5,7 @@ import { assertPermission, type Permission } from '../../shared/authorization/pe
 import { rangeDto } from './report.dto.js'
 import { DAY_MS, resolveReportRange, type ReportQuery } from './report.validation.js'
 import { admissionActivity, authoredDrafts, currentAdmissions, ownUnreadNotifications, patientActivity, patientSnapshot } from './report.queries.js'
+import { managementReport } from './report.management.js'
 import { staffPresenceCounts } from '../staff-activity/activity.service.js'
 
 const dashboardPermission = { ADMIN: 'DASHBOARD_VIEW_ADMIN', RECORDS_OFFICER: 'DASHBOARD_VIEW_RECORDS',
@@ -53,5 +54,14 @@ export function getAdmissionReport(db: PrismaClient, auth: AuthContext, query: R
     const now = new Date(), range = resolveReportRange(query, false, now), activity = await admissionActivity(tx, range)
     return { generatedAt: now.toISOString(), range: rangeDto(range), snapshot: { currentAdmissions: await currentAdmissions(tx) },
       summary: activity.summary, series: activity.series }
+  })
+}
+// The management report (Phase 19H): the same people may read it as the other operational
+// reports (Administrator and Records Officer). Aggregate counts only, like every report.
+export function getManagementReport(db: PrismaClient, auth: AuthContext, query: ReportQuery) {
+  return reportTransaction(db, auth, async (tx, role) => {
+    assertPermission(role, 'REPORT_OPERATIONAL_VIEW')
+    const now = new Date()
+    return managementReport(tx, resolveReportRange(query, false, now), now)
   })
 }

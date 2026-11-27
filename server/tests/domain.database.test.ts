@@ -59,6 +59,10 @@ describe('migrated relational domain', () => {
       '20261111120100_medication_catalog',
       '20261112090000_staff_activity_enums',
       '20261112090100_staff_session_activity',
+      '20261123090000_complaint_catalog_enums',
+      '20261123090100_complaint_catalog_patient_sex',
+      '20261125090000_report_export_audit',
+      '20261125090100_report_indexes',
     ])
     expect(migrations.every((migration) => migration.finished_at instanceof Date)).toBe(true)
   })
@@ -124,9 +128,13 @@ describe('migrated relational domain', () => {
   })
 
   it('supports multiple complaints and diagnoses per encounter with protected history', async () => {
-    await prisma.encounterComplaint.create({ data: { encounterId, description: 'Synthetic complaint A' } })
-    await prisma.encounterComplaint.create({ data: { encounterId, description: 'Synthetic complaint B' } })
-    await expect(prisma.encounterComplaint.create({ data: { encounterId, description: 'Synthetic complaint A' } })).rejects.toMatchObject({ code: 'P2002' })
+    // Phase 19H: complaints name a catalog entry and keep its exact name.
+    const fever = await prisma.complaint.findFirstOrThrow({ where: { name: 'Fever' } }), headache = await prisma.complaint.findFirstOrThrow({ where: { name: 'Headache' } })
+    await prisma.encounterComplaint.create({ data: { encounterId, complaintId: fever.id, description: 'Fever' } })
+    await prisma.encounterComplaint.create({ data: { encounterId, complaintId: headache.id, description: 'Headache' } })
+    await expect(prisma.encounterComplaint.create({ data: { encounterId, complaintId: fever.id, description: 'Fever' } })).rejects.toMatchObject({ code: 'P2002' })
+    await expect(prisma.encounterComplaint.create({ data: { encounterId, description: 'Typed complaint' } })).rejects.toThrow(/catalog complaint/)
+    await expect(prisma.encounterComplaint.create({ data: { encounterId, complaintId: fever.id, description: 'Pyrexia' } })).rejects.toThrow(/catalog complaint name/)
     await prisma.diagnosis.create({ data: { encounterId, description: 'Synthetic finding A' } })
     await prisma.diagnosis.create({ data: { encounterId, description: 'Synthetic finding B' } })
     expect(await prisma.diagnosis.count({ where: { encounterId } })).toBe(2)
@@ -161,7 +169,7 @@ describe('migrated relational domain', () => {
     await expect(prisma.patient.update({ where: { id: patientId }, data: { createdAt: new Date('1990-01-01') } })).rejects.toThrow()
     const columns = await prisma.$queryRaw<Array<{ data_type: string }>>`
       SELECT data_type FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'createdAt'`
-    expect(columns).toHaveLength(16)
+    expect(columns).toHaveLength(17)
     expect(columns.every((column) => column.data_type === 'timestamp with time zone')).toBe(true)
     const activity = await prisma.$queryRaw<Array<{ table_name: string; data_type: string; is_nullable: string }>>`
       SELECT table_name, data_type, is_nullable FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'lastActivityAt' ORDER BY table_name`

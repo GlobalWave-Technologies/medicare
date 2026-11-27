@@ -100,7 +100,7 @@ it('treats a type-filtered empty unread view as a filter match, not an empty inb
 it('shows a safe retryable list error with the support reference only', async () => {
   vi.mocked(notificationsApi.list).mockRejectedValueOnce(new ApiError(503, 'pool exhausted at db-host:5432', 'SERVICE_UNAVAILABLE', 'req-list-1'))
   await render(inbox())
-  expect(host.querySelector('[role="alert"]')?.textContent).toBe('Medicare could not complete this just now. Please try again in a moment.Support reference: req-list-1')
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe('OsagyefoCare could not complete this just now. Please try again in a moment.Support reference: req-list-1')
   expect(host.textContent).not.toContain('db-host'); expect(host.textContent).not.toMatch(/caught up/)
   await click('Try again'); expect(notificationsApi.list).toHaveBeenCalledTimes(2); expect(items()).toHaveLength(2)
 })

@@ -1,6 +1,6 @@
 # Admissions and discharge
 
-Medicare records hospital stays. A patient is a permanent identity; each time they are admitted
+OsagyefoCare records hospital stays. A patient is a permanent identity; each time they are admitted
 they get a new admission (a stay) with its own number, room history and clinical records, and the
 stay ends with a discharge. Discharge closes the stay only: the patient record, the stay and every
 clinical record stay available.

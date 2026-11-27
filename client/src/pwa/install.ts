@@ -1,4 +1,4 @@
-// Installation as a home-screen / desktop app. Optional: nothing here gates access to Medicare.
+// Installation as a home-screen / desktop app. Optional: nothing here gates access to OsagyefoCare.
 // The only things stored are two device preferences that carry no identity or hospital data.
 
 interface BeforeInstallPromptEvent extends Event {
@@ -31,7 +31,7 @@ export function initInstall(win: Window = window) {
   initialized = true
   publish({ standalone: isStandalone(win), ios: isIosDevice(win.navigator) })
   win.addEventListener('beforeinstallprompt', (event) => {
-    // Hold the browser's prompt; Medicare offers it at a suitable moment, never before the
+    // Hold the browser's prompt; OsagyefoCare offers it at a suitable moment, never before the
     // mandatory password change and never automatically.
     event.preventDefault()
     deferred = event as BeforeInstallPromptEvent

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { encountersApi, type Encounter } from '../src/api/encounters'
 import { admissionsApi } from '../src/api/admissions'
 import { medicationsApi } from '../src/api/medications'
+import { complaintsApi } from '../src/api/complaints'
 import { ApiError } from '../src/api/client'
 import { Records } from '../src/features/records/Records'
 import { EncounterList } from '../src/features/records/EncounterList'
@@ -13,7 +14,7 @@ import { EncounterForm } from '../src/features/records/EncounterForm'
 import { ClinicalDialog } from '../src/features/records/ClinicalDialog'
 import { ClinicalCommand } from '../src/features/records/ClinicalCommands'
 import { displayTime, toLocalInput } from '../src/lib/time'
-import { admission, admittedPatient, catalogOptions, clinicalPage, doctor, encounter, patient, reviewed } from './clinical-fixtures'
+import { admission, admittedPatient, catalogOptions, clinicalPage, complaintOptions, doctor, encounter, patient, reviewed } from './clinical-fixtures'
 import { admissionPage } from './admission-fixtures'
 let root: Root, host: HTMLDivElement
 beforeEach(() => {
@@ -25,6 +26,7 @@ beforeEach(() => {
   vi.spyOn(encountersApi, 'medications').mockResolvedValue({ items: [], pagination: { ...clinicalPage.pagination, total: 0, totalPages: 0 } })
   vi.spyOn(admissionsApi, 'list').mockResolvedValue(admissionPage())
   vi.spyOn(medicationsApi, 'options').mockResolvedValue({ items: catalogOptions })
+  vi.spyOn(complaintsApi, 'options').mockResolvedValue({ items: complaintOptions })
   vi.spyOn(window, 'confirm').mockReturnValue(false)
 })
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.useRealTimers(); vi.unstubAllGlobals() })
@@ -141,11 +143,20 @@ it('loads the medicine list once for the editor and keeps the existing orders of
   expect(host.querySelector('.medication-order-card')?.textContent).toContain('Paracetamol 500 mg')
   expect(host.querySelector('.medication-order-card')?.textContent).toContain('1 tablet · Oral · Twice daily · 5 days')
 })
-it('adds, edits and removes structured complaints and multiple diagnoses', async () => {
-  await render(editor()); await click('Add complaint'); await submit(); expect(host.textContent).toContain('Each complaint needs')
-  await fill('complaint-0', 'First complaint'); await click('Add complaint'); await fill('complaint-1', 'Remove me'); await click('Remove complaint 2')
+// Phase 19H: complaints are chosen from the complaint list (several per record), never typed.
+it('chooses several complaints from the list, removes one, and adds multiple diagnoses', async () => {
+  await render(editor())
+  const search = () => host.querySelector<HTMLInputElement>('input[name="complaint-search"]')!
+  const choose = async (text: string) => { await fill('complaint-search', text); await act(async () => { search().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })) }) }
+  expect(search().getAttribute('role')).toBe('combobox'); expect(host.querySelector(`label[for="${search().id}"]`)?.textContent).toBe('Add a complaint')
+  await choose('fev'); await choose('HEAD'); await choose('  cou  ')
+  const chips = () => Array.from(host.querySelectorAll('.complaint-chip > span')).map((item) => item.textContent)
+  expect(chips()).toEqual(['Fever', 'Headache', 'Coughs']); expect(search().value).toBe('')
+  // Already chosen complaints are not offered again.
+  await fill('complaint-search', 'fever'); expect(host.querySelectorAll('[role="option"]')).toHaveLength(0); expect(host.textContent).toContain('Already chosen for this record: Fever.'); expect(host.querySelector('.medication-add-catalog')).toBeNull()
+  await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="Remove Headache"]')!.click()); await tick(); expect(chips()).toEqual(['Fever', 'Coughs']); expect(document.activeElement).toBe(search())
   await click('Add diagnosis'); await fill('diagnosis-0-description', 'First diagnosis'); await fill('diagnosis-0-code', 'Optional label'); await fill('diagnosis-0-notes', 'First\nSecond'); await click('Add diagnosis'); await fill('diagnosis-1-description', 'Second diagnosis'); await submit()
-  expect(encountersApi.create).toHaveBeenCalledWith(expect.objectContaining({ complaints: [{ description: 'First complaint' }], diagnoses: [{ description: 'First diagnosis', code: 'Optional label', notes: 'First\nSecond' }, { description: 'Second diagnosis', code: null, notes: null }] }), expect.stringMatching(/^[0-9a-f-]{36}$/))
+  expect(encountersApi.create).toHaveBeenCalledWith(expect.objectContaining({ complaints: [{ complaintId: 'complaint-fever' }, { complaintId: 'complaint-coughs' }], diagnoses: [{ description: 'First diagnosis', code: 'Optional label', notes: 'First\nSecond' }, { description: 'Second diagnosis', code: null, notes: null }] }), expect.stringMatching(/^[0-9a-f-]{36}$/))
 })
 it('blocks invalid clinical time and preserves user content', async () => {
   await render(editor()); await fill('clinicalNotes', 'Keep note'); await fill('occurredAt', toLocalInput('2026-11-02T12:00:00Z')); await submit()

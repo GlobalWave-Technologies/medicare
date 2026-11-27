@@ -75,7 +75,7 @@ Example request (replace the admission UUID with a current admission):
 {
   "admissionId": "4b0e3f4e-7c1a-4f7e-9d55-2f1f0f6a9c21",
   "occurredAt": "2026-10-09T09:00:00Z",
-  "complaints": [{ "description": "Example presenting complaint" }],
+  "complaints": [{ "complaintId": "8d7f5d0e-2c4b-4f8e-9a61-0b3c5e7d9f12" }],
   "diagnoses": [{ "description": "Example finding", "code": null }],
   "medications": [{ "medicationId": "0f4c8a52-5d0e-4b1a-9b7e-3c2d1e0f9a87", "strength": "500 mg", "dose": "1 tablet", "route": "Oral", "frequency": "Twice daily", "duration": "5 days" }],
   "clinicalNotes": "Example clinical note",
@@ -95,7 +95,7 @@ review/void metadata and system timestamps are not accepted.
 | roomLabel | Optional/null, maximum 100 characters |
 | historySummary, clinicalNotes, treatmentPlan | Optional/null, maximum 20,000 each |
 | followUpAt | Optional/null, timezone-aware, at or after occurredAt |
-| complaints | At most 30 objects; description required, 1–200 characters; duplicate trimmed descriptions rejected |
+| complaints | At most 30 objects, each `{ complaintId }` naming an active entry of the [complaint catalog](complaint-catalog.md) (Phase 19H; typed descriptions are refused); the same complaint twice is rejected. The server copies the catalog name into `description`; a complaint already on the draft may stay after it is deactivated |
 | diagnoses | At most 30 objects; description required, 1–500 characters; optional/null code up to 64 and notes up to 5,000 |
 | medications | At most 30 objects; `medicationId` (an active catalog medicine, or one already on this draft), dose (1–100), route (1–50) and frequency (1–100) required; optional/null strength (100), duration (100) and notes (2,000). `medicine` is not accepted |
 

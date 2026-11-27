@@ -5,7 +5,7 @@ import type { AuditAction } from '../../generated/prisma/client.js'
 // sign-in attempts, retired appointment events and system bootstrap. Sentences never contain
 // clinical text, medicines, rooms or patient identifiers; only staff names appear, and only for
 // actions on staff accounts.
-export const activityCategories = ['authentication', 'patients', 'admissions', 'clinical', 'staff', 'catalog'] as const
+export const activityCategories = ['authentication', 'patients', 'admissions', 'clinical', 'staff', 'catalog', 'reports'] as const
 export type ActivityCategory = typeof activityCategories[number]
 type Subject = string | null
 type Label = { category: ActivityCategory; text: (subject: Subject, self: boolean) => string }
@@ -38,6 +38,18 @@ const labels = {
   MEDICATION_CREATED: { category: 'catalog', text: () => 'Added a medicine to the catalog' },
   MEDICATION_DEACTIVATED: { category: 'catalog', text: () => 'Deactivated a medicine in the catalog' },
   MEDICATION_REACTIVATED: { category: 'catalog', text: () => 'Reactivated a medicine in the catalog' },
+  // As for medicines, the complaint's name is never shown: an entry, not what was recorded for whom.
+  COMPLAINT_CREATED: { category: 'catalog', text: () => 'Added a complaint to the catalog' },
+  COMPLAINT_DEACTIVATED: { category: 'catalog', text: () => 'Deactivated a complaint in the catalog' },
+  COMPLAINT_REACTIVATED: { category: 'catalog', text: () => 'Reactivated a complaint in the catalog' },
+  // Report files (Phase 19I): which kind of report was generated, never its period, filters, patient or
+  // contents. "Exported" means the server produced the file for this person, not that it was opened.
+  MANAGEMENT_REPORT_EXPORTED: { category: 'reports', text: () => 'Exported a management report' },
+  PATIENT_REGISTER_EXPORTED: { category: 'reports', text: () => 'Exported a patient register report' },
+  ADMISSIONS_REPORT_EXPORTED: { category: 'reports', text: () => 'Exported an admissions report' },
+  CLINICAL_REPORT_EXPORTED: { category: 'reports', text: () => 'Exported a clinical report' },
+  CLINICAL_ACTIVITY_EXPORTED: { category: 'reports', text: () => 'Exported a clinical activity summary' },
+  REPORT_EXPORT_DENIED: { category: 'reports', text: () => 'Was refused a report export' },
 } as const satisfies Partial<Record<AuditAction, Label>>
 export type ActivityAction = keyof typeof labels
 export const activityLabels: Record<ActivityAction, Label> = labels

@@ -13,8 +13,11 @@ describe('presence', () => {
   })
 })
 describe('activity labels', () => {
-  it('puts every listed action in exactly one of six categories', () => {
-    expect(activityCategories).toEqual(['authentication', 'patients', 'admissions', 'clinical', 'staff', 'catalog'])
+  it('puts every listed action in exactly one of seven categories', () => {
+    // Phase 19I adds report exports (and refused export attempts) as their own category.
+    expect(activityCategories).toEqual(['authentication', 'patients', 'admissions', 'clinical', 'staff', 'catalog', 'reports'])
+    expect(actionsIn('reports').sort()).toEqual(['ADMISSIONS_REPORT_EXPORTED', 'CLINICAL_ACTIVITY_EXPORTED', 'CLINICAL_REPORT_EXPORTED', 'MANAGEMENT_REPORT_EXPORTED',
+      'PATIENT_REGISTER_EXPORTED', 'REPORT_EXPORT_DENIED'])
     const all = activityCategories.flatMap((category) => actionsIn(category))
     expect(all.sort()).toEqual([...shownActions].sort()); expect(actionsIn('all')).toEqual(shownActions)
   })

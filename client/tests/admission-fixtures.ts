@@ -8,7 +8,7 @@ export const user: StaffUser = { ...clinician, email: 'qa@example.test', role: '
 export const doctor: StaffUser = { ...user, role: 'DOCTOR_IN_CHARGE' }
 export const records: StaffUser = { ...user, role: 'RECORDS_OFFICER' }
 export const patient: Patient = { id: '11111111-1111-4111-8111-111111111111', patientNumber: 'PT-REAL', firstName: 'Amina', middleName: null, lastName: 'Patient',
-  dateOfBirth: null, phone: null, archivedAt: null, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', currentAdmission: null }
+  dateOfBirth: null, sex: 'FEMALE', phone: null, archivedAt: null, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', currentAdmission: null }
 const patientSummary = { id: patient.id, patientNumber: patient.patientNumber, firstName: patient.firstName, middleName: patient.middleName, lastName: patient.lastName }
 export const admission: AdmissionSummary = {
   id: '33333333-3333-4333-8333-333333333333', admissionNumber: 'AD-000042', status: 'ADMITTED', roomNumber: 'Ward A - Bed 6',

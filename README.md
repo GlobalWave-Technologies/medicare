@@ -1,7 +1,13 @@
-# Medicare - Hospital Records
+# OsagyefoCare - Hospital Records
 
 React and TypeScript frontend for hospital records: patients, admissions and discharge,
 clinical records, reports and notifications, with an Express/PostgreSQL backend.
+OsagyefoCare was called Medicare until November 2026. It carries the client's logo (Kwame Nkrumah
+Hall Infirmary); [name and logo](docs/branding-dark-mode.md#name-and-logo) lists the logo files and
+the technical names that deliberately keep `medicare` (packages, session cookie, database role,
+cache prefix). [Reports and secure exports](docs/reports-and-exports.md) (Phase 19I) covers the
+patient register, admissions and discharges, clinical reports for Medical Officers, PDF/CSV downloads,
+export auditing and limits.
 [Frontend authentication](docs/frontend-auth-integration.md) uses real staff
 credentials, HttpOnly sessions, backend roles and CSRF-protected logout.
 The [patient frontend](docs/frontend-patient-integration.md) supports listing,
@@ -14,6 +20,9 @@ list Medical Officers prescribe from (searchable dropdown, strength, dose, route
 draft-only editing, permanent finalized orders, medication history by admission and the Admin-managed
 Medication Catalog (Medical Officers can add a missing medicine while prescribing; only administrators
 deactivate or reactivate). Prescribing is admission- and clinical-record-based, never appointment-based.
+Phase 19H adds the [complaint catalog and patient sex](docs/complaint-catalog.md) (complaints chosen from a
+controlled list, Sex required at registration) and the aggregate **management report** with PDF and CSV
+downloads ([dashboard and reports](docs/dashboard-reports-api.md#management-report-phase-19h)).
 The [final UI/UX audit](docs/final-ui-ux-audit.md) describes the live admissions and discharges chart
 on the Overview (counted from the database, refreshed every minute while open), the simplified
 dashboard cards, full-name patient search and the screen-by-screen polish before client testing.
@@ -37,7 +46,7 @@ clinical activity on the Overview. Periods use UTC calendar dates, and every fig
 aggregate API, with no demonstration data or exports.
 See the [product stabilization audit](docs/product-ui-ux-audit.md) for fixes, verification and remaining release requirements.
 The [final UI/UX review](docs/final-ui-ux-review.md) records the whole-product consistency pass:
-one shared visual system, one Medicare wordmark, consistent dialogs, statuses, forms and
+one shared visual system, one brand lockup (now the client's logo with the OsagyefoCare name), consistent dialogs, statuses, forms and
 feedback, and the responsive and accessibility results.
 [Branding and dark mode](docs/branding-dark-mode.md) records the client's original orange
 palette recovered from the first frontend, its accessible adjustments, the Light, Dark and
@@ -49,7 +58,7 @@ lifecycle, sessions, cookies, proxy trust, headers, database roles and logging; 
 [Final release acceptance](docs/final-release-acceptance.md) records the staging acceptance, its
 results, the open conditions and the release decision.
 [First-login security](docs/first-login-security.md) covers temporary passwords and
-administrator-assisted recovery; [installing Medicare](docs/pwa-installation.md) covers the
+administrator-assisted recovery; [installing OsagyefoCare](docs/pwa-installation.md) covers the
 installable app, its static-only service worker, offline behaviour and updates.
 The backend includes staff authentication, patient demographic and admission APIs.
 The [clinical records API](docs/clinical-records-api.md) adds Medical Officer-authored drafts,

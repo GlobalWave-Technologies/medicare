@@ -41,6 +41,9 @@ export const MedicationPicker = forwardRef<HTMLInputElement, Props>(function Med
   // The message and add action appear below the field; bring them into view (clear of the record's pinned footer).
   const emptyRef = useRef<HTMLDivElement>(null)
   useEffect(() => { if (noMatch) emptyRef.current?.scrollIntoView?.({ block: 'nearest' }) }, [noMatch])
+  // The list can open below the visible part of the form on a small screen: bring it into view too.
+  const listRef = useRef<HTMLUListElement>(null), showing = open && matches.length > 0
+  useEffect(() => { if (showing) listRef.current?.scrollIntoView?.({ block: 'nearest' }) }, [showing])
   const addLabel = typed ? `Add “${typed}” to catalog` : 'Add medication to catalog'
   const announcement = !open ? (value ? `${value.name} selected.` : '') : matches.length
     ? `${matches.length} ${matches.length === 1 ? 'medicine' : 'medicines'} found. Use the up and down arrow keys to choose.`
@@ -55,7 +58,7 @@ export const MedicationPicker = forwardRef<HTMLInputElement, Props>(function Med
         onChange={(event) => { setQuery(event.target.value); setActive(0); setOpen(true); if (value && event.target.value !== value.name) onChange(null) }}
         onClick={() => setOpen(true)} onBlur={() => setOpen(false)} onKeyDown={keyDown} />
     </div>
-    <ul id={listId} role="listbox" aria-label="Medicines" className="medication-picker-list" hidden={!open || !matches.length}>
+    <ul ref={listRef} id={listId} role="listbox" aria-label="Medicines" className="medication-picker-list" hidden={!showing}>
       {open && matches.map((option, index) => <li key={option.id} id={optionId(index)} role="option" aria-selected={index === current}
         className={index === current ? 'is-active' : undefined}
         // Choosing with the pointer keeps focus in the field.

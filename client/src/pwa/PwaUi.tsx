@@ -36,7 +36,7 @@ export function OfflineState({ onRetry, overlay = false }: { onRetry: () => Prom
     <Brand />
     <section className="panel recovery-panel">
       <WifiOff size={28} aria-hidden="true" className="offline-icon" />
-      <h1 id={`${id}-title`} tabIndex={-1} ref={heading}>Medicare needs a network connection to access hospital records.</h1>
+      <h1 id={`${id}-title`} tabIndex={-1} ref={heading}>OsagyefoCare needs a network connection to access hospital records.</h1>
       <p id={`${id}-text`}>Reconnect to continue.</p>
       {failed && <p role="status" className="offline-still">Still offline. Check the network connection and try again.</p>}
       <div className="recovery-actions"><button type="button" className="button button-primary" disabled={checking} onClick={() => void retry()}>
@@ -59,7 +59,7 @@ export function UpdateNotice() {
   const [blocked, setBlocked] = useState(false)
   if (!available) return null
   return <div className="update-notice" role="status" aria-live="polite">
-    <p><strong>An update to Medicare is available.</strong>{blocked && <span> Save or close the open form first, then refresh.</span>}</p>
+    <p><strong>An update to OsagyefoCare is available.</strong>{blocked && <span> Save or close the open form first, then refresh.</span>}</p>
     <button type="button" className="button button-ghost" onClick={() => setBlocked(applyUpdate() === 'unsaved')}><RefreshCw size={16} aria-hidden="true" />Refresh when safe</button>
   </div>
 }
@@ -75,8 +75,8 @@ function IosSteps() {
 
 export function IosInstallDialog({ onClose }: { onClose: () => void }) {
   const id = useId()
-  return <Dialog title="Add Medicare to this device" onClose={onClose} size="compact" closeLabel="Close install instructions" describedBy={`${id}-text`}>
-    <p id={`${id}-text`} className="install-text">On iPhone and iPad, add Medicare from the browser’s Share menu:</p>
+  return <Dialog title="Add OsagyefoCare to this device" onClose={onClose} size="compact" closeLabel="Close install instructions" describedBy={`${id}-text`}>
+    <p id={`${id}-text`} className="install-text">On iPhone and iPad, add OsagyefoCare from the browser’s Share menu:</p>
     <IosSteps />
     <div className="modal-footer"><button type="button" className="button button-primary" onClick={onClose}>Done</button></div>
   </Dialog>
@@ -100,14 +100,14 @@ export function InstallOnboarding() {
     if (outcome === 'dismissed') installPreference.dismiss(); else installPreference.clearOffer()
     setOpen(false)
   }
-  return <Dialog title="Welcome to Medicare" busy={busy} onClose={notNow} size="compact" closeLabel="Close install offer" describedBy={`${id}-text`}>
-    <p id={`${id}-text`} className="install-text">Add Medicare to this device for faster access.</p>
+  return <Dialog title="Welcome to OsagyefoCare" busy={busy} onClose={notNow} size="compact" closeLabel="Close install offer" describedBy={`${id}-text`}>
+    <p id={`${id}-text`} className="install-text">Add OsagyefoCare to this device for faster access.</p>
     {install.ios && !install.promptAvailable ? <IosSteps /> : <p className="field-helper">It opens in its own window. Hospital records are never stored on the device for offline use.</p>}
     <div className="modal-footer">
       <button type="button" className="button button-ghost" disabled={busy} onClick={notNow}>Not now</button>
       {install.ios && !install.promptAvailable
         ? <button type="button" className="button button-primary" onClick={() => { installPreference.clearOffer(); setOpen(false) }}>Done</button>
-        : <button type="button" className="button button-primary" disabled={busy} onClick={() => void installNow()}><Download size={17} aria-hidden="true" />Install Medicare</button>}
+        : <button type="button" className="button button-primary" disabled={busy} onClick={() => void installNow()}><Download size={17} aria-hidden="true" />Install OsagyefoCare</button>}
     </div>
   </Dialog>
 }
@@ -122,7 +122,7 @@ export function InstallAction({ onBeforeOpen }: { onBeforeOpen?: () => void }) {
       onBeforeOpen?.()
       if (install.ios && !install.promptAvailable) setInstructions(true)
       else void installStore.prompt()
-    }}><Download size={16} aria-hidden="true" />Install Medicare</button>}
+    }}><Download size={16} aria-hidden="true" />Install OsagyefoCare</button>}
     {instructions && <IosInstallDialog onClose={() => setInstructions(false)} />}
   </>
 }

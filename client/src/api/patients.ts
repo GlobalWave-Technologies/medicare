@@ -2,14 +2,16 @@ import { mutation, request } from './client'
 
 // The current stay, if the patient is in hospital now (at most one).
 export type CurrentAdmission = { id: string; admissionNumber: string; roomNumber: string; admittedAt: string }
+// Sex as staff record it. null is "Not recorded" (patients registered before Phase 19H); never guessed.
+export type PatientSex = 'MALE' | 'FEMALE'
 export type Patient = {
   id: string; patientNumber: string; firstName: string; middleName: string | null
-  lastName: string; dateOfBirth: string | null; phone: string | null
+  lastName: string; dateOfBirth: string | null; sex: PatientSex | null; phone: string | null
   archivedAt: string | null; createdAt: string; updatedAt: string; currentAdmission: CurrentAdmission | null
 }
 export type PatientPagination = { page: number; limit: number; total: number; totalPages: number }
 export type CreatePatientInput = {
-  firstName: string; lastName: string; middleName?: string | null
+  firstName: string; lastName: string; middleName?: string | null; sex: PatientSex
   dateOfBirth?: string | null; phone?: string | null
 }
 export type PatientQuery = { page?: number; limit?: number; search?: string; archived?: 'false' | 'true' | 'all' }
@@ -20,7 +22,7 @@ const path = (id: string) => `/patients/${encodeURIComponent(id)}`
 // Select only editable fields, including when a caller supplies a full DTO at runtime.
 function editable(input: Partial<CreatePatientInput>) {
   const result: Partial<CreatePatientInput> = {}
-  for (const key of ['firstName', 'middleName', 'lastName', 'dateOfBirth', 'phone'] as const) {
+  for (const key of ['firstName', 'middleName', 'lastName', 'sex', 'dateOfBirth', 'phone'] as const) {
     const value = input[key]
     if (value !== undefined) Object.assign(result, { [key]: value })
   }

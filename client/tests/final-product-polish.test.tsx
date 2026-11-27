@@ -79,7 +79,9 @@ it('marks missing names on the fields in the app’s own style instead of browse
   expect([first.getAttribute('aria-invalid'), last.getAttribute('aria-invalid')]).toEqual(['true', 'true'])
   expect(document.activeElement).toBe(first)
   expect(document.getElementById(first.getAttribute('aria-describedby')!)?.textContent).toBe('Enter the first name.')
-  expect(host.querySelector('[role="alert"]')?.textContent).toContain('First and last names are required.')
+  expect(host.querySelector('[role="alert"]')?.textContent).toContain('First and last names and sex are required.')
+  // Phase 19H: sex is required too, marked the same way.
+  expect(host.querySelector('#patient-sex-male')?.getAttribute('aria-invalid')).toBe('true')
   expect(patientsApi.create).not.toHaveBeenCalled()
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(first, 'Ama')

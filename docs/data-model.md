@@ -36,6 +36,18 @@ history, discharge blocked by drafts, no archiving while admitted, new encounter
 stay, and medication orders editable only on drafts. `Appointment` rows are kept as read-only
 history; no appointment data is migrated or deleted.
 
+Phase 19I adds [report exports](reports-and-exports.md): migrations `20261125090000_report_export_audit`
+(audit actions `MANAGEMENT_REPORT_EXPORTED`, `PATIENT_REGISTER_EXPORTED`, `ADMISSIONS_REPORT_EXPORTED`,
+`CLINICAL_REPORT_EXPORTED`, `CLINICAL_ACTIVITY_EXPORTED`, `REPORT_EXPORT_DENIED`; entity type `REPORT`; the
+audit metadata allowlist extended with `report`, `scope`, `format`, `rows`, `periodStart`, `periodEnd` and
+`filters`) and `20261125090100_report_indexes` (`Encounter_occurredAt_idx`). No table was added.
+
+Phase 19H adds the [complaint catalog and patient sex](complaint-catalog.md): migrations
+`20261123090000_complaint_catalog_enums` and `20261123090100_complaint_catalog_patient_sex` add `Complaint`
+(the same rules as `Medication`), `EncounterComplaint.complaintId` with a trigger requiring a catalog entry
+and its exact name on every new complaint (older typed complaints keep a null link, untouched), and the
+nullable `Patient.sex` (`PatientSex`: `MALE`, `FEMALE`; existing patients left "Not recorded").
+
 Phase 19B adds the [medication catalog](medication-catalog-prescribing.md). Migrations
 `20261111120000_medication_catalog_enums` and `20261111120100_medication_catalog` add `Medication`
 (name unique ignoring case through an index on `lower(name)`, permanent name, `active` flag, never
@@ -81,6 +93,7 @@ AuditEvent -- optional actor StaffUser; typed entity UUID reference
 | `Diagnosis` | Findings within an encounter, optional opaque code and notes; no ICD registry or coding-system claim |
 | `MedicationOrder` | A structured order within an encounter: catalog medicine (`medicationId`) and its name as prescribed (`medicine`), strength, dose, route, frequency, duration and instructions (`notes`); editable only while the encounter is a draft |
 | `Medication` | Catalog entry: name (unique ignoring case, permanent), `active`; deactivated rather than deleted |
+| `Complaint` | Complaint catalog entry (Phase 19H): name (unique ignoring case, permanent), `active`; deactivated rather than deleted |
 | `EncounterAmendment` | Append-only correction: reviewed encounter, original author, reason, content and creation time; no updatedAt |
 | `Notification` | Shared immutable direct/broadcast title and message, sender, optional target role and restrictive appointment link |
 | `NotificationRecipient` | Snapshot of recipients and each recipient's read timestamp |

@@ -1,7 +1,10 @@
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { RefreshCw } from 'lucide-react'
 import type { BackendRole } from '../../api/auth'
-import { reportBuckets, reportsApi, type AdmissionReport, type PatientReport, type ReportQuery } from '../../api/reports'
+import { reportBuckets, reportsApi, type AdmissionReport, type ManagementReport, type PatientReport, type ReportQuery } from '../../api/reports'
+import { ManagementReportView } from './ManagementReportView'
+import { AdmissionRegisterSection, PatientRegisterSection } from '../report-registers/RegisterSections'
+import { ClinicalActivitySection } from '../clinical-reports/ClinicalActivitySection'
 import { KpiCard, ReportFeedback, ReportSkeleton, SectionHead } from './ReportParts'
 import { TrendChart } from './TrendChart'
 import { customRange, isRangeProblem, presetRange, rangeDates, rangeLabel, type RangePreset, type RangeProblem, type ReportBucket } from './report-time'
@@ -11,13 +14,17 @@ import './reports.css'
 type Preset = RangePreset | 'custom'
 type Applied = { preset: Preset; bucket: ReportBucket; from: string; to: string }
 type Draft = { preset: Preset; bucket: ReportBucket; fromDate: string; toDate: string }
-type Loaded = { kind: 'patients'; report: PatientReport } | { kind: 'admissions'; report: AdmissionReport }
-const presets: [Preset, string][] = [['last7', 'Last 7 days'], ['last30', 'Last 30 days'], ['last90', 'Last 90 days'], ['custom', 'Custom dates']]
+type Loaded = { kind: 'patients'; report: PatientReport } | { kind: 'admissions'; report: AdmissionReport } | { kind: 'management'; report: ManagementReport }
+  | { kind: 'clinical'; report?: undefined }
+const presets: [Preset, string][] = [['last7', 'Last 7 days'], ['last30', 'Last 30 days'], ['month', 'This month'], ['last90', 'Last 90 days'], ['custom', 'Custom dates']]
 const bucketLabels: Record<ReportBucket, string> = { day: 'Day', week: 'Week', month: 'Month' }
 const lower = (bucket: ReportBucket) => bucketLabels[bucket].toLowerCase()
 
 async function load(kind: ReportKind, query: ReportQuery, signal: AbortSignal): Promise<Loaded> {
   if (kind === 'patients') return { kind, report: await reportsApi.patients(query, signal) }
+  if (kind === 'management') return { kind, report: await reportsApi.management(query, signal) }
+  // Clinical activity loads its own list (with its filters and pages) below the period.
+  if (kind === 'clinical') return { kind }
   return { kind, report: await reportsApi.admissions(query, signal) }
 }
 
@@ -33,7 +40,7 @@ function PatientView({ report }: { report: PatientReport }) {
     </section>
     <section className="report-section" aria-labelledby="patients-period">
       <SectionHead id="patients-period" title="In this reporting period"><p>Patients are counted by registration date, including patients archived since.</p></SectionHead>
-      <div className="kpi-grid"><KpiCard label="Patients registered" value={formatCount(report.summary.registrationsInRange)} detail={`${rangeLabel(report.range)} (UTC).`} /></div>
+      <div className="kpi-grid"><KpiCard label="Patients registered" value={formatCount(report.summary.registrationsInRange)} detail={`${rangeLabel(report.range)} (Ghana dates).`} /></div>
       {report.summary.registrationsInRange === 0
         ? <p className="report-empty">No patients were registered in this period.</p>
         : <TrendChart title={`Patients registered per ${lower(bucket)}`} unit="patients registered" bucket={bucket} periods={report.series.map((row) => row.period)}
@@ -51,8 +58,8 @@ function AdmissionView({ report }: { report: AdmissionReport }) {
     <section className="report-section" aria-labelledby="admissions-period">
       <SectionHead id="admissions-period" title="In this reporting period"><p>Admissions are counted by admission time and discharges by discharge time, each in its own period. A readmission counts as a new admission.</p></SectionHead>
       <div className="kpi-grid">
-        <KpiCard label="Admissions" value={formatCount(summary.admissionsInRange)} detail={`${rangeLabel(range)} (UTC).`} />
-        <KpiCard label="Discharges" value={formatCount(summary.dischargesInRange)} detail={`${rangeLabel(range)} (UTC).`} />
+        <KpiCard label="Admissions" value={formatCount(summary.admissionsInRange)} detail={`${rangeLabel(range)} (Ghana dates).`} />
+        <KpiCard label="Discharges" value={formatCount(summary.dischargesInRange)} detail={`${rangeLabel(range)} (Ghana dates).`} />
       </div>
       {!summary.admissionsInRange && !summary.dischargesInRange ? <p className="report-empty">No admissions or discharges were recorded in this period.</p>
         : <TrendChart title={`Admissions and discharges per ${lower(range.bucket)}`} unit="admissions and discharges" bucket={range.bucket} periods={series.map((row) => row.period)} series={[
@@ -64,7 +71,7 @@ function AdmissionView({ report }: { report: AdmissionReport }) {
 
 export function Reports({ role }: { role: BackendRole }) {
   const kinds = reportKinds(role)
-  if (!kinds.length) return <section className="panel reports-workspace"><p className="report-empty">Reports are available to administrators and records officers.</p></section>
+  if (!kinds.length) return <section className="panel reports-workspace"><p className="report-empty">No reports are available to this account.</p></section>
   return <ReportWorkspace kinds={kinds} />
 }
 function ReportWorkspace({ kinds }: { kinds: ReportKind[] }) {
@@ -111,33 +118,35 @@ function ReportWorkspace({ kinds }: { kinds: ReportKind[] }) {
           {presets.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
       {draft.preset === 'custom' && <>
-        <label className="report-field">From (UTC date)
+        <label className="report-field">From (Ghana date)
           <input type="date" name="reportFrom" value={draft.fromDate} aria-invalid={problem?.field === 'from'} aria-describedby={described('from')} onChange={(event) => { setProblem(undefined); setDraft((current) => ({ ...current, fromDate: event.target.value })) }} /></label>
-        <label className="report-field">To (UTC date, inclusive)
+        <label className="report-field">To (Ghana date, inclusive)
           <input type="date" name="reportTo" value={draft.toDate} aria-invalid={problem?.field === 'to'} aria-describedby={described('to')} onChange={(event) => { setProblem(undefined); setDraft((current) => ({ ...current, toDate: event.target.value })) }} /></label>
       </>}
-      <fieldset className="report-buckets">
+      {kind !== 'clinical' && <fieldset className="report-buckets">
         <legend>Group by</legend>
         <div className="report-segments">{reportBuckets.map((bucket) => <label key={bucket}>
           <input type="radio" name="reportBucket" value={bucket} checked={draft.bucket === bucket} onChange={() => setDraft((current) => ({ ...current, bucket }))} />{bucketLabels[bucket]}</label>)}</div>
-      </fieldset>
+      </fieldset>}
       <div className="report-filter-actions">
         <button className="button button-primary">Apply</button>
         <button type="button" className="button button-ghost" aria-label="Refresh report" disabled={loading} onClick={() => setRevision((n) => n + 1)}><RefreshCw size={17} aria-hidden="true" />Refresh</button>
       </div>
       {problem && <p id="report-range-error" className="report-field-error" role="alert">{problem.message}</p>}
-      <p id="report-utc-help" className="report-hint">Reporting periods use UTC calendar dates, and weeks start on Monday.{pending && ' Select Apply to update the report.'}</p>
+      <p id="report-utc-help" className="report-hint">Reporting periods use Ghana calendar dates (GMT), and weeks start on Monday.{pending && ' Select Apply to update the report.'}</p>
     </form>
     <div className="report-results" aria-busy={loading}>
-      {loading && <ReportSkeleton label={`Loading ${title.toLowerCase()}…`} cards={kind === 'patients' ? 2 : 3} />}
+      {loading && <ReportSkeleton label={`Loading ${title.toLowerCase()}…`} cards={kind === 'patients' ? 2 : kind === 'management' ? 5 : kind === 'clinical' ? 0 : 3} />}
       {error !== undefined && <ReportFeedback error={error} onRetry={() => setRevision((n) => n + 1)} />}
       {data && <>
-        <div className="report-meta">
-          <p><strong>{rangeLabel(data.report.range)}</strong> (UTC) · grouped by {lower(data.report.range.bucket)}</p>
+        {data.report ? <div className="report-meta">
+          <p><strong>{rangeLabel(data.report.range)}</strong> (Ghana dates) · grouped by {lower(data.report.range.bucket)}</p>
           <p>Generated <time dateTime={data.report.generatedAt}>{generatedLabel(data.report.generatedAt)}</time></p>
-        </div>
-        {data.kind === 'patients' && <PatientView report={data.report} />}
-        {data.kind === 'admissions' && <AdmissionView report={data.report} />}
+        </div> : <div className="report-meta"><p><strong>{rangeLabel(applied)}</strong> (Ghana dates)</p></div>}
+        {data.kind === 'patients' && <><PatientView report={data.report} /><PatientRegisterSection period={{ from: applied.from, to: applied.to }} /></>}
+        {data.kind === 'admissions' && <><AdmissionView report={data.report} /><AdmissionRegisterSection period={{ from: applied.from, to: applied.to }} /></>}
+        {data.kind === 'management' && <ManagementReportView report={data.report} query={query} />}
+        {data.kind === 'clinical' && <ClinicalActivitySection period={{ from: applied.from, to: applied.to }} />}
       </>}
     </div>
   </>

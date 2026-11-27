@@ -7,7 +7,7 @@ const template = () => readFileSync(new URL('./service-worker.js', import.meta.u
 
 // Public files that are safe to keep for the offline shell. Everything else in client/public
 // (and every API response) is left to the network.
-export const SHELL_FILES = ['/index.html', '/theme-init.js', '/favicon.svg', '/manifest.webmanifest',
+export const SHELL_FILES = ['/index.html', '/theme-init.js', '/favicon.png', '/logo.png', '/manifest.webmanifest',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png']
 
 const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => {

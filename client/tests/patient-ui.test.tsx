@@ -14,7 +14,7 @@ import { Patients } from '../src/features/patients/Patients'
 import { PatientModal } from '../src/features/patients/PatientModal'
 import { PatientDetail } from '../src/features/patients/PatientDetail'
 
-const patient: Patient = { id: '11111111-1111-4111-8111-111111111111', patientNumber: 'PT-11111111-1111-4111-8111-111111111111', firstName: 'Amina', middleName: 'Mary Ann', lastName: 'Yusuf', dateOfBirth: '2000-05-10', phone: '+233241234567', archivedAt: null, createdAt: '2026-01-01T12:00:00Z', updatedAt: '2026-01-01T12:00:00Z', currentAdmission: null }
+const patient: Patient = { id: '11111111-1111-4111-8111-111111111111', patientNumber: 'PT-11111111-1111-4111-8111-111111111111', firstName: 'Amina', middleName: 'Mary Ann', lastName: 'Yusuf', dateOfBirth: '2000-05-10', sex: 'FEMALE', phone: '+233241234567', archivedAt: null, createdAt: '2026-01-01T12:00:00Z', updatedAt: '2026-01-01T12:00:00Z', currentAdmission: null }
 const admitted: Patient = { ...patient, currentAdmission: { id: admission.id, admissionNumber: admission.admissionNumber, roomNumber: admission.roomNumber, admittedAt: admission.admittedAt } }
 const page = (items = [patient], current = 1, total = items.length): PatientPage => ({ items, pagination: { page: current, limit: 10, total, totalPages: Math.ceil(total / 10) } })
 let root: Root, host: HTMLDivElement
@@ -127,28 +127,33 @@ it('renders archived status from the DTO', async () => {
   await render(directory()); await advance(); expect(host.querySelector('.status')?.textContent).toBe('Archived record')
 })
 
+// Phase 19H: sex is required for every new registration.
+const chooseSex = (value: 'male' | 'female' = 'female') => act(async () => { host.querySelector<HTMLInputElement>(`#patient-sex-${value}`)!.click() })
 it('registers only supported fields and returns the server identity without storage writes', async () => {
   const created = vi.fn(), closed = vi.fn(), storage = vi.spyOn(Storage.prototype, 'setItem')
   await render(<PatientModal role="ADMIN" onCreated={created} onClose={closed} />)
   for (const name of ['firstName', 'middleName', 'lastName', 'dateOfBirth']) expect(field(name).labels?.length).toBe(1)
   expect(host.querySelector('input[name="phone"]')).toBeNull(); expect(host.textContent).not.toMatch(/phone/i)
   expect(host.querySelector('[role="dialog"]')?.getAttribute('aria-labelledby')).toBeTruthy()
-  await fill('firstName', ' Test '); await fill('lastName', ' Person '); await fill('dateOfBirth', '2000-01-01'); await submit()
-  expect(patientsApi.create).toHaveBeenCalledExactlyOnceWith({ firstName: 'Test', middleName: null, lastName: 'Person', dateOfBirth: '2000-01-01' }, expect.stringMatching(/^[0-9a-f-]{36}$/))
+  expect(Array.from(host.querySelectorAll<HTMLInputElement>('input[name="sex"]')).map((item) => [item.value, item.required, item.labels?.[0]?.textContent])).toEqual([['MALE', true, 'Male'], ['FEMALE', true, 'Female']])
+  expect(host.querySelector('fieldset.patient-sex legend')?.textContent).toBe('Sex')
+  await fill('firstName', ' Test '); await fill('lastName', ' Person '); await fill('dateOfBirth', '2000-01-01'); await chooseSex(); await submit()
+  expect(patientsApi.create).toHaveBeenCalledExactlyOnceWith({ firstName: 'Test', middleName: null, lastName: 'Person', dateOfBirth: '2000-01-01', sex: 'FEMALE' }, expect.stringMatching(/^[0-9a-f-]{36}$/))
   expect(created).toHaveBeenCalledWith(patient, false); expect(closed).toHaveBeenCalledOnce(); expect(storage).not.toHaveBeenCalled()
 })
 it('Register & admit registers the same fields once and continues to admission', async () => {
   const created = vi.fn()
   await render(<PatientModal role="RECORDS_OFFICER" onCreated={created} onClose={vi.fn()} />)
   expect(Array.from(host.querySelectorAll('.modal-footer button')).map((item) => item.textContent)).toEqual(['Cancel', 'Register patient', 'Register & admit'])
-  await fill('firstName', 'Test'); await fill('lastName', 'Person'); await click('Register & admit')
-  expect(patientsApi.create).toHaveBeenCalledExactlyOnceWith({ firstName: 'Test', middleName: null, lastName: 'Person', dateOfBirth: null }, expect.any(String))
+  await fill('firstName', 'Test'); await fill('lastName', 'Person'); await chooseSex('male'); await click('Register & admit')
+  expect(patientsApi.create).toHaveBeenCalledExactlyOnceWith({ firstName: 'Test', middleName: null, lastName: 'Person', dateOfBirth: null, sex: 'MALE' }, expect.any(String))
   expect(created).toHaveBeenCalledWith(patient, true)
 })
 it('blocks future DOB and invalid required names before API submission', async () => {
   await render(<PatientModal role="ADMIN" onCreated={vi.fn()} onClose={vi.fn()} />)
-  await submit(); expect(host.textContent).toContain('First and last names are required')
-  await fill('firstName', 'Test'); await fill('lastName', 'Person'); await fill('dateOfBirth', '2026-10-29'); await submit()
+  await submit(); expect(host.textContent).toContain('First and last names and sex are required.')
+  expect(host.querySelector('#patient-sex-male')?.getAttribute('aria-invalid')).toBe('true'); expect(host.textContent).toContain('Choose Male or Female.')
+  await fill('firstName', 'Test'); await fill('lastName', 'Person'); await chooseSex(); await fill('dateOfBirth', '2026-10-29'); await submit()
   expect(host.textContent).toContain('valid date of birth'); expect(patientsApi.create).not.toHaveBeenCalled()
   expect(field('dateOfBirth').max).toBe('2026-10-28')
 })
@@ -158,7 +163,7 @@ it.each([
 ] as const)('shows safe %s feedback and retains form values without replay', async (code, status, message) => {
   vi.mocked(patientsApi.create).mockRejectedValueOnce(new ApiError(status, 'another patient private data', code, 'qa-form'))
   await render(<PatientModal role="RECORDS_OFFICER" onCreated={vi.fn()} onClose={vi.fn()} />)
-  await fill('firstName', 'Test'); await fill('lastName', 'Person'); await submit()
+  await fill('firstName', 'Test'); await fill('lastName', 'Person'); await chooseSex(); await submit()
   expect(host.querySelector('[role="alert"]')?.textContent).toContain(message)
   expect(host.textContent).toContain('qa-form'); expect(host.textContent).not.toContain('private data')
   expect(field('firstName').value).toBe('Test'); expect(patientsApi.create).toHaveBeenCalledTimes(1)
@@ -166,14 +171,14 @@ it.each([
 it.each([new TypeError('Failed to fetch'), new ApiError(503, 'upstream detail', 'SERVICE_UNAVAILABLE')])('asks staff to resubmit the unchanged form when a registration result is unconfirmed (%s)', async (failure) => {
   vi.mocked(patientsApi.create).mockRejectedValueOnce(failure)
   await render(<PatientModal role="RECORDS_OFFICER" onCreated={vi.fn()} onClose={vi.fn()} />)
-  await fill('firstName', 'Test'); await fill('lastName', 'Person'); await submit()
+  await fill('firstName', 'Test'); await fill('lastName', 'Person'); await chooseSex(); await submit()
   const alert = host.querySelector('[role="alert"]')!.textContent!
   expect(alert).toContain('could not be confirmed'); expect(alert).toContain('Select the same button again without changing anything'); expect(alert).not.toContain('Please try again')
   expect(field('firstName').value).toBe('Test'); expect(patientsApi.create).toHaveBeenCalledTimes(1)
 })
 it('keeps validation messages unchanged for form-level problems', async () => {
   await render(<PatientModal role="RECORDS_OFFICER" onCreated={vi.fn()} onClose={vi.fn()} />)
-  await fill('firstName', 'Test'); await submit()
+  await fill('firstName', 'Test'); await chooseSex(); await submit()
   expect(host.querySelector('[role="alert"]')?.textContent).toContain('First and last names are required.'); expect(patientsApi.create).not.toHaveBeenCalled()
 })
 it('prevents duplicate submits and closing during an in-flight mutation', async () => {
@@ -181,7 +186,7 @@ it('prevents duplicate submits and closing during an in-flight mutation', async 
   vi.mocked(patientsApi.create).mockImplementationOnce(() => new Promise((resolve) => { complete = resolve }))
   const close = vi.fn()
   await render(<PatientModal role="ADMIN" onCreated={vi.fn()} onClose={close} />)
-  await fill('firstName', 'Test'); await fill('lastName', 'Person'); await submit(); await submit()
+  await fill('firstName', 'Test'); await fill('lastName', 'Person'); await chooseSex(); await submit(); await submit()
   expect(patientsApi.create).toHaveBeenCalledTimes(1); expect(field('firstName').closest('fieldset')?.disabled).toBe(true)
   await act(async () => { host.querySelector('[role="dialog"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); host.querySelector<HTMLDivElement>('.modal-backdrop')!.click() })
   expect(close).not.toHaveBeenCalled()

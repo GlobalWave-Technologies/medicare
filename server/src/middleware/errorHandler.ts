@@ -30,6 +30,6 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, req, res, _nex
   }
   res.status(exposed.status).json({
     success: false,
-    error: { code: exposed.code, message: exposed.message, requestId: req.id },
+    error: { code: exposed.code, message: exposed.message, requestId: req.id, ...(exposed.details ? { details: exposed.details } : {}) },
   })
 }

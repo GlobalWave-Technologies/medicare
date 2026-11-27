@@ -461,14 +461,15 @@ describe('full admission, treatment and discharge cycle', () => {
   it('a Medical Officer registers, admits, treats, transfers, discharges and later re-admits without Admin', async () => {
     const mo = await newActor('DOCTOR_IN_CHARGE')
     // Register & admit: the registration and the admission are two requests, one after the other.
-    const registered = await send('post', '/api/v1/patients', { firstName: 'Synthetic', lastName: `Cycle-${randomUUID()}` }, mo, `cycle-${randomUUID()}`)
+    const registered = await send('post', '/api/v1/patients', { firstName: 'Synthetic', lastName: `Cycle-${randomUUID()}`, sex: 'FEMALE' }, mo, `cycle-${randomUUID()}`)
     expect(registered.status).toBe(201)
     const person = registered.body.data.patient
     const stay = (await send('post', base, { patientId: person.id, roomNumber: 'Ward A - Bed 6' }, mo, `cycle-${randomUUID()}`)).body.data.admission
     expect((await read(`/api/v1/patients/${person.id}`, mo)).body.data.patient.currentAdmission).toMatchObject({ id: stay.id, roomNumber: 'Ward A - Bed 6' })
     expect((await read(`${base}?status=ADMITTED&search=${person.patientNumber}`, mo)).body.data.items.map((item: { id: string }) => item.id)).toEqual([stay.id])
     // Medical record: complaint, diagnosis and medication on the current admission, then finalized.
-    const record = await send('post', '/api/v1/encounters', { admissionId: stay.id, complaints: [{ description: 'Fever' }],
+    const fever = (await db.complaint.findFirstOrThrow({ where: { name: 'Fever' } })).id
+    const record = await send('post', '/api/v1/encounters', { admissionId: stay.id, complaints: [{ complaintId: fever }],
       diagnoses: [{ description: 'Synthetic diagnosis' }], medications: [{ medicationId: await catalogId('Paracetamol'), strength: '500 mg', dose: '1 tablet', route: 'Oral',
         frequency: 'Three times daily', duration: '5 days' }] }, mo, `cycle-${randomUUID()}`)
     expect(record.status).toBe(201)

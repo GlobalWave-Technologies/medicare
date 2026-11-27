@@ -62,6 +62,8 @@ or permissions. Staff-administration `requireRole('ADMIN')` remains unchanged.
 | MEDICATION_CATALOG_READ | Yes | No | Yes (Phase 19B) |
 | MEDICATION_CATALOG_ADD | Yes | No | Yes (Phase 19F: add a missing medicine while prescribing) |
 | MEDICATION_CATALOG_MANAGE | Yes | No | No (Phase 19B: deactivate and reactivate) |
+| COMPLAINT_CATALOG_READ, COMPLAINT_CATALOG_ADD | Yes | No | Yes (Phase 19H; adding from the clinical record) |
+| COMPLAINT_CATALOG_MANAGE | Yes | No | No (Phase 19H: deactivate and reactivate) |
 
 ADMIN manages staff and administrative demographics; that technical authority
 does not imply access to clinical notes. The doctor's future clinical permissions
@@ -80,6 +82,10 @@ Patient responses use `Cache-Control: no-store`.
 
 Registration requires `firstName` and `lastName` because both are required by the
 existing schema. `middleName`, `dateOfBirth` and `phone` are optional/nullable.
+Since Phase 19H registration also requires `sex` (`MALE` or `FEMALE`; anything else is `400
+VALIDATION_ERROR`). Patients registered earlier keep `sex: null`, shown as "Not recorded" and never
+guessed; an update (`PATIENT_UPDATE`) may record or correct it but not clear it. See
+[complaint catalog and patient sex](complaint-catalog.md#patient-sex).
 Surrounding name whitespace is trimmed; spelling, case, Unicode, punctuation and
 internal spacing are preserved. Names are limited to 100 characters and reject
 control characters. No automatic case conversion, transliteration, fabricated
@@ -127,7 +133,7 @@ Every `:id` is the internal UUID, not the display patient number.
 
 | Method/path | Permission | Body/query | Success | Relevant errors |
 | --- | --- | --- | --- | --- |
-| POST `/` | PATIENT_CREATE | Required firstName/lastName; optional middleName/dateOfBirth/phone; optional `Idempotency-Key` header | 201; `data.patient` DTO | VALIDATION_ERROR, POSSIBLE_DUPLICATE_PATIENT, PATIENT_IDENTIFIER_CONFLICT, INVALID_IDEMPOTENCY_KEY, IDEMPOTENCY_KEY_REUSED |
+| POST `/` | PATIENT_CREATE | Required firstName/lastName/sex (`MALE` or `FEMALE`); optional middleName/dateOfBirth/phone; optional `Idempotency-Key` header | 201; `data.patient` DTO | VALIDATION_ERROR, POSSIBLE_DUPLICATE_PATIENT, PATIENT_IDENTIFIER_CONFLICT, INVALID_IDEMPOTENCY_KEY, IDEMPOTENCY_KEY_REUSED |
 | GET `/` | PATIENT_READ | page, limit, search, archived | 200; `data.items` DTOs and `data.pagination` | VALIDATION_ERROR |
 | GET `/:id` | PATIENT_READ | UUID; no clinical expansions | 200; `data.patient` DTO | VALIDATION_ERROR, PATIENT_NOT_FOUND |
 | PATCH `/:id` | PATIENT_UPDATE | Nonempty subset of demographic input fields | 200; `data.patient` DTO | VALIDATION_ERROR, INVALID_PATIENT_DATA, PATIENT_NOT_FOUND, PATIENT_ARCHIVED, POSSIBLE_DUPLICATE_PATIENT |

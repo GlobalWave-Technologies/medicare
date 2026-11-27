@@ -19,6 +19,10 @@ const actor = (role: StaffRole = 'DOCTOR_IN_CHARGE') => actors.get(role)!
 const catalog = new Map<string, string>()
 const medicine = (name: string) => catalog.get(name)!
 const nameOf = (id: string) => [...catalog].find(([, value]) => value === id)![0]
+// Phase 19H: complaints are chosen from the complaint catalog by id; the record keeps the name.
+const complaintCatalog = new Map<string, string>()
+const complaint = (name: string) => complaintCatalog.get(name)!
+const complaintName = (id: string) => [...complaintCatalog].find(([, value]) => value === id)![0]
 async function newActor(role: StaffRole = 'DOCTOR_IN_CHARGE'): Promise<Actor> {
   const user = await db.staffUser.create({ data: { firstName: 'Synthetic', lastName: 'Clinical', email: `${randomUUID()}@example.test`,
     role, status: 'ACTIVE', passwordHash: hash, passwordChangedAt: new Date() } })
@@ -47,7 +51,7 @@ async function discharge(admissionId: string, who = actor()) {
 async function input() {
   return { admissionId: (await admitted()).id, occurredAt: new Date(Date.now() - 60000).toISOString(),
     clinicalNotes: 'Private clinical narrative', historySummary: 'Private history', treatmentPlan: 'Private plan',
-    complaints: [{ description: 'Private complaint' }], diagnoses: [{ description: 'Private diagnosis', code: 'Local-1', notes: 'Private diagnostic notes' }],
+    complaints: [{ complaintId: complaint('Fever') }], diagnoses: [{ description: 'Private diagnosis', code: 'Local-1', notes: 'Private diagnostic notes' }],
     medications: [{ medicationId: medicine('Paracetamol'), strength: '500 mg', dose: '1 tablet', route: 'Oral', frequency: 'Twice daily', duration: '5 days',
       notes: 'Private medication notes' }] }
 }
@@ -62,7 +66,7 @@ async function seed(who = actor(), overrides: Partial<Prisma.EncounterUncheckedC
   const body = await input(), patientId = legacy ? (await patient()).id : patientOf.get(body.admissionId)!
   return db.encounter.create({ data: { patientId, admissionId: legacy ? null : body.admissionId, clinicianId: who.id, createdById: who.id,
     occurredAt: body.occurredAt, clinicalNotes: body.clinicalNotes, ...overrides,
-    complaints: { create: body.complaints }, diagnoses: { create: body.diagnoses },
+    complaints: { create: body.complaints.map((item) => ({ complaintId: item.complaintId, description: complaintName(item.complaintId) })) }, diagnoses: { create: body.diagnoses },
     medications: { create: body.medications.map((order) => ({ ...order, medicine: nameOf(order.medicationId) })) } } })
 }
 async function reviewed(who = actor(), legacy = false) {
@@ -100,6 +104,7 @@ beforeAll(async () => {
   hash = await hashPassword('Synthetic clinical test passphrase')
   for (const role of ['ADMIN', 'RECORDS_OFFICER', 'DOCTOR_IN_CHARGE'] as const) actors.set(role, await newActor(role))
   for (const entry of await db.medication.findMany()) catalog.set(entry.name, entry.id)
+  for (const entry of await db.complaint.findMany()) complaintCatalog.set(entry.name, entry.id)
   await db.$executeRawUnsafe(`CREATE FUNCTION test_reject_clinical_audit() RETURNS trigger LANGUAGE plpgsql AS $$
     BEGIN IF NEW."requestId" = 'fail-clinical-audit' THEN RAISE EXCEPTION 'private clinical SQL'; END IF; RETURN NEW; END $$`)
   await db.$executeRawUnsafe(`CREATE TRIGGER test_clinical_audit_failure BEFORE INSERT ON "AuditEvent" FOR EACH ROW EXECUTE FUNCTION test_reject_clinical_audit()`)
@@ -157,7 +162,7 @@ describe('clinical creation on a current admission', () => {
     expect(value).toMatchObject({ status: 'DRAFT', reviewedAt: null, appointment: null, clinician: { id: actor().id }, author: { id: actor().id },
       admission: { id: admission.id, admissionNumber: admission.admissionNumber }, patient: { id: patientOf.get(body.admissionId) } })
     expect(value.reference).toMatch(/^MR-[0-9A-F-]{36}$/)
-    expect(value.complaints[0].description).toBe(body.complaints[0]!.description)
+    expect(value.complaints[0]).toMatchObject({ complaintId: complaint('Fever'), description: 'Fever' })
     expect(value.diagnoses[0]).toMatchObject(body.diagnoses[0]!)
     expect(value.medications).toHaveLength(1)
     expect(value.medications[0]).toMatchObject({ ...body.medications[0]!, medicine: 'Paracetamol' })
@@ -240,11 +245,11 @@ describe('clinical creation on a current admission', () => {
 describe('draft editing and finalization', () => {
   it('atomically replaces supplied draft children and preserves omitted fields', async () => {
     const value = await seed()
-    const response = await send('patch', `${base}/${value.id}`, { complaints: [{ description: 'Changed complaint' }], diagnoses: [{ description: 'Changed finding' }], historySummary: 'History' })
+    const response = await send('patch', `${base}/${value.id}`, { complaints: [{ complaintId: complaint('Headache') }], diagnoses: [{ description: 'Changed finding' }], historySummary: 'History' })
     expect(response.status).toBe(200)
     expect(response.body.data.encounter).toMatchObject({ clinicalNotes: value.clinicalNotes, historySummary: 'History' })
     expect(response.body.data.encounter.complaints).toHaveLength(1)
-    expect(response.body.data.encounter.complaints[0].description).toBe('Changed complaint')
+    expect(response.body.data.encounter.complaints[0].description).toBe('Headache')
     expect(response.body.data.encounter.diagnoses[0].description).toBe('Changed finding')
     await audited(response, 'MEDICAL_RECORD_UPDATED', value.id)
     const cleared = await send('patch', `${base}/${value.id}`, { complaints: [], diagnoses: [], clinicalNotes: null })
@@ -267,20 +272,20 @@ describe('draft editing and finalization', () => {
   })
   it('keeps complaints and diagnoses in entered order through create, replacement and finalization', async () => {
     const body = await input()
-    const complaints = ['Zeta listed first', 'Alpha listed second', 'Middle listed third', 'Omega listed fourth', 'Beta listed fifth'].map((description) => ({ description }))
+    const listed = ['Wounds', 'Abdominal Pain', 'Sore Throat', 'Headache', 'Burns'], complaints = listed.map((name) => ({ complaintId: complaint(name) }))
     const diagnoses = ['Principal finding', 'Secondary finding', 'Additional finding', 'Incidental finding'].map((description, index) => ({ description, code: `ORD-${index}` }))
     const names = (items: Array<{ description: string }>) => items.map((item) => item.description)
     const created = await send('post', base, { ...body, complaints, diagnoses })
     expect(created.status).toBe(201)
     const id = created.body.data.encounter.id
-    expect(names(created.body.data.encounter.complaints)).toEqual(names(complaints))
+    expect(names(created.body.data.encounter.complaints)).toEqual(listed)
     expect(names(created.body.data.encounter.diagnoses)).toEqual(names(diagnoses))
     const reordered = [...diagnoses].reverse()
     const updated = await send('patch', `${base}/${id}`, { diagnoses: reordered })
     expect(names(updated.body.data.encounter.diagnoses)).toEqual(names(reordered))
     expect((await send('post', `${base}/${id}/finalize`, {})).status).toBe(200)
     const detail = (await read(`${base}/${id}`)).body.data.encounter
-    expect(names(detail.complaints)).toEqual(names(complaints))
+    expect(names(detail.complaints)).toEqual(listed)
     expect(names(detail.diagnoses)).toEqual(names(reordered))
     const summary = (await read(`${base}?patientId=${patientOf.get(body.admissionId)}`)).body.data.items[0]
     expect(names(summary.diagnoses)).toEqual(names(reordered))
@@ -291,10 +296,12 @@ describe('draft editing and finalization', () => {
       expect((await send('patch', `${base}/${value.id}`, { [field]: randomUUID() })).status).toBe(400)
       expect(await db.encounter.findUniqueOrThrow({ where: { id: value.id } })).toEqual(value)
     })
-  it('rejects empty PATCH and duplicate normalized complaints without altering draft', async () => {
+  it('rejects empty PATCH and duplicate complaints without altering draft', async () => {
     const value = await seed()
     expect((await send('patch', `${base}/${value.id}`, {})).status).toBe(400)
-    expect((await send('patch', `${base}/${value.id}`, { complaints: [{ description: 'Same' }, { description: ' Same ' }] })).status).toBe(400)
+    expect((await send('patch', `${base}/${value.id}`, { complaints: [{ complaintId: complaint('Fever') }, { complaintId: complaint('Fever') }] })).status).toBe(400)
+    // Typed complaints are no longer accepted: a complaint is chosen from the catalog.
+    expect((await send('patch', `${base}/${value.id}`, { complaints: [{ description: 'Typed complaint' }] })).status).toBe(400)
     expect(await db.encounterComplaint.count({ where: { encounterId: value.id } })).toBe(1)
   })
   it('finalizes as REVIEWED with signing time and leaves the admission unchanged', async () => {
@@ -311,7 +318,7 @@ describe('draft editing and finalization', () => {
   })
   it.each(['clinicalNotes', 'historySummary', 'treatmentPlan', 'complaints', 'diagnoses', 'medications'])('accepts %s as minimum clinical content', async (field) => {
     const content = field === 'medications' ? [{ medicationId: medicine('Paracetamol'), dose: '1 tablet', route: 'Oral', frequency: 'Stat' }]
-      : field === 'complaints' || field === 'diagnoses' ? [{ description: 'Clinical content' }] : 'Clinical content'
+      : field === 'complaints' ? [{ complaintId: complaint('Fever') }] : field === 'diagnoses' ? [{ description: 'Clinical content' }] : 'Clinical content'
     const created = await send('post', base, { admissionId: (await admitted()).id, [field]: content })
     expect((await send('post', `${base}/${created.body.data.encounter.id}/finalize`, {})).status).toBe(200)
   })
@@ -395,8 +402,8 @@ describe('amendments and database history integrity', () => {
       const operations = {
         parentUpdate: () => db.encounter.update({ where: { id: value.id }, data: { clinicalNotes: 'rewrite' } }),
         parentDelete: () => db.encounter.delete({ where: { id: value.id } }),
-        complaintInsert: () => db.encounterComplaint.create({ data: { encounterId: value.id, description: 'rewrite' } }),
-        complaintUpdate: () => db.encounterComplaint.update({ where: { id: complaint.id }, data: { description: 'rewrite' } }),
+        complaintInsert: () => db.encounterComplaint.create({ data: { encounterId: value.id, complaintId: complaintCatalog.get('Headache')!, description: 'Headache' } }),
+        complaintUpdate: () => db.encounterComplaint.update({ where: { id: complaint.id }, data: { complaintId: complaintCatalog.get('Headache')!, description: 'Headache' } }),
         complaintDelete: () => db.encounterComplaint.delete({ where: { id: complaint.id } }),
         diagnosisInsert: () => db.diagnosis.create({ data: { encounterId: value.id, description: 'rewrite' } }),
         diagnosisUpdate: () => db.diagnosis.update({ where: { id: diagnosis.id }, data: { notes: 'rewrite' } }),

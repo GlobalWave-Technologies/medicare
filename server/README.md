@@ -1,4 +1,4 @@
-# Medicare API foundation
+# OsagyefoCare API foundation
 
 Node.js, strict TypeScript, Express 5, PostgreSQL, Prisma 7, Zod, Pino, Helmet,
 CORS, Vitest, and Supertest. The foundation now includes the hospital domain

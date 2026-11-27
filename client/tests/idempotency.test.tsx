@@ -51,7 +51,7 @@ describe('API layer', () => {
   beforeEach(() => { resetApiSession(); fetcher.mockReset(); vi.stubGlobal('fetch', fetcher) })
   afterEach(() => { vi.unstubAllGlobals(); resetApiSession() })
   it.each([
-    ['patient registration', () => patientsApi.create({ firstName: 'A', lastName: 'B' }, 'patient-key-0123456789')],
+    ['patient registration', () => patientsApi.create({ firstName: 'A', lastName: 'B', sex: 'MALE' }, 'patient-key-0123456789')],
     ['admission', () => admissionsApi.admit({ patientId: patient.id, roomNumber: 'Room 1' }, 'admission-key-0123456789')],
     ['encounter creation', () => encountersApi.create({ admissionId: admission.id }, 'encounter-key-0123456789')],
     ['broadcast', () => notificationsApi.broadcast({ title: 'T', message: 'M', audience: { type: 'ALL' } }, 'broadcast-key-0123456789')],
@@ -63,7 +63,7 @@ describe('API layer', () => {
   })
   it('never invents a key in the shared transport', async () => {
     fetcher.mockResolvedValueOnce(csrf()).mockImplementation(async () => ok({}))
-    await patientsApi.create({ firstName: 'A', lastName: 'B' })
+    await patientsApi.create({ firstName: 'A', lastName: 'B', sex: 'FEMALE' })
     await patientsApi.update(patient.id, { firstName: 'C' }); await patientsApi.archive(patient.id)
     await encountersApi.updateDraft(encounter, { clinicalNotes: 'x' }); await encountersApi.amend(encounter.id, { reason: 'r', content: 'c' })
     await admissionsApi.changeRoom(admission.id, { roomNumber: 'Room 2' }); await admissionsApi.discharge(admission.id)
@@ -91,13 +91,13 @@ describe('forms', () => {
     })
   }
   const keyOf = (mock: { mock: { calls: unknown[][] } }, index: number) => mock.mock.calls[index]![1] as string | undefined
-  const created: Patient = { id: 'patient-id', patientNumber: 'PT-1', firstName: 'Ama', middleName: null, lastName: 'Mensah', dateOfBirth: null, phone: null, archivedAt: null, createdAt: '2026-11-01T12:00:00Z', updatedAt: '2026-11-01T12:00:00Z', currentAdmission: null }
+  const created: Patient = { id: 'patient-id', patientNumber: 'PT-1', firstName: 'Ama', middleName: null, lastName: 'Mensah', dateOfBirth: null, sex: 'FEMALE', phone: null, archivedAt: null, createdAt: '2026-11-01T12:00:00Z', updatedAt: '2026-11-01T12:00:00Z', currentAdmission: null }
 
   it('reuses the patient key for a deliberate retry after an unconfirmed save, and changes it with the form', async () => {
     const create = vi.spyOn(patientsApi, 'create').mockRejectedValueOnce(new TypeError('Failed to fetch')).mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValue({ patient: created })
     const setItem = vi.spyOn(Storage.prototype, 'setItem'), onCreated = vi.fn()
     await render(<PatientModal role="RECORDS_OFFICER" onClose={vi.fn()} onCreated={onCreated} />)
-    await fill('firstName', 'Ama'); await fill('lastName', 'Mensah'); await submit(); await submit()
+    await fill('firstName', 'Ama'); await fill('lastName', 'Mensah'); await act(async () => { host.querySelector<HTMLInputElement>('#patient-sex-female')!.click() }); await submit(); await submit()
     expect(keyOf(create, 0)).toMatch(serverPattern); expect(keyOf(create, 1)).toBe(keyOf(create, 0))
     await fill('lastName', 'Mensah-Owusu'); await submit()
     expect(keyOf(create, 2)).not.toBe(keyOf(create, 0)); expect(onCreated).toHaveBeenCalledOnce()
@@ -106,7 +106,7 @@ describe('forms', () => {
   it('uses a new patient key after a definite refusal and sends none for edits', async () => {
     const create = vi.spyOn(patientsApi, 'create').mockRejectedValueOnce(new ApiError(409, 'raw', 'POSSIBLE_DUPLICATE_PATIENT')).mockResolvedValue({ patient: created })
     await render(<PatientModal role="ADMIN" onClose={vi.fn()} onCreated={vi.fn()} />)
-    await fill('firstName', 'Ama'); await fill('lastName', 'Mensah'); await submit(); await submit()
+    await fill('firstName', 'Ama'); await fill('lastName', 'Mensah'); await act(async () => { host.querySelector<HTMLInputElement>('#patient-sex-female')!.click() }); await submit(); await submit()
     expect(keyOf(create, 1)).not.toBe(keyOf(create, 0))
     const update = vi.spyOn(patientsApi, 'update').mockResolvedValue({ patient: created })
     await render(<PatientModal key="edit" role="ADMIN" patient={created} onClose={vi.fn()} onCreated={vi.fn()} />)

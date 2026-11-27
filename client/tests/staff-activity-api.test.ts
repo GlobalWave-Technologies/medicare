@@ -38,6 +38,12 @@ it.each([
   fetcher.mockResolvedValueOnce(ok(body))
   await expect(staffActivityApi.events({})).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
 })
+// The server's seven categories (server/src/modules/staff-activity/activity.labels.ts). A category the
+// client did not know would refuse the whole page of activity, as report exports once did.
+it.each(['authentication', 'patients', 'admissions', 'clinical', 'staff', 'catalog', 'reports'])('accepts activity in the %s category', async (category) => {
+  fetcher.mockResolvedValueOnce(ok({ ...events, items: [{ ...item, event: 'PATIENT_REGISTER_EXPORTED', category, text: 'Exported a patient register report' }] }))
+  await expect(staffActivityApi.events({})).resolves.toMatchObject({ items: [{ category }] })
+})
 it('sends only the documented filters, and marks automatic refreshes', async () => {
   fetcher.mockImplementation(async () => ok(events))
   await staffActivityApi.events({ page: 2, period: 'last7', category: 'clinical', search: '  ama  ', role: 'DOCTOR_IN_CHARGE' }, undefined, true)

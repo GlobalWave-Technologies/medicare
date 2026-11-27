@@ -96,6 +96,15 @@ enum AuditAction {
   MEDICATION_DEACTIVATED
   MEDICATION_REACTIVATED
   STAFF_SESSION_REVOKED
+  COMPLAINT_CREATED
+  COMPLAINT_DEACTIVATED
+  COMPLAINT_REACTIVATED
+  MANAGEMENT_REPORT_EXPORTED
+  PATIENT_REGISTER_EXPORTED
+  ADMISSIONS_REPORT_EXPORTED
+  CLINICAL_REPORT_EXPORTED
+  CLINICAL_ACTIVITY_EXPORTED
+  REPORT_EXPORT_DENIED
 }
 
 enum AuditEntityType {
@@ -107,6 +116,15 @@ enum AuditEntityType {
   NOTIFICATION
   ADMISSION
   MEDICATION
+  COMPLAINT
+  REPORT
+}
+
+// Sex as staff record it (Phase 19H). Patients registered earlier may have none ("Not recorded"):
+// it is never guessed. New registrations must choose one.
+enum PatientSex {
+  MALE
+  FEMALE
 }
 
 model StaffUser {
@@ -173,6 +191,7 @@ model Patient {
   middleName    String?            @db.VarChar(100)
   lastName      String             @db.VarChar(100)
   dateOfBirth   DateTime?          @db.Date
+  sex           PatientSex?
   phone         String?            @db.VarChar(32)
   archivedAt    DateTime?          @db.Timestamptz(3)
   createdById   String             @db.Uuid
@@ -267,6 +286,7 @@ model Encounter {
   @@index([patientId, occurredAt])
   @@index([admissionId, occurredAt])
   @@index([clinicianId, occurredAt])
+  @@index([occurredAt])
   @@index([createdById])
   @@index([receivedById])
 }
@@ -286,14 +306,33 @@ model EncounterAmendment {
   @@index([authorId, createdAt])
 }
 
+// A presenting complaint on a clinical record. New complaints name a catalog Complaint;
+// "description" keeps the catalog name as it was when recorded (a trigger checks it), so history
+// stays readable. Complaints written before the catalog have no complaintId. Draft-only (trigger).
 model EncounterComplaint {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  encounterId String    @db.Uuid
-  encounter   Encounter @relation(fields: [encounterId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  description String    @db.VarChar(200)
-  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  encounterId String     @db.Uuid
+  encounter   Encounter  @relation(fields: [encounterId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  complaintId String?    @db.Uuid
+  complaint   Complaint? @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  description String     @db.VarChar(200)
+  createdAt   DateTime   @default(now()) @db.Timestamptz(3)
 
   @@unique([encounterId, description])
+  @@index([complaintId])
+}
+
+// The complaint catalog (Phase 19H): names only, unique ignoring case, permanent once added;
+// deactivated rather than deleted. See prisma/migrations/20261123090100_complaint_catalog_patient_sex.
+model Complaint {
+  id         String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String               @db.VarChar(200)
+  active     Boolean              @default(true)
+  createdAt  DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime             @default(now()) @updatedAt @db.Timestamptz(3)
+  complaints EncounterComplaint[]
+
+  @@index([active, name])
 }
 
 model Diagnosis {

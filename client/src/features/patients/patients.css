@@ -49,3 +49,14 @@
   /* Change room and View admission share a row; the main action and Discharge stay full width. */
   .patient-actions.admission-actions .button-ghost { flex: 1 1 calc(50% - 6px); min-width: 0; padding-inline: 10px; }
 }
+/* Sex: two labelled radio choices in a row under the "Sex" legend (required for new registrations). */
+.patient-sex { min-width: 0; margin: 0; padding: 0; border: 0; }
+.patient-sex legend { margin-bottom: 6px; padding: 0; color: var(--deep); font-size: var(--text-md); font-weight: 600; }
+.patient-sex-options { display: flex; flex-wrap: wrap; gap: 10px; }
+.form-grid .patient-sex-options label { flex-direction: row; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--field-border); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--ink); font-weight: 500; cursor: pointer; }
+.patient-sex-options label:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); color: var(--deep); font-weight: 600; }
+.patient-sex-options label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.patient-sex-options label:has(input[aria-invalid="true"]) { border-color: var(--danger); }
+.patient-sex-options input { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--brand); }
+.patient-sex .field-error, .patient-sex .field-helper { display: block; margin-top: 6px; }

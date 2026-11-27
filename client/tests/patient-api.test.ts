@@ -35,7 +35,7 @@ it('gets detail using the encoded internal ID with cancellation and no CSRF', as
 it.each(['create', 'update', 'archive', 'reactivate'] as const)('%s uses shared CSRF and excludes immutable/unsupported fields', async (action) => {
   const token = 'a'.repeat(64)
   fetcher.mockResolvedValueOnce(ok({ csrfToken: token })).mockResolvedValueOnce(ok({ patient: { id: 'server-id' } }))
-  const input = { firstName: 'Test', lastName: 'Patient', dateOfBirth: '2000-01-01', id: 'fake', patientNumber: 'fake', createdBy: 'fake', email: 'unsupported', archivedAt: 'fake' }
+  const input = { firstName: 'Test', lastName: 'Patient', sex: 'MALE' as const, dateOfBirth: '2000-01-01', id: 'fake', patientNumber: 'fake', createdBy: 'fake', email: 'unsupported', archivedAt: 'fake' }
   const result = action === 'create' ? await patientsApi.create(input) : action === 'update' ? await patientsApi.update('real-id', input) : await patientsApi[action]('real-id')
   expect(result.patient.id).toBe('server-id')
   const [url, init] = fetcher.mock.calls[1]!
@@ -43,7 +43,7 @@ it.each(['create', 'update', 'archive', 'reactivate'] as const)('%s uses shared 
   expect(init?.method).toBe(action === 'update' ? 'PATCH' : 'POST')
   expect(init?.credentials).toBe('include')
   expect(new Headers(init?.headers).get('X-CSRF-Token')).toBe(token)
-  expect(JSON.parse(String(init?.body))).toEqual(['archive', 'reactivate'].includes(action) ? {} : { firstName: 'Test', lastName: 'Patient', dateOfBirth: '2000-01-01' })
+  expect(JSON.parse(String(init?.body))).toEqual(['archive', 'reactivate'].includes(action) ? {} : { firstName: 'Test', lastName: 'Patient', sex: 'MALE', dateOfBirth: '2000-01-01' })
 })
 it('preserves auth on patient 403 and invalidates it on patient 401', async () => {
   const store = createAuthStore()

@@ -1,4 +1,4 @@
-import { ApiError, isRecord, request } from './client'
+import { ApiError, download, isRecord, request } from './client'
 
 export type ReportBucket = 'day' | 'week' | 'month'
 export type ReportRange = { from: string; to: string; bucket: ReportBucket; timezone: 'UTC' }
@@ -14,6 +14,17 @@ export type AdmissionReport = Generated & {
   summary: { admissionsInRange: number; dischargesInRange: number }
   series: { period: string; admissions: number; discharges: number }[]
 }
+
+export type SexCounts = { male: number; female: number; notRecorded: number }
+// The management report: aggregate counts only (no names, numbers, notes, diagnoses or medicines).
+export type ManagementReport = Generated & {
+  activity: { registrations: number; admissions: number; discharges: number; clinicalRecords: number; finalizedRecords: number; draftRecords: number; currentAdmissions: number }
+  sex: { registrations: SexCounts; admissions: SexCounts }
+  complaints: { ranked: { name: string; count: number; active: boolean }[]; freeText: number; total: number; recordsWithComplaints: number }
+  series: { period: string; registrations: number; admissions: number; discharges: number }[]
+  empty: boolean
+}
+export type ExportFormat = 'pdf' | 'csv'
 
 export const reportBuckets: readonly ReportBucket[] = ['day', 'week', 'month']
 export const invalidResponse = () => new ApiError(502, 'The server returned an unexpected response.', 'INVALID_RESPONSE')
@@ -71,5 +82,29 @@ export const reportsApi = {
       summary: { admissionsInRange: count(summary.admissionsInRange), dischargesInRange: count(summary.dischargesInRange) },
       series: rows(data.series, (row) => ({ period: period(row.period), admissions: count(row.admissions), discharges: count(row.discharges) })),
     }
+  },
+  async management(query: ReportQuery = {}, signal?: AbortSignal): Promise<ManagementReport> {
+    const data = record(await request<unknown>(`/reports/management${rangeParams(query, true)}`, { signal }))
+    const activity = record(data.activity), sex = record(data.sex), complaints = record(data.complaints)
+    const counts = (value: unknown): SexCounts => { const row = record(value); return { male: count(row.male), female: count(row.female), notRecorded: count(row.notRecorded) } }
+    if (typeof data.empty !== 'boolean') throw invalidResponse()
+    return {
+      ...generated(data),
+      activity: { registrations: count(activity.registrations), admissions: count(activity.admissions), discharges: count(activity.discharges),
+        clinicalRecords: count(activity.clinicalRecords), finalizedRecords: count(activity.finalizedRecords), draftRecords: count(activity.draftRecords),
+        currentAdmissions: count(activity.currentAdmissions) },
+      sex: { registrations: counts(sex.registrations), admissions: counts(sex.admissions) },
+      complaints: { ranked: rows(complaints.ranked, (row) => {
+        if (typeof row.name !== 'string' || typeof row.active !== 'boolean') throw invalidResponse()
+        return { name: row.name, count: count(row.count), active: row.active }
+      }), freeText: count(complaints.freeText), total: count(complaints.total), recordsWithComplaints: count(complaints.recordsWithComplaints) },
+      series: rows(data.series, (row) => ({ period: period(row.period), registrations: count(row.registrations), admissions: count(row.admissions), discharges: count(row.discharges) })),
+      empty: data.empty,
+    }
+  },
+  // The management report as a PDF or CSV file, named by the server after its period.
+  exportManagement(query: ReportQuery, format: ExportFormat, signal?: AbortSignal) {
+    const params = rangeParams(query, true)
+    return download(`/reports/management/export${params ? `${params}&` : '?'}format=${format}`, signal)
   },
 }

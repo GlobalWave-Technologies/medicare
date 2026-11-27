@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { apiUrl } from '../api/client'
 
-// Whether Medicare can reach its server. Hospital records are never kept for offline use, so
+// Whether OsagyefoCare can reach its server. Hospital records are never kept for offline use, so
 // while this is false the workspace is covered by a connection-required screen.
 type ConnectivityState = { online: boolean }
 let state: ConnectivityState = { online: typeof navigator === 'undefined' ? true : navigator.onLine !== false }

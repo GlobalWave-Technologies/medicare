@@ -10,11 +10,15 @@ describe('domain permission policy', () => {
   const policy: Record<(typeof permissions)[number], readonly (typeof all)[number][]> = {
     DASHBOARD_VIEW_ADMIN: ['ADMIN'], DASHBOARD_VIEW_RECORDS: ['RECORDS_OFFICER'], DASHBOARD_VIEW_CLINICAL: ['DOCTOR_IN_CHARGE'],
     REPORT_OPERATIONAL_VIEW: ['ADMIN', 'RECORDS_OFFICER'],
+    // Phase 19I: clinical reports only for Medical Officers; never Administrators.
+    REPORT_CLINICAL_EXPORT: ['DOCTOR_IN_CHARGE'],
     NOTIFICATION_READ_OWN: all, NOTIFICATION_MANAGE_OWN: all, NOTIFICATION_BROADCAST: ['ADMIN'],
     PATIENT_READ: all, PATIENT_CREATE: all, PATIENT_UPDATE: ['ADMIN', 'RECORDS_OFFICER'], PATIENT_ARCHIVE: ['ADMIN', 'RECORDS_OFFICER'],
     ADMISSION_READ: all, ADMISSION_CREATE: all, ADMISSION_UPDATE: all, ADMISSION_DISCHARGE: ['DOCTOR_IN_CHARGE'],
     CLINICAL_RECORD_READ: ['DOCTOR_IN_CHARGE'], CLINICAL_RECORD_CREATE: ['DOCTOR_IN_CHARGE'], CLINICAL_RECORD_AMEND: ['DOCTOR_IN_CHARGE'],
     MEDICATION_CATALOG_READ: ['ADMIN', 'DOCTOR_IN_CHARGE'], MEDICATION_CATALOG_ADD: ['ADMIN', 'DOCTOR_IN_CHARGE'], MEDICATION_CATALOG_MANAGE: ['ADMIN'],
+    // Phase 19H: the complaint catalog follows the medication catalog; the Records Officer has none.
+    COMPLAINT_CATALOG_READ: ['ADMIN', 'DOCTOR_IN_CHARGE'], COMPLAINT_CATALOG_ADD: ['ADMIN', 'DOCTOR_IN_CHARGE'], COMPLAINT_CATALOG_MANAGE: ['ADMIN'],
   }
   for (const role of all) {
     it.each(permissions)(`${role}: %s`, (permission) => {
@@ -40,12 +44,24 @@ describe('patient validation', () => {
   it.each(['123', '+0123456789', '+233+241234567', 'phone12345678', '1234567890123456', '01234567 ext 2', '()', '---'])('rejects malformed phone %s', (value) => {
     expect(phoneSchema.safeParse(value).success).toBe(false)
   })
+  // Phase 19H: sex is required at registration, Male or Female only; it can be corrected but not cleared.
+  it.each([undefined, null, '', 'male', 'Female', 'OTHER', 'UNKNOWN', 'M', 0])('refuses sex %j at registration', (sex) => {
+    expect(createPatientSchema.safeParse({ firstName: 'Ama', lastName: 'Synthetic', ...(sex === undefined ? {} : { sex }) }).success).toBe(false)
+  })
+  it.each(['MALE', 'FEMALE'])('accepts sex %s at registration and on update', (sex) => {
+    expect(createPatientSchema.parse({ firstName: 'Ama', lastName: 'Synthetic', sex }).sex).toBe(sex)
+    expect(updatePatientSchema.parse({ sex })).toEqual({ sex })
+  })
+  it('lets an update leave sex out but never clear it', () => {
+    expect(updatePatientSchema.parse({ firstName: 'Ama' })).toEqual({ firstName: 'Ama' })
+    expect(updatePatientSchema.safeParse({ sex: null }).success).toBe(false)
+  })
   it('preserves legitimate name spelling and internal spacing', () => {
-    expect(createPatientSchema.parse({ firstName: '  Ési  Ama ', middleName: ' 李 ', lastName: " O’Neill-Ababio " }))
-      .toEqual({ firstName: 'Ési  Ama', middleName: '李', lastName: 'O’Neill-Ababio' })
+    expect(createPatientSchema.parse({ firstName: '  Ési  Ama ', middleName: ' 李 ', lastName: " O’Neill-Ababio ", sex: 'FEMALE' }))
+      .toEqual({ firstName: 'Ési  Ama', middleName: '李', lastName: 'O’Neill-Ababio', sex: 'FEMALE' })
   })
   it.each(['', '   ', null])('normalizes empty optional fields %j to null', (value) => {
-    expect(createPatientSchema.parse({ firstName: 'Ama', lastName: 'Synthetic', middleName: value, dateOfBirth: value, phone: value }))
+    expect(createPatientSchema.parse({ firstName: 'Ama', lastName: 'Synthetic', sex: 'FEMALE', middleName: value, dateOfBirth: value, phone: value }))
       .toMatchObject({ middleName: null, dateOfBirth: null, phone: null })
   })
   it('preserves omitted update fields and rejects an empty PATCH', () => {

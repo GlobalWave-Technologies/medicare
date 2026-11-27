@@ -1,4 +1,5 @@
 import { PatientNumber } from '../../components/ui/PatientNumber'
+import { sexLabel } from '../patients/patient-utils'
 import { useState } from 'react'
 import { ArrowLeft, BedDouble, Plus, Search } from 'lucide-react'
 import type { StaffUser } from '../../api/auth'
@@ -15,6 +16,7 @@ import { EncounterList } from './EncounterList'
 import { EncounterDetail } from './EncounterDetail'
 import { EncounterForm } from './EncounterForm'
 import { MedicationHistory } from './MedicationHistory'
+import { AdmissionExportButton, HistoryExportDialog } from '../clinical-reports/ClinicalExports'
 import './records.css'
 
 // An admission's medical record, or a patient's whole clinical history. New records are only opened
@@ -25,7 +27,7 @@ export function Records(props: Props) { return hasClinicalAccess(props.user.role
 function Workspace({ user, context: initialContext, onBack, onOpenPatient, onAdmissionsChanged }: Props) {
   const [context, setContext] = useState(initialContext)
   const [selection, setSelection] = useState<{ id: string; initial?: Encounter } | null>(null)
-  const [creating, setCreating] = useState(false), [discharging, setDischarging] = useState(false)
+  const [creating, setCreating] = useState(false), [discharging, setDischarging] = useState(false), [exportingHistory, setExportingHistory] = useState(false)
   const [revision, setRevision] = useState(0), [notice, setNotice] = useState('')
   const [search, setSearch] = useState(''), [page, setPage] = useState(1)
   const stay = context?.kind === 'admission' ? context.admission : undefined
@@ -41,6 +43,9 @@ function Workspace({ user, context: initialContext, onBack, onOpenPatient, onAdm
       {(context || initialContext) && <button className="button button-ghost" disabled={creating} onClick={() => { if (context && !initialContext) setContext(undefined); else onBack() }}>
         <ArrowLeft size={17} aria-hidden="true" />{context && !initialContext ? 'Back to medical records' : 'Back to patient'}</button>}
       {target && <button className="button button-primary" onClick={() => setCreating(true)}><Plus size={17} aria-hidden="true" />New clinical record</button>}
+      {/* Clinical reports (Phase 19I): this admission's finalized records, or the patient's for a period. */}
+      {stay && <AdmissionExportButton admissionId={stay.id} />}
+      {context?.kind === 'patient' && <button type="button" className="button button-ghost" onClick={() => setExportingHistory(true)}>Export clinical history</button>}
       {stay?.status === 'ADMITTED' && canDischarge(user.role) && <button className="button button-danger-quiet clinical-actions-end" onClick={() => setDischarging(true)}>Discharge patient</button>}
     </div>
     {notice && <p role="status" className="notice">{notice}</p>}
@@ -57,7 +62,7 @@ function Workspace({ user, context: initialContext, onBack, onOpenPatient, onAdm
         <h2 id="record-admission-title">{personName(stay.patient)}</h2>
         <p className="detail-meta"><PatientNumber className="record-id" value={stay.patient.patientNumber} /><span className="record-id">{stay.admissionNumber}</span>
           <span className={`status ${stay.status === 'ADMITTED' ? 'admission-admitted' : 'admission-discharged'}`}>{admissionStatusLabels[stay.status]}</span></p></div>
-      <dl className="admission-banner-facts"><div><dt>Room</dt><dd><BedDouble size={16} aria-hidden="true" />{stay.roomNumber}</dd></div>
+      <dl className="admission-banner-facts"><div><dt>Sex</dt><dd>{sexLabel(stay.patient.sex)}</dd></div><div><dt>Room</dt><dd><BedDouble size={16} aria-hidden="true" />{stay.roomNumber}</dd></div>
         <div><dt>Admitted</dt><dd>{displayTime(stay.admittedAt)}<small>by {staffName(stay.admittedBy)}</small></dd></div>
         {stay.dischargedAt && <div><dt>Discharged</dt><dd>{displayTime(stay.dischargedAt)}<small>by {staffName(stay.dischargedBy)}</small></dd></div>}</dl>
       {stay.status === 'DISCHARGED' && <p className="callout tone-neutral">This admission is closed. Its records are read-only; corrections are added as amendments.</p>}
@@ -70,6 +75,7 @@ function Workspace({ user, context: initialContext, onBack, onOpenPatient, onAdm
     </>}
     {creating && target && patient && <EncounterForm user={user} patient={patient} admission={target} onClose={() => setCreating(false)}
       onSaved={(encounter) => { setSelection({ id: encounter.id, initial: encounter }); setRevision((n) => n + 1) }} />}
+    {exportingHistory && context?.kind === 'patient' && <HistoryExportDialog patientId={context.patient.id} onClose={() => setExportingHistory(false)} />}
     {discharging && stay && <DischargeDialog admission={stay} onClose={() => setDischarging(false)}
       onSaved={(admission) => { setContext({ kind: 'admission', admission }); setNotice('Patient discharged. Their medical history remains available.'); setRevision((n) => n + 1); onAdmissionsChanged?.() }} />}
   </div>

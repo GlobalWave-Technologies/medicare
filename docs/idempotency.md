@@ -20,7 +20,7 @@ immutability are unchanged.
 Clients send an opaque `Idempotency-Key` request header:
 
 - **Format:** 16–128 characters, each a letter, digit, hyphen or underscore. The
-  Medicare frontend sends `crypto.randomUUID()`.
+  OsagyefoCare frontend sends `crypto.randomUUID()`.
 - **Absent:** the request runs exactly as before, unprotected. This keeps existing
   API consumers working. The frontend always sends a key for the protected
   operations. Requiring the header would be a separate, versioned change.

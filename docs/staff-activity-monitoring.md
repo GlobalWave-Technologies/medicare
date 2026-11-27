@@ -72,7 +72,8 @@ bodies are recorded. Only these actions are shown:
 | Admissions | Admitted / Readmitted a patient · Changed a patient’s room · Discharged a patient |
 | Clinical records | Created / Updated a draft clinical record · Finalized a clinical record · Added an amendment to a clinical record |
 | Staff administration | Created a staff account for *name* · Changed *name*’s role / account status · Reset *name*’s password · Sent a notice to staff |
-| Medication catalog | Added a medicine to the catalog · Deactivated / Reactivated a medicine in the catalog |
+| Catalogs | Added a medicine / a complaint to the catalog · Deactivated / Reactivated a medicine / a complaint in the catalog (never its name) |
+| Reports | Exported a management / patient register / admissions report · Exported a clinical report / a clinical activity summary · Was refused a report export (never the period, filters or patient) |
 
 Never shown: record views (who opened which patient or clinical record), failed sign-in attempts
 (they belong to security monitoring, have no confirmed person and are not shown here), retired
@@ -105,7 +106,7 @@ session tokens, CSRF tokens, passwords, IP addresses or browsers.
 | Route | Purpose |
 | --- | --- |
 | `GET /api/v1/staff-activity/active` | `{ generatedAt, thresholds: { activeNowMinutes, recentMinutes }, summary: { activeNow, signedIn, signedInToday }, staff: [{ staff, signedInAt, lastActivityAt, status, sessions }] }` |
-| `GET /api/v1/staff-activity/events` | Query `page`, `limit` (1–50, default 25), `period` (`today`, `last7`, `last30`), `category` (`all`, `authentication`, `patients`, `admissions`, `clinical`, `staff`, `catalog`), `search` (staff name or number), `role`. Returns `{ generatedAt, range, items: [{ id, occurredAt, event, category, text, actor, subject }], pagination }` |
+| `GET /api/v1/staff-activity/events` | Query `page`, `limit` (1–50, default 25), `period` (`today`, `last7`, `last30`), `category` (`all`, `authentication`, `patients`, `admissions`, `clinical`, `staff`, `catalog`, `reports`), `search` (staff name or number), `role`. Returns `{ generatedAt, range, items: [{ id, occurredAt, event, category, text, actor, subject }], pagination }` |
 | `GET /api/v1/staff-activity/staff/:id` | `{ generatedAt, staff: { …, status, lastLoginAt, lastActivityAt }, sessions: [{ id, signedInAt, lastActivityAt, expiresAt, status, current }], activity: { items, pagination } }` (query `page`) |
 | `POST /api/v1/staff/:id/sessions/:sessionId/revoke` | Ends one session; body `{}`; `404 SESSION_NOT_FOUND` if it has already ended |
 | `DELETE /api/v1/staff/:id/sessions` | Existing: signs the person out everywhere |
@@ -134,3 +135,11 @@ session tokens, CSRF tokens, passwords, IP addresses or browsers.
 - Roles shown are current roles, not the role at the time of an old action.
 - There is no device or location information by design; sessions are numbered instead.
 - Failed sign-in attempts are not shown here.
+
+## Report downloads (Phase 19I)
+
+A **Reports** category lists report downloads as plain sentences: "Exported a management report",
+"Exported a patient register report", "Exported an admissions report", "Exported a clinical report",
+"Exported a clinical activity summary" and "Was refused a report export". The sentence never includes the
+period, the filters, a patient or the report's contents, and "Exported" means the file was produced for
+that person, not that it was opened. See [reports and secure exports](reports-and-exports.md#audit).

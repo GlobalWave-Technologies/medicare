@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { complaintsApi } from '../src/api/complaints'
 import { act, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -40,11 +41,12 @@ beforeEach(() => {
   vi.spyOn(dashboardApi, 'get').mockImplementation(async () => dashboardFor(identity.role))
   vi.spyOn(notificationsApi, 'unreadCount').mockResolvedValue({ count: 0 })
   vi.spyOn(medicationsApi, 'options').mockResolvedValue({ items: catalogOptions })
+  vi.spyOn(complaintsApi, 'options').mockResolvedValue({ items: [{ id: 'complaint-fever', name: 'Fever' }] })
   vi.spyOn(patientsApi, 'list').mockImplementation(async (query) => page(patients.filter((item) => query?.archived === 'all' || Boolean(item.archivedAt) === (query?.archived === 'true')).map(withStay)))
   vi.spyOn(patientsApi, 'get').mockImplementation(async (id) => ({ patient: withStay(patients.find((item) => item.id === id)!) }))
   vi.spyOn(patientsApi, 'create').mockImplementation(async (input) => {
     const patient = { id: `patient-${++serial}`, patientNumber: `PT-SYNTHETIC-${serial}`, firstName: input.firstName, middleName: input.middleName ?? null, lastName: input.lastName,
-      dateOfBirth: input.dateOfBirth ?? null, phone: null, archivedAt: null, createdAt: now(), updatedAt: now() }
+      dateOfBirth: input.dateOfBirth ?? null, sex: input.sex, phone: null, archivedAt: null, createdAt: now(), updatedAt: now() }
     patients.push(patient); return { patient: withStay(patient) }
   })
   vi.spyOn(admissionsApi, 'list').mockImplementation(async (query: AdmissionQuery = {}) => page(stays.filter((stay) => (!query.status || stay.status === query.status)
@@ -125,16 +127,16 @@ const dialog = () => host.querySelector('[role="dialog"]')
 const text = () => host.textContent ?? ''
 const start = async () => { await act(async () => root.render(<App />)); await tick() }
 async function registerAndAdmit(last = 'Cycle', room = 'Ward A - Bed 6') {
-  await click('Patients'); await click('Register patient'); await fill('firstName', 'Synthetic'); await fill('lastName', last); await click('Register & admit')
+  await click('Patients'); await click('Register patient'); await fill('firstName', 'Synthetic'); await fill('lastName', last); await act(async () => { host.querySelector<HTMLInputElement>('#patient-sex-female')!.click() }); await click('Register & admit')
   expect(dialog()?.querySelector('h2')?.textContent).toBe('Admit patient'); expect(dialog()?.textContent).toContain('Patient registered. Now record the admission.')
   await fill('roomNumber', room); await submit()
 }
 
-it.each(['ADMIN', 'RECORDS_OFFICER', 'DOCTOR_IN_CHARGE'] as const)('%s navigation has no Appointments, and Reports only for Admin and Records', async (role) => {
+it.each(['ADMIN', 'RECORDS_OFFICER', 'DOCTOR_IN_CHARGE'] as const)('%s navigation has no Appointments, and Reports for every role (clinical reports for Medical Officers)', async (role) => {
   identity.role = role; await start()
   const nav = Array.from(host.querySelectorAll('.desktop-sidebar nav button')).map((button) => button.textContent)
-  expect(nav).toEqual({ ADMIN: ['Overview', 'Patients', 'Staff & Access', 'Staff Activity', 'Medication Catalog', 'Notifications', 'Reports'], RECORDS_OFFICER: ['Overview', 'Patients', 'Notifications', 'Reports'],
-    DOCTOR_IN_CHARGE: ['Overview', 'Patients', 'Medical Records', 'Notifications'] }[role])
+  expect(nav).toEqual({ ADMIN: ['Overview', 'Patients', 'Staff & Access', 'Staff Activity', 'Medication Catalog', 'Complaint Catalog', 'Notifications', 'Reports'], RECORDS_OFFICER: ['Overview', 'Patients', 'Notifications', 'Reports'],
+    DOCTOR_IN_CHARGE: ['Overview', 'Patients', 'Medical Records', 'Notifications', 'Reports'] }[role])
   expect(text()).not.toMatch(/ppointment/)
   expect(host.querySelector('.desktop-sidebar')?.textContent).toContain(role === 'DOCTOR_IN_CHARGE' ? 'Medical Officer' : role === 'ADMIN' ? 'Administrator' : 'Records Officer')
 })

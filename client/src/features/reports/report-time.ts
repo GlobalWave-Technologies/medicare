@@ -3,11 +3,11 @@
 export const DAY_MS = 86400000
 export const MAX_RANGE_DAYS = 366
 export type ReportBucket = 'day' | 'week' | 'month'
-export type RangePreset = 'last7' | 'last30' | 'last90'
+export type RangePreset = 'last7' | 'last30' | 'last90' | 'month'
 export type UtcRange = { from: string; to: string }
 export type RangeProblem = { field: 'from' | 'to'; message: string }
 
-const presetDays: Record<RangePreset, number> = { last7: 7, last30: 30, last90: 90 }
+const presetDays: Record<Exclude<RangePreset, 'month'>, number> = { last7: 7, last30: 30, last90: 90 }
 const datePattern = /^(\d{4})-(\d{2})-(\d{2})$/
 
 export function utcDate(value: string): number | null {
@@ -22,9 +22,11 @@ export const isoDate = (time: number) => new Date(time).toISOString().slice(0, 1
 const midnight = (now: number) => Math.floor(now / DAY_MS) * DAY_MS
 export const utcToday = (now: number) => isoDate(midnight(now))
 
-// The last N UTC calendar dates including today, as the half-open [from, to) the API expects.
+// The last N UTC calendar dates including today, or this UTC month so far (its first day through
+// today), as the half-open [from, to) the API expects.
 export function presetRange(preset: RangePreset, now: number): UtcRange {
   const today = midnight(now)
+  if (preset === 'month') { const first = new Date(today); first.setUTCDate(1); return { from: first.toISOString(), to: new Date(today + DAY_MS).toISOString() } }
   return { from: new Date(today - (presetDays[preset] - 1) * DAY_MS).toISOString(), to: new Date(today + DAY_MS).toISOString() }
 }
 // Custom ranges are chosen as inclusive UTC dates; the end date becomes the next midnight.

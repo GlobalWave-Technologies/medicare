@@ -1,0 +1,20 @@
+/* Detailed reports (Phase 19I): register filters, counts and tables, light and dark through tokens. */
+.register-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; margin: 4px 0 14px; }
+.register-filters .report-field { min-width: 150px; }
+.register-filters .register-search { flex: 1 1 220px; }
+.register-filters select, .register-filters input { width: 100%; }
+.register-filter-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.register-count { margin: 4px 0 10px; color: var(--muted); font-size: var(--text-sm); }
+.register-table td, .register-table th { vertical-align: top; text-align: left; }
+/* Names wrap between words only, so a narrow screen scrolls the table instead of splitting a name. */
+.register-table th[scope="row"] { min-width: 9rem; overflow-wrap: break-word; }
+/* Long numbers wrap after a hyphen (see ReportId) without widening the table, and one click selects the
+   whole number to copy it. Under a name, the patient number takes its own quieter line. */
+.register-table .register-id { min-width: 9.5rem; max-width: 14rem; font-variant-numeric: tabular-nums; overflow-wrap: break-word; user-select: all; }
+.register-table th[scope="row"] .register-id { display: block; min-width: 0; margin-top: 2px; color: var(--muted); font-size: var(--text-sm); font-weight: 400; }
+.report-export-limit { margin-top: 6px; color: var(--warning); font-size: var(--text-sm); }
+.clinical-list { margin: 0; padding-left: 1.1rem; }
+@media (max-width: 600px) {
+  .register-filters .report-field, .register-filters .register-search { flex: 1 1 100%; min-width: 0; }
+  .register-filter-actions .button { flex: 1 1 auto; }
+}

@@ -19,7 +19,7 @@ export async function registerServiceWorker(nav: Navigator = navigator, win: Win
   try {
     registration = await nav.serviceWorker.register('/sw.js', { scope: '/' })
   } catch {
-    return undefined // installation and the offline shell are optional; Medicare works without them
+    return undefined // installation and the offline shell are optional; OsagyefoCare works without them
   }
   const watch = (worker: ServiceWorker | null) => worker?.addEventListener('statechange', () => {
     if (worker.state === 'installed' && nav.serviceWorker.controller) publish({ available: true })

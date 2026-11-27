@@ -3,7 +3,7 @@ import type { BackendRole } from './auth'
 import type { StaffStatus } from './staff'
 
 export type Presence = 'ACTIVE_NOW' | 'RECENTLY_ACTIVE' | 'IDLE'
-export type ActivityCategory = 'authentication' | 'patients' | 'admissions' | 'clinical' | 'staff' | 'catalog'
+export type ActivityCategory = 'authentication' | 'patients' | 'admissions' | 'clinical' | 'staff' | 'catalog' | 'reports'
 export type ActivityPeriod = 'today' | 'last7' | 'last30'
 export type StaffRef = { id: string; staffNumber: string; firstName: string; lastName: string; role: BackendRole }
 export type ActiveStaffRow = { staff: StaffRef; signedInAt: string; lastActivityAt: string; status: Presence; sessions: number }
@@ -23,7 +23,7 @@ export type StaffActivityDetail = {
 export type ActivityQuery = { page?: number; limit?: number; period?: ActivityPeriod; category?: ActivityCategory | 'all'; search?: string; role?: BackendRole }
 
 export const presences: readonly Presence[] = ['ACTIVE_NOW', 'RECENTLY_ACTIVE', 'IDLE']
-export const activityCategories: readonly ActivityCategory[] = ['authentication', 'patients', 'admissions', 'clinical', 'staff', 'catalog']
+export const activityCategories: readonly ActivityCategory[] = ['authentication', 'patients', 'admissions', 'clinical', 'staff', 'catalog', 'reports']
 const roles: readonly BackendRole[] = ['ADMIN', 'RECORDS_OFFICER', 'DOCTOR_IN_CHARGE']
 const statuses: readonly StaffStatus[] = ['PENDING', 'ACTIVE', 'SUSPENDED', 'DISABLED']
 const invalid = () => new ApiError(502, 'The server returned an unexpected response.', 'INVALID_RESPONSE')

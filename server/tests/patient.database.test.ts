@@ -19,7 +19,7 @@ let passwordHash: string
 let app: ReturnType<typeof createApp>
 let logs = ''
 
-const input = () => ({ firstName: 'Synthetic', middleName: 'Ama', lastName: `Patient-${randomUUID()}`,
+const input = () => ({ firstName: 'Synthetic', middleName: 'Ama', lastName: `Patient-${randomUUID()}`, sex: 'FEMALE' as const,
   dateOfBirth: '1990-02-28', phone: '+233241234567' })
 function actor(role: StaffRole = 'ADMIN') { return actors.get(role)! }
 async function newActor(role: StaffRole): Promise<Credentials> {
@@ -39,7 +39,7 @@ async function seed(overrides: Partial<{ firstName: string; middleName: string |
 }
 function assertDto(value: object) {
   expect(Object.keys(value).sort()).toEqual(['id', 'patientNumber', 'firstName', 'middleName', 'lastName',
-    'dateOfBirth', 'phone', 'archivedAt', 'createdAt', 'updatedAt', 'currentAdmission'].sort())
+    'dateOfBirth', 'sex', 'phone', 'archivedAt', 'createdAt', 'updatedAt', 'currentAdmission'].sort())
 }
 // A current stay, seeded with its first room as the database requires.
 async function admit(patientId: string, room = 'Ward A - Bed 6') {
@@ -108,7 +108,7 @@ describe('patient authorization', () => {
     await audit(restored, 'PATIENT_REACTIVATED', id, credentials.staffId)
   })
   it('allows a Medical Officer to register a patient (no phone needed) and audits it', async () => {
-    const created = await send('post', base, { firstName: 'Synthetic', lastName: `Registered-${randomUUID()}` }, actor('DOCTOR_IN_CHARGE'))
+    const created = await send('post', base, { firstName: 'Synthetic', lastName: `Registered-${randomUUID()}`, sex: 'MALE' }, actor('DOCTOR_IN_CHARGE'))
     expect(created.status).toBe(201)
     expect(created.body.data.patient).toMatchObject({ phone: null, dateOfBirth: null, currentAdmission: null })
     await audit(created, 'PATIENT_CREATED', created.body.data.patient.id, actor('DOCTOR_IN_CHARGE').staffId)
@@ -161,7 +161,7 @@ describe('patient registration and conservative duplicates', () => {
     expect(response.headers['cache-control']).toBe('no-store')
   })
   it('normalizes omitted/empty optional values to null without fabricating age', async () => {
-    const response = await send('post', base, { firstName: 'Synthetic', lastName: randomUUID(), middleName: ' ', dateOfBirth: '', phone: '' })
+    const response = await send('post', base, { firstName: 'Synthetic', lastName: randomUUID(), sex: 'MALE', middleName: ' ', dateOfBirth: '', phone: '' })
     expect(response.status).toBe(201)
     expect(response.body.data.patient).toMatchObject({ middleName: null, dateOfBirth: null, phone: null })
     expect(response.body.data.patient).not.toHaveProperty('age')
@@ -453,5 +453,49 @@ describe('patient CSRF, atomicity and privacy', () => {
       expect(response.headers['x-request-id']).toBe('patient-error-id')
       expect(response.text).not.toMatch(/Prisma|SQL|stack/)
     } finally { spy.mockRestore() }
+  })
+})
+
+describe('patient sex (Phase 19H)', () => {
+  const register = (body: object, who = actor()) => send('post', base, { firstName: 'Synthetic', lastName: `Sex-${randomUUID()}`, ...body }, who)
+  it('requires sex for every new registration and accepts only Male or Female', async () => {
+    for (const body of [{}, { sex: null }, { sex: '' }, { sex: 'male' }, { sex: 'OTHER' }, { sex: 'UNKNOWN' }, { sex: 1 }]) {
+      const response = await register(body)
+      expect([response.status, response.body.error.code]).toEqual([400, 'VALIDATION_ERROR'])
+    }
+    for (const sex of ['MALE', 'FEMALE']) {
+      const response = await register({ sex }, actor('DOCTOR_IN_CHARGE'))
+      expect(response.status).toBe(201)
+      expect(response.body.data.patient.sex).toBe(sex)
+      expect((await db.patient.findUniqueOrThrow({ where: { id: response.body.data.patient.id } })).sex).toBe(sex)
+    }
+  })
+  it('keeps earlier patients "Not recorded" (null): nothing is guessed from names or anything else', async () => {
+    const earlier = await db.patient.create({ data: { firstName: 'Abena', middleName: 'Mrs', lastName: `Earlier-${randomUUID()}`, createdById: actor().staffId } })
+    expect(earlier.sex).toBeNull()
+    const response = await read(`${base}/${earlier.id}`)
+    expect(response.body.data.patient.sex).toBeNull()
+    // Editing other details leaves it unrecorded.
+    expect((await send('patch', `${base}/${earlier.id}`, { middleName: 'Ama' })).body.data.patient.sex).toBeNull()
+  })
+  it('lets Admin and Records Officers record or correct sex, but not clear it; Medical Officers cannot edit demographics', async () => {
+    const earlier = await db.patient.create({ data: { firstName: 'Synthetic', lastName: `Record-${randomUUID()}`, createdById: actor().staffId } })
+    expect((await send('patch', `${base}/${earlier.id}`, { sex: 'FEMALE' }, actor('RECORDS_OFFICER'))).body.data.patient.sex).toBe('FEMALE')
+    expect((await send('patch', `${base}/${earlier.id}`, { sex: 'MALE' }, actor('ADMIN'))).body.data.patient.sex).toBe('MALE')
+    expect((await send('patch', `${base}/${earlier.id}`, { sex: null }, actor('ADMIN'))).status).toBe(400)
+    const refused = await send('patch', `${base}/${earlier.id}`, { sex: 'FEMALE' }, actor('DOCTOR_IN_CHARGE'))
+    expect(refused.status).toBe(403)
+    expect((await db.patient.findUniqueOrThrow({ where: { id: earlier.id } })).sex).toBe('MALE')
+    const events = await db.auditEvent.findMany({ where: { entityId: earlier.id, action: 'PATIENT_UPDATED' }, select: { metadata: true } })
+    expect(events).toHaveLength(2)
+    expect(JSON.stringify(events)).not.toMatch(/MALE|FEMALE/)
+  })
+  it('shows sex wherever an admitted patient is identified (admission summaries)', async () => {
+    const person = (await register({ sex: 'FEMALE' })).body.data.patient
+    const admitted = await send('post', '/api/v1/admissions', { patientId: person.id, roomNumber: 'Ward S - Bed 1' }, actor('RECORDS_OFFICER'))
+    expect(admitted.status).toBe(201)
+    expect(admitted.body.data.admission.patient).toMatchObject({ id: person.id, sex: 'FEMALE' })
+    const list = await read(`/api/v1/admissions?status=ADMITTED&search=${person.patientNumber}`)
+    expect(list.body.data.items[0].patient.sex).toBe('FEMALE')
   })
 })

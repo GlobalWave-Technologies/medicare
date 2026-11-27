@@ -3,7 +3,7 @@
 Audience: the product owner, administrators and the hospital's IT and security reviewers.
 
 A password chosen by an administrator is **temporary**. The staff member can sign in with it, but
-until they replace it with a password of their own, Medicare shows only a "Change your temporary
+until they replace it with a password of their own, OsagyefoCare shows only a "Change your temporary
 password" screen. The API refuses every other request, so the change cannot be skipped by using
 the interface differently or by calling the API directly.
 
@@ -98,9 +98,10 @@ The staff member enters the temporary password as the current password, then a n
 While the flag is set, the browser shows a full-screen page in the sign-in layout, with the
 orange-and-white branding and theme control.
 
-- **Wording:** the heading is "Change your temporary password", with the line "Your temporary
-  password must be replaced before you can access Medicare."
-- **Form:** "Current password", "New password" and "Confirm new password". The confirmation is
+- **Wording (Phase 19G):** "Account security", then the heading "Create your new password" and
+  "Your administrator issued a temporary password. Create a new password before continuing to
+  OsagyefoCare.", then "Signed in as" with the person's name and email.
+- **Form:** "Temporary password", "New password" and "Confirm new password". The confirmation is
   checked in the browser and never sent.
 - **Actions:** **Change password** and **Sign out** only. There is no Skip, Later or Continue.
 - **Nothing else:** no navigation, workspace, install offer or hospital data is rendered. A deep
@@ -110,8 +111,8 @@ orange-and-white branding and theme control.
 
 ## Forgotten passwords
 
-The sign-in page has a **Forgot your password?** link. It shows "Contact your system administrator
-to reset your password." and nothing else:
+The sign-in page has a **Need help signing in?** link. It shows "Contact your system administrator
+if you have forgotten your password or cannot access your account." and nothing else:
 
 - no request is sent;
 - nothing reveals whether an account exists;
@@ -124,9 +125,9 @@ to reset your password." and nothing else:
 3. An administrator opens the person in **Staff & Access** and selects **Reset password**. This signs
    them out everywhere.
 4. The administrator gives the temporary password through the hospital's approved secure channel.
-   Medicare never shows it again.
+   OsagyefoCare never shows it again.
 5. The staff member signs in with it.
-6. Medicare requires a new password before anything else.
+6. OsagyefoCare requires a new password before anything else.
 7. The staff member signs in again with their own password.
 
 ## Verification
@@ -154,7 +155,7 @@ to reset your password." and nothing else:
   - the wrong-password state;
   - the success message, then the normal workspace on the next sign-in;
   - the 403 switch;
-  - Forgot your password? (no request, no enumeration);
+  - Need help signing in? (no request, no enumeration);
   - no install offer before the change;
   - strict identity parsing.
 
@@ -179,7 +180,7 @@ restricted runtime role, synthetic data):
 
 ## Limitations
 
-- Administrators still type the temporary password and must deliver it securely. Medicare does not
+- Administrators still type the temporary password and must deliver it securely. OsagyefoCare does not
   generate or send it.
 - There is no expiry on an unused temporary password. An administrator can reset again at any time.
 - No emailed reset link, MFA or self-service recovery.

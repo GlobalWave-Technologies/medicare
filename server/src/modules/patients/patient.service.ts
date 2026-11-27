@@ -31,6 +31,7 @@ function fields(input: UpdatePatientInput) {
   if (input.middleName !== undefined) data.middleName = input.middleName
   if (input.lastName !== undefined) data.lastName = input.lastName
   if (input.dateOfBirth !== undefined) data.dateOfBirth = input.dateOfBirth ? new Date(`${input.dateOfBirth}T00:00:00.000Z`) : null
+  if (input.sex !== undefined) data.sex = input.sex
   if (input.phone !== undefined) data.phone = input.phone
   return data
 }
@@ -51,7 +52,7 @@ async function rejectProbableDuplicate(tx: Prisma.TransactionClient,
 
 // The values createPatient writes; used as the idempotency request fingerprint.
 export const patientFingerprint = (input: CreatePatientInput) => ({ firstName: input.firstName, middleName: input.middleName ?? null,
-  lastName: input.lastName, dateOfBirth: input.dateOfBirth ?? null, phone: input.phone ?? null })
+  lastName: input.lastName, sex: input.sex, dateOfBirth: input.dateOfBirth ?? null, phone: input.phone ?? null })
 
 export async function createPatient(db: PrismaClient, auth: AuthContext, context: AuditContext, input: CreatePatientInput, idempotency?: IdempotencyScope) {
   try {
@@ -60,7 +61,7 @@ export async function createPatient(db: PrismaClient, auth: AuthContext, context
       (stored) => tx.patient.findUniqueOrThrow({ where: { id: stored.patientId! }, select: patientSelect }),
       async () => {
         const data = {
-          firstName: input.firstName, middleName: input.middleName ?? null, lastName: input.lastName,
+          firstName: input.firstName, middleName: input.middleName ?? null, lastName: input.lastName, sex: input.sex,
           dateOfBirth: input.dateOfBirth ? new Date(`${input.dateOfBirth}T00:00:00.000Z`) : null,
           phone: input.phone ?? null, createdById: auth.principal.id,
         }

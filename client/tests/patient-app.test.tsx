@@ -12,7 +12,7 @@ import { App } from '../src/app/App'
 const identity = vi.hoisted(() => ({ role: 'ADMIN' as BackendRole }))
 vi.mock('../src/features/auth/AuthGate', () => ({ AuthGate: ({ children }: { children: (user: StaffUser) => ReactNode }) => children({ id: 'qa', staffNumber: 'STF-QA', firstName: 'QA', lastName: 'Staff', email: 'qa@example.test', role: identity.role, status: 'ACTIVE', mustChangePassword: false }) }))
 let root: Root, host: HTMLDivElement, records: Patient[]
-const patient: Patient = { id: 'patient-uuid', patientNumber: 'PT-SERVER-REFERENCE', firstName: 'Created', middleName: null, lastName: 'Patient', dateOfBirth: '1990-01-01', phone: null, archivedAt: null, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', currentAdmission: null }
+const patient: Patient = { id: 'patient-uuid', patientNumber: 'PT-SERVER-REFERENCE', firstName: 'Created', middleName: null, lastName: 'Patient', dateOfBirth: '1990-01-01', sex: 'MALE', phone: null, archivedAt: null, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', currentAdmission: null }
 beforeEach(() => {
   vi.useFakeTimers(); vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   host = document.createElement('div'); document.body.append(host); root = createRoot(host); records = []
@@ -40,7 +40,7 @@ const submit = async () => { await act(async () => { host.querySelector('form')!
 it.each(['ADMIN', 'RECORDS_OFFICER'] as const)('%s can register, view, edit and archive with list consistency', async (role) => {
   identity.role = role
   await act(async () => root.render(<App />)); await click('Patients')
-  await click('Register patient'); await fill('firstName', 'Created'); await fill('lastName', 'Patient'); await submit()
+  await click('Register patient'); await fill('firstName', 'Created'); await fill('lastName', 'Patient'); await act(async () => { host.querySelector<HTMLInputElement>('#patient-sex-male')!.click() }); await submit()
   expect(host.querySelector('.patient-detail')?.textContent).toContain('PT-SERVER-REFERENCE')
   expect(patientsApi.get).not.toHaveBeenCalled()
   await click('Edit details'); await fill('firstName', 'Edited'); await submit()

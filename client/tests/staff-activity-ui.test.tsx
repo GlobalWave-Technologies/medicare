@@ -75,6 +75,8 @@ it('lists recent actions in plain words with who, role and when, and pages throu
 it('filters by period, kind of activity, staff name or number and role', async () => {
   await render()
   await click('Last 7 days'); expect(vi.mocked(staffActivityApi.events).mock.calls.at(-1)![0]).toMatchObject({ period: 'last7', page: 1 })
+  expect(Array.from(host.querySelectorAll('select[name="activityCategory"] option')).map((option) => option.textContent)).toEqual(['All activity', 'Sign-in and sign-out',
+    'Patients', 'Admissions', 'Clinical records', 'Staff administration', 'Catalogs', 'Reports'])
   await type(host.querySelector<HTMLSelectElement>('select[name="activityCategory"]')!, 'clinical'); await tick()
   expect(vi.mocked(staffActivityApi.events).mock.calls.at(-1)![0]).toMatchObject({ category: 'clinical' })
   await type(host.querySelector<HTMLInputElement>('input[aria-label="Search staff by name or staff number"]')!, 'mensah'); await tick(300)

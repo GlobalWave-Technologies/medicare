@@ -17,6 +17,7 @@ SELECT 'table' AS kind, name, rows, digest FROM (
   UNION ALL SELECT 'Admission', count(*), md5(coalesce(string_agg(t::text, '|' ORDER BY t.id), '')) FROM "Admission" t
   UNION ALL SELECT 'AdmissionRoomHistory', count(*), md5(coalesce(string_agg(t::text, '|' ORDER BY t.id), '')) FROM "AdmissionRoomHistory" t
   UNION ALL SELECT 'Medication', count(*), md5(coalesce(string_agg(t::text, '|' ORDER BY t.id), '')) FROM "Medication" t
+  UNION ALL SELECT 'Complaint', count(*), md5(coalesce(string_agg(t::text, '|' ORDER BY t.id), '')) FROM "Complaint" t
   UNION ALL SELECT 'EncounterAmendment', count(*), md5(coalesce(string_agg(t::text, '|' ORDER BY t.id), '')) FROM "EncounterAmendment" t
   UNION ALL SELECT 'Notification', count(*), md5(coalesce(string_agg(t::text, '|' ORDER BY t.id), '')) FROM "Notification" t
   UNION ALL SELECT 'NotificationRecipient', count(*), md5(coalesce(string_agg(t::text, '|' ORDER BY t.id), '')) FROM "NotificationRecipient" t

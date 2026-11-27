@@ -126,7 +126,7 @@ it('shows a safe list error with its reference and recovers on Try again', async
   })
   await render()
   const alert = harness.host.querySelector('.staff-recovery [role="alert"]')!
-  expect(alert.textContent).toBe('Medicare could not complete this just now. Please try again in a moment.Support reference: req-list-500')
+  expect(alert.textContent).toBe('OsagyefoCare could not complete this just now. Please try again in a moment.Support reference: req-list-500')
   expect(text()).not.toMatch(/relation|StaffUser/)
   vi.mocked(staffApi.list).mockImplementation(async (query = {}) => query.limit === 1 ? staffPage([], 1, 0, 1) : staffPage())
   await click('Try again'); expect(rows()).toHaveLength(3); expect(harness.host.querySelector('[role="alert"]')).toBeNull()

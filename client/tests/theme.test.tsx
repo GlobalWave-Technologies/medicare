@@ -44,14 +44,16 @@ it('documents the recovered original orange palette and where it came from', () 
   const doc = readFileSync(resolve('../docs/branding-dark-mode.md'), 'utf8')
   for (const value of ['1e93826', '#f97316', '#ea580c', '#c2410c', '#fdba74', '#fed7aa', '#fff1e6', '#111827', '#f9fafb']) expect([value, doc.includes(value)]).toEqual([value, true])
   const tokens = tokenBlocks()
-  expect([tokens.light['brand-mark'], tokens.light['brand-accent'], tokens.light.brand, tokens.light['brand-strong']]).toEqual(['#f97316', '#ea580c', '#c2410c', '#9a3412'])
-  expect([tokens.dark.brand, tokens.dark['brand-mark']]).toEqual(['#f97316', '#f97316'])
+  expect([tokens.light['brand-accent'], tokens.light.brand, tokens.light['brand-strong']]).toEqual(['#ea580c', '#c2410c', '#9a3412'])
+  expect(tokens.dark.brand).toBe('#f97316')
+  // The client's logo replaced the orange brand square: in dark mode a faint ring traces its black oval.
+  expect([tokens.light['logo-ring'], tokens.dark['logo-ring']]).toEqual(['transparent', '#ffffff38'])
 })
 it('keeps orange for the brand and separate hues for every status meaning, in both themes', () => {
   const tokens = tokenBlocks(), within = (value: string, from: number, to: number) => { const h = hue(hex(value)); return from <= to ? h >= from && h <= to : h >= from || h <= to }
   for (const theme of themeNames) {
     const t = tokens[theme]
-    for (const name of ['brand', 'brand-strong', 'brand-accent', 'brand-mark', 'link', 'focus', 'chart-1']) expect([theme, name, within(t[name]!, 14, 32)]).toEqual([theme, name, true])
+    for (const name of ['brand', 'brand-strong', 'brand-accent', 'link', 'focus', 'chart-1']) expect([theme, name, within(t[name]!, 14, 32)]).toEqual([theme, name, true])
     expect([theme, 'success', within(t.success!, 90, 170)]).toEqual([theme, 'success', true])
     expect([theme, 'danger', within(t.danger!, 330, 10), within(t['danger-solid']!, 330, 10)]).toEqual([theme, 'danger', true, true])
     expect([theme, 'warning', within(t.warning!, 35, 56)]).toEqual([theme, 'warning', true])

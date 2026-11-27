@@ -26,8 +26,11 @@ export const dateOfBirthSchema = z.string().trim().refine((value) => {
     && value <= new Date().toISOString().slice(0, 10)
 }).transform((value) => value || null).nullable()
 
+// Sex as staff record it (Phase 19H): required for every new registration. Patients registered
+// earlier may have none ("Not recorded"); once recorded it can be corrected but not cleared.
+export const sexSchema = z.enum(['MALE', 'FEMALE'])
 export const createPatientSchema = z.object({
-  firstName: name, middleName: optionalName.optional(), lastName: name,
+  firstName: name, middleName: optionalName.optional(), lastName: name, sex: sexSchema,
   dateOfBirth: dateOfBirthSchema.optional(), phone: phoneSchema.nullable().optional(),
 }).strict()
 export const updatePatientSchema = createPatientSchema.partial().refine((value) => Object.keys(value).length > 0)

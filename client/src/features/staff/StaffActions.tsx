@@ -75,7 +75,7 @@ function statusWarning(member: StaffMember, action: StatusAction, self: boolean)
     {self ? <p><strong>This is your own account.</strong> You will permanently lose access. If no other active administrator exists, the change is refused.</p> : adminAtRisk && <p>{lastAdminNote}</p>}
   </>
   if (action.to === 'SUSPENDED') return <>
-    <p>{self ? 'You' : name} will be signed out on all devices and unable to access Medicare until an administrator reactivates the account.</p>
+    <p>{self ? 'You' : name} will be signed out on all devices and unable to access OsagyefoCare until an administrator reactivates the account.</p>
     {self ? <p><strong>This is your own account.</strong> You’ll be signed out immediately and need another administrator to reactivate you. If no other active administrator exists, the change is refused.</p> : adminAtRisk && <p>{lastAdminNote}</p>}
   </>
   return member.status === 'SUSPENDED'
@@ -133,7 +133,7 @@ export function PasswordDialog({ member, onClose, onDone }: { member: StaffMembe
       ? <><p>This sets the password {name} will use to sign in. The account stays Pending until you activate it.</p>
         <p>Give the password to {name} through your hospital’s approved secure channel. It isn’t shown again after you save it.</p></>
       : <><p>This replaces {name}’s password and <strong>immediately signs them out on all devices</strong>. Their old password stops working.</p>
-        <p>Give the new password to {name} through your hospital’s approved secure channel. It isn’t shown again after you save it. Medicare never emails or displays passwords.</p></>}>
+        <p>Give the new password to {name} through your hospital’s approved secure channel. It isn’t shown again after you save it. OsagyefoCare never emails or displays passwords.</p></>}>
     <div ref={fields} className="staff-password">
       <div className="staff-password-heading"><strong>New password</strong>
         <button type="button" className="button button-ghost staff-password-toggle" aria-pressed={show} aria-controls={`${id}-password ${id}-confirm`} onClick={() => setShow((value) => !value)}>

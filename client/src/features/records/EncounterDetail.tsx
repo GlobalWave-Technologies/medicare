@@ -11,6 +11,7 @@ import { ClinicalFeedback } from './ClinicalFeedback'
 import { EncounterForm } from './EncounterForm'
 import { ClinicalCommand } from './ClinicalCommands'
 import { MedicationOrderView } from './MedicationOrderView'
+import { RecordExportButton } from '../clinical-reports/ClinicalExports'
 type Props = { user: StaffUser; id: string; initial?: Encounter; onBack: () => void; onChanged: () => void; backLabel?: string }
 export function EncounterDetail(props: Props) { return hasClinicalAccess(props.user.role) ? <Detail {...props} /> : null }
 function Detail({ user, id, initial, onBack, onChanged, backLabel = 'Back to clinical records' }: Props) {
@@ -27,7 +28,9 @@ function Detail({ user, id, initial, onBack, onChanged, backLabel = 'Back to cli
   function saved(value: Encounter) { setEncounter(value); setNotice(value.status === 'DRAFT' ? 'Draft saved.' : dialog === 'amend' ? 'Amendment added to permanent history.' : 'Clinical record finalized.'); onChanged() }
   const text = (value: string | null) => value ? <p className="clinical-text">{value}</p> : <p className="clinical-empty">Not recorded</p>
   return <section className="panel clinical-workspace clinical-detail" aria-busy={loading}>
-    <div className="list-tools detail-tools"><button className="button button-ghost" disabled={Boolean(dialog)} onClick={onBack}><ArrowLeft size={17} aria-hidden="true" />{backLabel}</button><button className="button button-ghost" disabled={loading || Boolean(dialog)} onClick={() => { setLoading(true); setError(undefined); setNotice(''); setRevision((n) => n + 1) }}><RefreshCw size={17} aria-hidden="true" />Refresh clinical record</button></div>
+    <div className="list-tools detail-tools"><button className="button button-ghost" disabled={Boolean(dialog)} onClick={onBack}><ArrowLeft size={17} aria-hidden="true" />{backLabel}</button><button className="button button-ghost" disabled={loading || Boolean(dialog)} onClick={() => { setLoading(true); setError(undefined); setNotice(''); setRevision((n) => n + 1) }}><RefreshCw size={17} aria-hidden="true" />Refresh clinical record</button>
+      {/* Only finalized records are clinical documentation that can be exported (Phase 19I). */}
+      {encounter?.status === 'REVIEWED' && !loading && !dialog && <RecordExportButton encounterId={encounter.id} />}</div>
     {loading && <LoadingRows label="Loading clinical record…" />}{error !== undefined && <ClinicalFeedback error={error} />}{notice && <p role="status" className="notice">{notice}</p>}
     {encounter && !loading && <>
       <div className="detail-header"><div><p className="eyebrow">Clinical record</p>

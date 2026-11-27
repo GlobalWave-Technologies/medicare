@@ -14,7 +14,10 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 | Refreshing the page keeps the user signed in; signing out returns to the sign-in screen | [ ] | [ ] | [ ] |
 | When a session expires or is revoked, the next action returns to sign-in and nothing is saved by mistake | [ ] | [ ] | [ ] |
 | Sign-in explains an ended session ("Your session has ended. Sign in again to continue."); a wrong password gives plain guidance without codes or references | [ ] | [ ] | [ ] |
-| The temporary-password screen matches the sign-in page and cannot be skipped; Forgot your password? tells staff to contact the system administrator | [ ] | [ ] | [ ] |
+| The temporary-password screen matches the sign-in page and cannot be skipped; Need help signing in? tells staff to contact the system administrator | [ ] | [ ] | [ ] |
+| Sign-in reads "Sign in to OsagyefoCare" with an empty email field; a wrong password says "The email address or password is incorrect."; an ended session says "Your session has ended. Sign in again to continue." | [ ] | [ ] | [ ] |
+| On the hospital's phones the sign-in form appears straight under the OsagyefoCare bar, and the theme choice (Light, Dark, System) sits quietly below the form | [ ] | [ ] | [ ] |
+| Saved passwords from the hospital's browsers fill the email and password fields, readably in Light and Dark | [ ] | [ ] | [ ] |
 | Repeated failed sign-ins are temporarily limited; correct sign-ins by many staff at shift change are not blocked | [ ] | [ ] | [ ] |
 
 ## Patient management
@@ -45,6 +48,17 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 | Acceptance statement | Accepted | Needs change | Not applicable |
 |---|:---:|:---:|:---:|
 | Medical Records lists currently admitted patients; a Medical Officer opens one, writes a record on the admission, saves a draft, reloads and continues it | [ ] | [ ] | [ ] |
+| New patients cannot be registered without Sex (Male or Female); existing patients show Not recorded and Records staff can record it | [ ] | [ ] | [ ] |
+| A Medical Officer chooses several complaints from the list, removes one, and adds a missing complaint without losing anything typed in the record | [ ] | [ ] | [ ] |
+| The initial complaint list (22 complaints, Lightheadedness spelled out) has been reviewed | [ ] | [ ] | [ ] |
+| Only administrators deactivate or reactivate complaints (Complaint Catalog); Records Officers have no complaint access | [ ] | [ ] | [ ] |
+| The patient register lists the patients registered in a known period with the right sex, age (babies in days or months) and admission status, and its filters, PDF and CSV match the screen | [ ] | [ ] | [ ] |
+| The admissions register shows each stay separately (a returning patient is not a new registration), exact lengths of stay (including stays under a day) and no discharge notes | [ ] | [ ] | [ ] |
+| A Medical Officer exports a finalized record, an admission report and a clinical history as PDFs, and a clinical activity CSV; drafts are never exported | [ ] | [ ] | [ ] |
+| Administrators and Records Officers cannot reach clinical reports, and Medical Officers cannot reach the operational registers, even by editing addresses | [ ] | [ ] | [ ] |
+| Report PDFs show the infirmary logo, Ghana time, page numbers and the confidentiality notice, and print names with Ghanaian letters (Ɛ, Ɔ, Ŋ) correctly | [ ] | [ ] | [ ] |
+| Staff Activity lists report downloads as plain sentences, with no patient details | [ ] | [ ] | [ ] |
+| The management report's figures match the hospital's own counts for a known period, and its PDF and CSV open correctly (Excel shows names and dates correctly) | [ ] | [ ] | [ ] |
 | Medicines are chosen from a searchable list (typing, keyboard and touch), with strength, dose, route, frequency, duration and instructions; orders are locked on finalizing | [ ] | [ ] | [ ] |
 | The initial medication list (the previous system's sixteen medicines, two spellings standardised) has been reviewed and the hospital's other medicines added | [ ] | [ ] | [ ] |
 | Draft orders can be edited and removed; the same medicine twice gives a warning; a deactivated medicine is no longer offered but stays in history | [ ] | [ ] | [ ] |
@@ -78,7 +92,7 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 | Keyboard-only use works for sign-in, forms, dialogs and the clinical editor | [ ] | [ ] | [ ] |
 | Staff who use assistive technology have tried the workflows on deployment devices | [ ] | [ ] | [ ] |
 | Named browser versions used by the hospital have been tried (list below) | [ ] | [ ] | [ ] |
-| Screens look and behave as one product: the same Medicare wordmark, buttons, badges, dialogs and messages in every module | [ ] | [ ] | [ ] |
+| Screens look and behave as one product: the same OsagyefoCare wordmark, buttons, badges, dialogs and messages in every module | [ ] | [ ] | [ ] |
 | Admission, clinical, patient, staff and notification statuses read the same way wherever they appear | [ ] | [ ] | [ ] |
 | After an unconfirmed save, staff follow the on-screen instruction: resubmit the unchanged form where it says that is safe, otherwise check first | [ ] | [ ] | [ ] |
 | Light, Dark and System themes are readable on hospital devices, including saved-password autofill on the sign-in screen in Dark | [ ] | [ ] | [ ] |
@@ -117,11 +131,11 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 | The last active administrator cannot be demoted, suspended or disabled | [ ] | [ ] | [ ] |
 | An administrator resets a forgotten password and sets a pending account's first password; the person is signed out everywhere and only the new password works | [ ] | [ ] | [ ] |
 | Staff change their own password from the menu with their current password and are asked to sign in again | [ ] | [ ] | [ ] |
-| A new or reset account signs in only to "Change your temporary password"; no workspace is reachable until a personal password is chosen, then sign-in works normally | [ ] | [ ] | [ ] |
-| "Forgot your password?" on sign-in shows the contact-your-administrator guidance, and the hospital's identity-check procedure for resets is agreed | [ ] | [ ] | [ ] |
-| After the first sign-in with a personal password, Medicare offers installation once; Not now goes straight to the workspace | [ ] | [ ] | [ ] |
-| Medicare installs and opens in its own window on the hospital's devices (Chrome/Edge install; iPhone/iPad Add to Home Screen) | [ ] | [ ] | [ ] |
-| With the network off, Medicare shows the connection-required screen and no records; Retry works after reconnecting | [ ] | [ ] | [ ] |
+| A new or reset account signs in only to "Create your new password"; no workspace is reachable until a personal password is chosen, then sign-in works normally | [ ] | [ ] | [ ] |
+| "Need help signing in?" on sign-in shows the contact-your-administrator guidance, and the hospital's identity-check procedure for resets is agreed | [ ] | [ ] | [ ] |
+| After the first sign-in with a personal password, OsagyefoCare offers installation once; Not now goes straight to the workspace | [ ] | [ ] | [ ] |
+| OsagyefoCare installs and opens in its own window on the hospital's devices (Chrome/Edge install; iPhone/iPad Add to Home Screen) | [ ] | [ ] | [ ] |
+| With the network off, OsagyefoCare shows the connection-required screen and no records; Retry works after reconnecting | [ ] | [ ] | [ ] |
 | An update notice appears after a release and never reloads over an open form | [ ] | [ ] | [ ] |
 | Missing name/email edits, staff search and emailed password reset are understood and covered by a local procedure | [ ] | [ ] | [ ] |
 

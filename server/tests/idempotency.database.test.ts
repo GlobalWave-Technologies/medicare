@@ -32,7 +32,8 @@ function post(path: string, body: object, who: Actor, key?: string, csrf: string
   if (key !== undefined) call.set('Idempotency-Key', key)
   return call.send(body)
 }
-const person = (overrides: object = {}) => ({ firstName: 'Synthetic', lastName: `Replay-${randomUUID()}`, ...overrides })
+const person = (overrides: object = {}) => ({ firstName: 'Synthetic', lastName: `Replay-${randomUUID()}`, sex: 'MALE' as const, ...overrides })
+const complaintId = async (name: string) => (await db.complaint.findFirstOrThrow({ where: { name } })).id
 const records = (where: object = {}) => db.idempotencyRecord.findMany({ where })
 const audits = (entityId: string) => db.auditEvent.findMany({ where: { entityId } })
 // A new clinical record is opened on a current admission.
@@ -44,7 +45,7 @@ async function admitted() {
 }
 async function clinical(overrides: object = {}) {
   return { admissionId: (await admitted()).id, occurredAt: new Date(Date.now() - 60000).toISOString(), clinicalNotes: 'Private ward narrative',
-    complaints: [{ description: 'Private complaint one' }, { description: 'Private complaint two' }],
+    complaints: [{ complaintId: await complaintId('Fever') }, { complaintId: await complaintId('Headache') }],
     diagnoses: [{ description: 'Private diagnosis', code: 'Local-9', notes: 'Private diagnostic notes' }],
     medications: [{ medicationId: (await db.medication.findFirstOrThrow({ where: { name: 'Ibuprofen' } })).id, strength: '200 mg', dose: '1 tablet',
       route: 'Oral', frequency: 'Three times daily' }], ...overrides }
@@ -105,8 +106,8 @@ describe('patient registration', () => {
   })
   it('treats differently formatted but equivalent input as the same request', async () => {
     const key = randomUUID(), lastName = `Format-${randomUUID()}`
-    const first = await post(patients, { firstName: 'Ama', lastName, phone: '+233 24 123 4567', middleName: '' }, actor(), key)
-    const again = await post(patients, { phone: '+233241234567', lastName: `  ${lastName} `, firstName: ' Ama' }, actor(), key)
+    const first = await post(patients, { firstName: 'Ama', lastName, sex: 'FEMALE', phone: '+233 24 123 4567', middleName: '' }, actor(), key)
+    const again = await post(patients, { phone: '+233241234567', sex: 'FEMALE', lastName: `  ${lastName} `, firstName: ' Ama' }, actor(), key)
     expect(again.headers['idempotency-replayed']).toBe('true'); expect(again.body.data.patient.id).toBe(first.body.data.patient.id)
   })
   it('refuses the same key with a changed payload without revealing the original', async () => {
@@ -188,7 +189,7 @@ describe('encounter creation', () => {
     const first = await post(encounters, body, doctor, key), again = await post(encounters, body, doctor, key)
     expect(first.status).toBe(201); expect(again.status).toBe(201); expect(again.headers['idempotency-replayed']).toBe('true')
     expect(again.body.data.encounter.id).toBe(first.body.data.encounter.id)
-    expect(again.body.data.encounter.complaints.map((value: { description: string }) => value.description)).toEqual(['Private complaint one', 'Private complaint two'])
+    expect(again.body.data.encounter.complaints.map((value: { description: string }) => value.description)).toEqual(['Fever', 'Headache'])
     expect(await db.encounter.count({ where: { admissionId: body.admissionId } })).toBe(1)
     expect((await audits(first.body.data.encounter.id)).map((event) => event.action)).toEqual(['MEDICAL_RECORD_CREATED'])
   })
@@ -202,7 +203,7 @@ describe('encounter creation', () => {
   it('refuses changed clinical content under the same key', async () => {
     const key = randomUUID(), body = await clinical()
     expect((await post(encounters, body, actor('DOCTOR_IN_CHARGE'), key)).status).toBe(201)
-    const changed = await post(encounters, { ...body, complaints: [{ description: 'Private complaint two' }, { description: 'Private complaint one' }] }, actor('DOCTOR_IN_CHARGE'), key)
+    const changed = await post(encounters, { ...body, complaints: [...body.complaints].reverse() }, actor('DOCTOR_IN_CHARGE'), key)
     expect(changed.status).toBe(409); expect(changed.body.error.code).toBe('IDEMPOTENCY_KEY_REUSED')
     expect(await db.encounter.count({ where: { admissionId: body.admissionId } })).toBe(1)
   })

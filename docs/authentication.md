@@ -43,8 +43,9 @@ sign-in after a self change ends the current session. See the
   - **The identity:** sign-in and `/auth/me` include the boolean `mustChangePassword`.
   - **Exemptions:** existing accounts and the bootstrap administrator are not affected.
   - See [first-login security](first-login-security.md).
-- **Not available:** an emailed reset link or self-service recovery. **Forgot your password?** on the
-  sign-in page tells staff to contact their system administrator and sends nothing.
+- **Not available:** an emailed reset link or self-service recovery. **Need help signing in?** on the
+  sign-in page says "Contact your system administrator if you have forgotten your password or cannot
+  access your account." and sends nothing.
 
 See [production security hardening](production-security-hardening.md).
 

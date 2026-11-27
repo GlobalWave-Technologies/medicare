@@ -1,6 +1,6 @@
 # Production security hardening
 
-This document records how Medicare protects accounts, sessions, clinical records and logs in
+This document records how OsagyefoCare protects accounts, sessions, clinical records and logs in
 production, what the deployment must provide, and what remains a known limitation. It describes
 the application as delivered; it is not a certification. Operating steps are in the
 [release operations runbook](release-operations.md).
@@ -224,7 +224,7 @@ application.
 ## Idempotency
 
 - **Covered operations:** patient registration, encounter creation, broadcasts and staff creation
-  accept an `Idempotency-Key`. The Medicare frontend sends one for each.
+  accept an `Idempotency-Key`. The OsagyefoCare frontend sends one for each.
 - **Replay rules:** a resend with the same key and the same accepted input, by the same staff
   account, returns the original result (`Idempotency-Replayed: true`) and writes nothing.
   Changed input under the same key is refused (`IDEMPOTENCY_KEY_REUSED`).
@@ -265,3 +265,15 @@ application.
 6. **Provider services:** encryption at rest, network isolation, TLS certificates, backups,
    monitoring and alerting are deployment responsibilities. The repository provides commands and
    checks, not those services.
+
+## Report exports (Phase 19I)
+
+Patient-identifiable and clinical reports are produced only by the server, for an authenticated staff
+member whose current role allows them (re-checked inside the transaction); temporary-password accounts
+are refused. Clinical exports are Medical Officer only and finalized records only. Files are sent with
+`Cache-Control: no-store` and `Pragma: no-cache`, are never stored on the server or given a public URL,
+and the service worker never caches API responses. Each generated file is audited without its contents
+or filter values, refused attempts are audited, and request logs hold no URLs, query strings or names.
+Exports are bounded (366-day periods, 2,000–5,000 rows, 100 clinical records per history) and refused,
+never shortened, when larger. CSV cells that could run as spreadsheet formulas are neutralised. See
+[reports and secure exports](reports-and-exports.md).

@@ -1,0 +1,11 @@
+/* Individual clinical exports (Phase 19I): inline status beside the button; the history dialog. */
+.clinical-export { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.clinical-export-status { color: var(--muted); font-size: var(--text-sm); }
+.clinical-export-status:empty { display: none; }
+.clinical-export-error { flex-basis: 100%; color: var(--danger); font-size: var(--text-sm); }
+.history-export { display: grid; gap: 12px; }
+.history-export p { margin: 0; }
+.history-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.history-export-status { color: var(--muted); font-size: var(--text-sm); }
+.history-export-status:empty { display: none; }
+@media (max-width: 480px) { .history-dates { grid-template-columns: minmax(0, 1fr); } }

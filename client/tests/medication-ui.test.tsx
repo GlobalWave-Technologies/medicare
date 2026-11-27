@@ -7,12 +7,13 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ApiError } from '../src/api/client'
 import { encountersApi, type Encounter, type MedicationHistoryItem } from '../src/api/encounters'
 import { medicationsApi, type CatalogMedication } from '../src/api/medications'
+import { complaintsApi } from '../src/api/complaints'
 import { allowedView, navItemsByRole, toUiRole, viewLabels } from '../src/app/navigation'
 import { MedicationCatalog } from '../src/features/medications/MedicationCatalog'
 import { EncounterDetail } from '../src/features/records/EncounterDetail'
 import { EncounterForm } from '../src/features/records/EncounterForm'
 import { MedicationHistory } from '../src/features/records/MedicationHistory'
-import { admission, catalogOptions, doctor, encounter, patient, reviewed } from './clinical-fixtures'
+import { admission, catalogOptions, complaintOptions, doctor, encounter, patient, reviewed } from './clinical-fixtures'
 
 // Phase 19B prescribing: a searchable medicine list, dosing fields, draft-only editing, history by
 // admission, and the Admin-only catalog.
@@ -21,6 +22,7 @@ beforeEach(() => {
   vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-01T12:00:00Z')); vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
   vi.spyOn(medicationsApi, 'options').mockResolvedValue({ items: catalogOptions })
+  vi.spyOn(complaintsApi, 'options').mockResolvedValue({ items: complaintOptions })
   vi.spyOn(encountersApi, 'create').mockResolvedValue({ encounter }); vi.spyOn(encountersApi, 'updateDraft').mockResolvedValue({ encounter })
   vi.spyOn(window, 'confirm').mockReturnValue(false)
 })
@@ -59,7 +61,7 @@ it('offers a labelled, searchable medicine list loaded once, filtering as the Me
   expect(input.getAttribute('role')).toBe('combobox'); expect(input.getAttribute('aria-expanded')).toBe('false')
   await fill('medication-medicine', 'sal')
   expect(input.getAttribute('aria-expanded')).toBe('true'); expect(optionNames()).toEqual(['Salbutamol inhaler', 'Salbutamol tab'])
-  expect(host.querySelector('[role="listbox"]')?.getAttribute('aria-label')).toBe('Medicines'); expect(status()).toContain('2 medicines found')
+  expect(document.getElementById(input.getAttribute('aria-controls')!)?.getAttribute('aria-label')).toBe('Medicines'); expect(status()).toContain('2 medicines found')
   await fill('medication-medicine', 'SALBUTAMOL I'); expect(optionNames()).toEqual(['Salbutamol inhaler'])
   expect(medicationsApi.options).toHaveBeenCalledOnce()
 })
@@ -227,8 +229,8 @@ it.each(['RECORDS_OFFICER', 'DOCTOR_IN_CHARGE'] as const)('gives %s no catalog c
   expect(host.textContent).toContain('Administrator access required'); expect(host.querySelectorAll('button, input')).toHaveLength(0); expect(list).not.toHaveBeenCalled()
   expect(navItemsByRole[toUiRole(role)].some((item) => item.label === 'Medicines')).toBe(false); expect(allowedView(role, 'Medicines')).toBe('Overview')
 })
-it('adds the Medication Catalog to the administrator’s menu only', () => {
-  expect(navItemsByRole.Admin.map((item) => viewLabels[item.label])).toEqual(['Overview', 'Patients', 'Staff & Access', 'Staff Activity', 'Medication Catalog', 'Notifications', 'Reports'])
+it('adds the Medication and Complaint Catalogs to the administrator’s menu only', () => {
+  expect(navItemsByRole.Admin.map((item) => viewLabels[item.label])).toEqual(['Overview', 'Patients', 'Staff & Access', 'Staff Activity', 'Medication Catalog', 'Complaint Catalog', 'Notifications', 'Reports'])
   expect(allowedView('ADMIN', 'Medicines')).toBe('Medicines')
 })
 it('lays the prescribing controls out for phones and both themes with tokens only', () => {

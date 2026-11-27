@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Medicare – Hospital Records",
-  "short_name": "Medicare",
+  "name": "OsagyefoCare – Hospital Records",
+  "short_name": "OsagyefoCare",
   "description": "Secure hospital records workspace for authorized staff.",
   "lang": "en",
   "dir": "ltr",
@@ -16,6 +16,6 @@
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "/favicon.png", "sizes": "64x64", "type": "image/png", "purpose": "any" }
   ]
 }

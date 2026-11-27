@@ -16,6 +16,7 @@ import { patientRoutes } from './modules/patients/patient.routes.js'
 import { admissionRoutes } from './modules/admissions/admission.routes.js'
 import { encounterRoutes } from './modules/encounters/encounter.routes.js'
 import { medicationRoutes } from './modules/medications/medication.routes.js'
+import { complaintRoutes } from './modules/complaints/complaint.routes.js'
 import { notificationRoutes } from './modules/notifications/notification.routes.js'
 import { dashboardRoutes, reportRoutes } from './modules/reports/report.routes.js'
 import { staffActivityRoutes } from './modules/staff-activity/activity.routes.js'
@@ -81,6 +82,7 @@ export function createApp(dependencies: AppDependencies) {
     app.use('/api/v1/admissions', admissionRoutes(dependencies.prisma, dependencies.env.CLIENT_ORIGIN))
     app.use('/api/v1/encounters', encounterRoutes(dependencies.prisma, dependencies.env.CLIENT_ORIGIN))
     app.use('/api/v1/medications', medicationRoutes(dependencies.prisma, dependencies.env.CLIENT_ORIGIN))
+    app.use('/api/v1/complaints', complaintRoutes(dependencies.prisma, dependencies.env.CLIENT_ORIGIN))
     app.use('/api/v1/notifications', notificationRoutes(dependencies.prisma, dependencies.env.CLIENT_ORIGIN))
     app.use('/api/v1/dashboard', dashboardRoutes(dependencies.prisma))
     app.use('/api/v1/reports', reportRoutes(dependencies.prisma))

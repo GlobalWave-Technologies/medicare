@@ -61,8 +61,8 @@ it('clears optional fields and structured collections explicitly', () => {
   expect(clinicalInput(values, encounter)).toEqual({ roomLabel: null, followUpAt: null, complaints: [], diagnoses: [], medications: [] })
 })
 it('maps multiple complaints/diagnoses without client child IDs', () => {
-  const values = { ...clinicalFormValues(encounter), complaints: [{ key: 42, description: ' New complaint ' }], diagnoses: [{ key: 43, description: ' New diagnosis ', code: '', notes: 'Multiline\nnote' }, { key: 44, description: 'Second diagnosis', code: 'Opaque label', notes: '' }] }
-  expect(clinicalInput(values, encounter)).toEqual({ complaints: [{ description: 'New complaint' }], diagnoses: [{ description: 'New diagnosis', code: null, notes: 'Multiline\nnote' }, { description: 'Second diagnosis', code: 'Opaque label', notes: null }] })
+  const values = { ...clinicalFormValues(encounter), complaints: [{ key: 42, complaintId: 'catalog-fever', name: 'Fever' }, { key: 45, complaintId: 'catalog-headache', name: 'Headache' }], diagnoses: [{ key: 43, description: ' New diagnosis ', code: '', notes: 'Multiline\nnote' }, { key: 44, description: 'Second diagnosis', code: 'Opaque label', notes: '' }] }
+  expect(clinicalInput(values, encounter)).toEqual({ complaints: [{ complaintId: 'catalog-fever' }, { complaintId: 'catalog-headache' }], diagnoses: [{ description: 'New diagnosis', code: null, notes: 'Multiline\nnote' }, { description: 'Second diagnosis', code: 'Opaque label', notes: null }] })
 })
 it.each([['occurredAt', ''], ['occurredAt', '2026-02-30T12:00'], ['followUpAt', '2026-13-01T12:00']])('rejects invalid local %s value %s', (field, value) => expect(validateClinical({ ...clinicalFormValues(encounter), [field]: value }, encounter, now)).toContain('valid local'))
 it('permits historical entries, gates future occurrence and orders follow-up', () => {
@@ -74,9 +74,19 @@ it.each([['roomLabel', 100], ['historySummary', 20000], ['clinicalNotes', 20000]
   expect(validateClinical({ ...clinicalFormValues(encounter), [field]: 'x'.repeat(max) }, undefined, now)).toBeNull()
   expect(validateClinical({ ...clinicalFormValues(encounter), [field]: 'x'.repeat(max + 1) }, undefined, now)).not.toBeNull()
 })
-it.each(['', ' ', 'x'.repeat(201)])('rejects an empty or oversized complaint (%s)', (description) => expect(validateClinical({ ...clinicalFormValues(encounter), complaints: [{ key: 1, description }] }, undefined, now)).toContain('complaint'))
-it('rejects duplicate complaints but permits Unicode medical terminology', () => {
-  const values = { ...clinicalFormValues(encounter), complaints: [{ key: 1, description: ' β-test ' }, { key: 2, description: 'β-test' }] }
+// Phase 19H: complaints are catalog selections. A complaint typed before the catalog stays as long
+// as the set is unchanged; changing the set means choosing it from the list first.
+it('keeps an unchanged older typed complaint, and asks for it to be replaced when the complaints change', () => {
+  const older = { ...encounter, complaints: [{ id: 'old', complaintId: null, description: 'Older typed complaint', createdAt: encounter.createdAt }] }
+  const values = clinicalFormValues(older)
+  expect(values.complaints).toEqual([{ key: 0, complaintId: null, name: 'Older typed complaint' }])
+  expect(clinicalInput({ ...values, clinicalNotes: 'Changed' }, older)).toEqual({ clinicalNotes: 'Changed' })
+  const changed = { ...values, complaints: [...values.complaints, { key: 9, complaintId: 'catalog-fever', name: 'Fever' }] }
+  expect(validateClinical(changed, older, now)).toBe('Remove “Older typed complaint” (typed before the complaint list) and choose the matching complaint from the list before saving the complaints.')
+  expect(validateClinical({ ...changed, complaints: changed.complaints.slice(1) }, older, now)).toBeNull()
+})
+it('rejects the same complaint chosen twice', () => {
+  const values = { ...clinicalFormValues(encounter), complaints: [{ key: 1, complaintId: 'catalog-fever', name: 'Fever' }, { key: 2, complaintId: 'catalog-fever', name: 'Fever' }] }
   expect(validateClinical(values, undefined, now)).toContain('duplicate')
   expect(validateClinical({ ...values, complaints: values.complaints.slice(0, 1) }, undefined, now)).toBeNull()
 })

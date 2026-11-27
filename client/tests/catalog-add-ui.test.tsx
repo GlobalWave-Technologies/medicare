@@ -9,11 +9,12 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ApiError } from '../src/api/client'
 import { encountersApi } from '../src/api/encounters'
 import { medicationsApi, type CatalogMedication } from '../src/api/medications'
+import { complaintsApi } from '../src/api/complaints'
 import { MedicationCatalog } from '../src/features/medications/MedicationCatalog'
 import { canAddToCatalog, canManageCatalog } from '../src/features/medications/catalog-utils'
 import { EncounterForm } from '../src/features/records/EncounterForm'
 import { MedicationPicker } from '../src/features/records/MedicationPicker'
-import { admission, catalogOptions, doctor, encounter, patient } from './clinical-fixtures'
+import { admission, catalogOptions, complaintOptions, doctor, encounter, patient } from './clinical-fixtures'
 
 let root: Root, host: HTMLDivElement
 const zinc: CatalogMedication = { id: 'catalog-zinc', name: 'Zinc sulfate', active: true, createdAt: '2026-11-12T09:00:00Z', updatedAt: '2026-11-12T09:00:00Z' }
@@ -21,6 +22,7 @@ beforeEach(() => {
   vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-12T12:00:00Z')); vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
   vi.spyOn(medicationsApi, 'options').mockResolvedValue({ items: catalogOptions })
+  vi.spyOn(complaintsApi, 'options').mockResolvedValue({ items: complaintOptions })
   vi.spyOn(medicationsApi, 'create').mockResolvedValue({ medication: zinc })
   vi.spyOn(encountersApi, 'create').mockResolvedValue({ encounter }); vi.spyOn(encountersApi, 'updateDraft').mockResolvedValue({ encounter })
   vi.spyOn(window, 'confirm').mockReturnValue(false)
@@ -68,7 +70,7 @@ it('offers to add a medicine that is not in the list, brings it into view and ke
 
 it('adds the medicine, chooses it for the order and keeps the whole draft, including earlier orders', async () => {
   await render(editor())
-  await click('Add complaint'); await fill('complaint-0', 'Fever for two days (synthetic)')
+  await fill('complaint-search', 'fever'); await key(field('complaint-search'), 'Enter')
   await fill('clinicalNotes', 'Synthetic clinical note'); await fill('treatmentPlan', 'Oral fluids')
   await click('Add diagnosis'); await fill('diagnosis-0-description', 'Synthetic diagnosis')
   await click('Add medication'); await fill('medication-medicine', 'para'); await key(picker(), 'Enter')
@@ -91,8 +93,8 @@ it('adds the medicine, chooses it for the order and keeps the whole draft, inclu
   expect(host.querySelector('.medication-added[role="status"]')?.textContent).toBe('Zinc sulfate was added to the catalog and chosen for this order.')
   expect(document.activeElement).toBe(field('medication-strength'))
   // Nothing typed in the record was lost.
-  expect([field('complaint-0').value, field('clinicalNotes').value, field('treatmentPlan').value, field('diagnosis-0-description').value])
-    .toEqual(['Fever for two days (synthetic)', 'Synthetic clinical note', 'Oral fluids', 'Synthetic diagnosis'])
+  expect([host.querySelector('.complaint-chip > span')?.textContent, field('clinicalNotes').value, field('treatmentPlan').value, field('diagnosis-0-description').value])
+    .toEqual(['Fever', 'Synthetic clinical note', 'Oral fluids', 'Synthetic diagnosis'])
   expect(host.querySelectorAll('.medication-order-card')).toHaveLength(1)
 
   await fill('medication-strength', '20 mg'); await fill('medication-dose', '1 tablet'); await fill('medication-route', 'Oral'); await fill('medication-frequency', 'Once daily')
@@ -100,12 +102,12 @@ it('adds the medicine, chooses it for the order and keeps the whole draft, inclu
   expect(Array.from(host.querySelectorAll('.medication-order-card strong')).map((item) => item.textContent)).toEqual(['Paracetamol', 'Zinc sulfate 20 mg'])
   // Available straight away for the next order too.
   await click('Add medication'); await fill('medication-medicine', 'zinc')
-  expect(Array.from(host.querySelectorAll('[role="option"]')).map((option) => option.textContent)).toEqual(['Zinc sulfate'])
+  expect(Array.from(host.querySelectorAll('[aria-label="Medicines"] [role="option"]')).map((option) => option.textContent)).toEqual(['Zinc sulfate'])
   await click('Cancel')
   await act(async () => { host.querySelector('form.clinical-form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })) }); await tick()
   const sent = vi.mocked(encountersApi.create).mock.calls[0]![0]
   expect(sent).toMatchObject({ clinicalNotes: 'Synthetic clinical note', treatmentPlan: 'Oral fluids', admissionId: admission.id })
-  expect(JSON.stringify(sent)).toContain('Fever for two days (synthetic)'); expect(JSON.stringify(sent)).toContain('Synthetic diagnosis')
+  expect(sent.complaints).toEqual([{ complaintId: 'complaint-fever' }]); expect(JSON.stringify(sent)).toContain('Synthetic diagnosis')
   expect(sent.medications?.map((item) => [item.medicationId, item.strength])).toEqual([['catalog-paracetamol', null], ['catalog-zinc', '20 mg']])
 })
 
@@ -156,7 +158,7 @@ it.each([
   ['an empty name', null, 'Enter the medicine name.'],
   ['permission denied', new ApiError(403, 'Permission denied', 'FORBIDDEN'), 'Your account cannot add medicines to the catalog. Contact an Administrator.'],
   ['a network failure', new TypeError('Failed to fetch'), 'Unable to contact the server. Please try again. Trying again is safe; a medicine is never added twice.'],
-  ['a server failure', new ApiError(500, 'PrismaClientKnownRequestError: raw database detail', 'INTERNAL_ERROR'), 'Medicare could not complete this just now. Please try again in a moment. Trying again is safe; a medicine is never added twice.'],
+  ['a server failure', new ApiError(500, 'PrismaClientKnownRequestError: raw database detail', 'INTERNAL_ERROR'), 'OsagyefoCare could not complete this just now. Please try again in a moment. Trying again is safe; a medicine is never added twice.'],
 ])('explains %s on the name field without raw details', async (_label, failure, message) => {
   if (failure) vi.mocked(medicationsApi.create).mockRejectedValue(failure)
   await render(editor()); await searchMissing(); await click('Add “zinc sulfate” to catalog')

@@ -6,7 +6,7 @@
   --bg: #f9fafb; --surface: #fff; --surface-muted: #f9fafb; --surface-sunken: #f3f4f6; --surface-raised: #fff; --surface-hover: #f9fafb;
   --ink: #1f2937; --deep: #111827; --muted: #4b5563;
   --line: #e5e7eb; --line-strong: #d1d5db; --field-border: #7c8592;
-  --brand: #c2410c; --brand-strong: #9a3412; --brand-pressed: #7c2d12; --brand-accent: #ea580c; --brand-mark: #f97316;
+  --brand: #c2410c; --brand-strong: #9a3412; --brand-pressed: #7c2d12; --brand-accent: #ea580c; --logo-ring: transparent;
   --brand-soft: #fff1e6; --brand-line: #fed7aa; --on-brand: #fff; --link: #c2410c; --link-underline: #c2410c66;
   --focus: #9a3412;
   --success: #235d43; --success-bg: #eaf5ee; --success-line: #bddbc8;
@@ -16,7 +16,7 @@
   --neutral: #4b5563; --neutral-bg: #f3f4f6; --neutral-line: #d1d5db;
   --chart-1: #ea580c; --chart-2: #2563eb; --chart-grid: #e5e7eb;
   --unread-bg: #fffaf5; --unread-hover: #fff4eb; --segment-active: #fff; --autofill: #fff7ed;
-  --login-panel: #c2410c; --login-text: #fff; --login-muted: #fff1e6; --login-accent: #fed7aa; --login-mark: #ffffff26; --login-orbit: #ffffff1a; --login-edge: transparent;
+  --login-panel: #c2410c; --login-text: #fff; --login-muted: #fff1e6; --login-accent: #fed7aa; --login-orbit: #ffffff1a; --login-edge: transparent;
   --backdrop: rgba(17,24,39,.5);
   --shadow: 0 1px 2px rgba(17,24,39,.05), 0 2px 10px rgba(17,24,39,.04);
   --shadow-raised: 0 24px 64px rgba(17,24,39,.22);
@@ -30,7 +30,7 @@
   --bg: #111316; --surface: #191c20; --surface-muted: #1e2226; --surface-sunken: #141619; --surface-raised: #23272d; --surface-hover: #20242a;
   --ink: #d6dae0; --deep: #f3f4f6; --muted: #a0a7b1;
   --line: #2c3137; --line-strong: #3a4047; --field-border: #79818d;
-  --brand: #f97316; --brand-strong: #fb923c; --brand-pressed: #fdba74; --brand-accent: #f97316; --brand-mark: #f97316;
+  --brand: #f97316; --brand-strong: #fb923c; --brand-pressed: #fdba74; --brand-accent: #f97316; --logo-ring: #ffffff38;
   --brand-soft: #33231a; --brand-line: #6b3a1c; --on-brand: #111827; --link: #fb923c; --link-underline: #fb923c73;
   --focus: #fdba74;
   --success: #6fcf97; --success-bg: #10261a; --success-line: #22533a;
@@ -40,7 +40,7 @@
   --neutral: #b3bac4; --neutral-bg: #262a30; --neutral-line: #3a4047;
   --chart-1: #ea580c; --chart-2: #4c8ef7; --chart-grid: #2c3137;
   --unread-bg: #231d18; --unread-hover: #2a211a; --segment-active: #2a2f36; --autofill: #33231a;
-  --login-panel: #111316; --login-text: #f3f4f6; --login-muted: #a0a7b1; --login-accent: #fb923c; --login-mark: #f97316; --login-orbit: #ffffff0f; --login-edge: #2c3137;
+  --login-panel: #111316; --login-text: #f3f4f6; --login-muted: #a0a7b1; --login-accent: #fb923c; --login-orbit: #ffffff0f; --login-edge: #2c3137;
   --backdrop: rgba(0,0,0,.62);
   --shadow: 0 1px 2px rgba(0,0,0,.35), 0 2px 10px rgba(0,0,0,.2);
   --shadow-raised: 0 24px 64px rgba(0,0,0,.55);
@@ -67,14 +67,13 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 
 /* Brand */
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.brand-mark { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; border-radius: 10px; background: var(--brand-mark); }
-.brand-mark svg { width: 28px; }
+/* The client's oval logo: it keeps its proportions; in dark mode a faint ring traces its black edge. */
+.brand-logo { display: block; width: auto; height: 46px; flex: 0 0 auto; border-radius: 50%; box-shadow: 0 0 0 1px var(--logo-ring); }
 .brand-copy { min-width: 0; }
 .brand-copy strong { display: block; color: var(--deep); font-size: 17px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
 .brand-copy span { display: block; margin-top: 2px; color: var(--muted); font-size: var(--text-xs); line-height: 1.4; }
-.brand-small .brand-mark { width: 34px; height: 34px; flex-basis: 34px; border-radius: 9px; } .brand-small .brand-mark svg { width: 24px; }
+.brand-small .brand-logo { height: 38px; }
 .brand-small .brand-copy strong { font-size: 16px; }
-.brand-inverse .brand-mark { background: var(--login-mark); }
 .brand-inverse .brand-copy strong { color: var(--login-text); } .brand-inverse .brand-copy span { color: var(--login-muted); }
 
 /* App shell */
@@ -285,28 +284,49 @@ label > .field-error { display: block; margin-top: 6px; }
 .recovery-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
 
 /* Login is fully local: no third-party font or image requests. */
-.login-page { display: grid; grid-template-columns: minmax(0,1fr) minmax(360px,1fr); min-height: 100dvh; background: var(--surface); }
-.login-visual { position: relative; overflow: hidden; background: var(--login-panel); border-right: 1px solid var(--login-edge); color: var(--login-text); padding: clamp(30px,5vw,72px); display: flex; flex-direction: column; justify-content: space-between; gap: 48px; }
-.login-visual > .brand { position: relative; }
-.login-visual-copy { position: relative; max-width: 480px; }
-.login-visual-copy .login-headline { margin: 14px 0 18px; color: var(--login-text); font-size: clamp(32px,3.6vw,48px); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+.login-page { display: grid; grid-template-columns: minmax(0,1fr) minmax(400px,1fr); min-height: 100dvh; background: var(--surface); }
+.login-visual { position: relative; overflow: hidden; background: var(--login-panel); border-right: 1px solid var(--login-edge); color: var(--login-text); padding: clamp(32px,5vw,72px); }
+/* Brand at the top, the message level with the sign-in form; on very wide screens the column stays readable. */
+.login-visual-inner { position: relative; display: flex; flex-direction: column; gap: 48px; height: 100%; max-width: 34rem; margin-inline: auto; }
+/* The client's logo is shown large enough on the sign-in panel for its lettering to be read. */
+.login-visual .brand-logo { height: 84px; }
+.login-visual-copy { max-width: 30rem; margin-block: auto; }
+.login-visual-copy .login-headline { margin: 14px 0 18px; color: var(--login-text); font-size: clamp(32px,3.4vw,46px); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
 .login-visual-copy .login-headline em { font-style: normal; color: var(--login-accent); } .login-visual-copy .eyebrow { color: var(--login-muted); }
-.login-visual-copy > p { color: var(--login-muted); line-height: 1.75; } .login-trust { display: flex; gap: 10px; align-items: center; font-size: var(--text-sm); margin-top: 28px; }
+.login-visual-copy > p { margin: 0; color: var(--login-muted); line-height: 1.7; } .login-visual-copy > .eyebrow { margin-bottom: 0; }
+.login-visual-copy > .login-headline { margin: 14px 0 18px; }
+.login-visual-copy > .login-trust { display: flex; gap: 10px; align-items: center; margin-top: 28px; color: var(--login-text); font-size: var(--text-sm); }
 .login-orbit { position: absolute; pointer-events: none; width: 650px; height: 650px; border: 1px solid var(--login-orbit); border-radius: 50%; left: -220px; bottom: -300px; }
 .orbit-two { width: 800px; height: 800px; left: -280px; bottom: -350px; }
-.login-form-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; gap: 32px; }
-.login-form { width: min(420px,100%); } .login-form h1 { margin: 8px 0 10px; font-size: 28px; }
+/* The form is centred in the space above a quiet footer (theme and copyright). */
+.login-form-wrap { display: flex; flex-direction: column; align-items: center; padding: 40px; }
+.login-form { width: min(420px,100%); margin-block: auto; padding-block: 24px; } .login-form h1 { margin: 8px 0 10px; font-size: 28px; }
 .login-helper { color: var(--muted); margin: 0 0 26px; }
 .login-notice { margin: -10px 0 22px; }
+.login-notice.is-info { border-color: var(--info-line); background: var(--info-bg); color: var(--info); }
 .login-form form { display: grid; gap: 20px; } .login-form label { display: block; color: var(--deep); font-size: var(--text-md); font-weight: 600; }
 .login-form input { display: block; margin-top: 8px; padding: 12px; }
 .password-input { position: relative; } .password-input input { padding-right: 52px; }
 .password-input button { position: absolute; right: 3px; top: 3px; width: 44px; min-height: 44px; display: grid; place-items: center; background: transparent; border: 0; border-radius: 6px; color: var(--muted); }
 .login-button { width: 100%; margin-top: 4px; }
-.login-copyright { font-size: var(--text-xs); color: var(--muted); text-align: center; }
-.login-meta { display: flex; flex-direction: column; align-items: center; gap: 16px; width: min(420px, 100%); }
-.login-meta .theme-control { width: min(280px, 100%); }
-.login-meta .theme-control > p { text-align: center; }
+/* Busy, not unavailable: "Signing in…" and "Changing password…" stay fully readable while they work. */
+.login-button:disabled, .security-form .modal-footer .button-primary:disabled { opacity: 1; cursor: progress; }
+.login-spinner { animation: login-spin 1s linear infinite; }
+@keyframes login-spin { to { transform: rotate(360deg); } }
+.auth-error.is-stale { opacity: .55; }
+.auth-reference { font-size: var(--text-sm); font-weight: 400; }
+.login-slow { margin: -8px 0 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+.login-security { display: flex; gap: 8px; align-items: flex-start; margin: 22px 0 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+.login-security svg { flex: none; margin-top: 2px; }
+/* On wide screens the panel already says who may sign in; phones and tablets hide that panel's text. */
+.login-security-staff { display: none; }
+.login-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; width: min(420px, 100%); margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.login-copyright { margin: 0; color: var(--muted); font-size: var(--text-xs); }
+/* A quieter theme choice for sign-in: secondary to the task, still labelled and keyboard reachable. */
+.theme-control.theme-control-compact { display: flex; align-items: center; gap: 8px; }
+.theme-control-compact > p { margin: 0; font-size: var(--text-xs); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.theme-control-compact .theme-segments { width: auto; border-radius: 8px; }
+.theme-control-compact .theme-segments button { flex: none; min-height: 32px; padding: 4px 10px; border-radius: 6px; font-size: var(--text-xs); }
 
 @media (max-width: 1100px) { .desktop-sidebar { width: 220px; flex-basis: 220px; padding: 22px 12px; } .sidebar-bottom > .theme-control { margin-inline: 0; } }
 @media (max-width: 1100px) {
@@ -324,10 +344,15 @@ label > .field-error { display: block; margin-top: 6px; }
   .topbar { padding: 10px 20px; } .topbar-brand { display: flex; } .breadcrumbs { display: none; }
   .profile-copy { display: block; }
   .page-content { padding: 22px 20px 40px; }
-  .login-page { grid-template-columns: 1fr; } .login-visual { padding: 20px 24px; gap: 20px; }
-  .login-visual { border-right: 0; border-bottom: 1px solid var(--login-edge); }
+  /* A slim brand bar, then the form straight away: the bar never grows to fill the screen. */
+  .login-page { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .login-visual { padding: 14px 20px; border-right: 0; border-bottom: 1px solid var(--login-edge); }
+  .login-visual .brand-logo { height: 46px; }
+  .login-visual-inner { max-width: none; margin: 0; }
   .login-visual-copy, .login-orbit { display: none; }
-  .login-form-wrap { padding: 32px 24px; }
+  .login-form-wrap { padding: 28px 20px 20px; }
+  .login-form { padding-block: 0; }
+  .login-security-staff { display: inline; }
 }
 @media (max-width: 650px) {
   .panel { padding: 16px; }
@@ -350,6 +375,21 @@ label > .field-error { display: block; margin-top: 6px; }
   .modal-backdrop.navigation-modal-backdrop { padding: 0; } .modal.navigation-modal { max-height: 100dvh; border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
 }
 @media (max-width: 400px) { .topbar-brand .brand-copy span { display: none; } }
+/* Phones: the form starts right under the brand bar (tablets keep it centred); the theme choice and
+   copyright wrap onto two centred lines. */
+@media (max-width: 600px) { .login-form { margin-block: 0 auto; } }
+@media (max-width: 480px) { .login-meta { justify-content: center; } }
+/* Sign-in on short desktop windows (laptops with display scaling and browser bars, about 600–760 px
+   high): tighter vertical spacing so the form, its help and the footer fit without a scrollbar. Nothing
+   is hidden and phone layouts are unchanged. */
+@media (min-width: 901px) and (max-height: 760px) {
+  .login-form-wrap { padding-block: 20px; }
+  .login-form { padding-block: 0; } .login-form h1 { margin: 4px 0 8px; font-size: 26px; }
+  .login-helper { margin-bottom: 16px; }
+  .login-form form { gap: 14px; } .login-form input { margin-top: 6px; padding-block: 10px; }
+  .login-security { margin-top: 14px; }
+  .login-meta { margin-top: 14px; padding-top: 10px; }
+}
 /* Toolbar Refresh buttons keep their name (aria-label) but show only the icon on phones. */
 @media (max-width: 600px) { .button.tool-compact { width: 44px; min-width: 44px; padding: 0; } .button.tool-compact .tool-label { display: none; } }
 /* Tablets: three facts per row in each card, so cards do not look like stretched phone cards. */

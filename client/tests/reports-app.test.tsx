@@ -10,7 +10,7 @@ import { notificationsApi } from '../src/api/notifications'
 import { patientsApi } from '../src/api/patients'
 import { reportsApi } from '../src/api/reports'
 import { App } from '../src/app/App'
-import { admissionReport, dashboardFor, patientReport, recentPage } from './report-fixtures'
+import { mockDetailedReports, admissionReport, dashboardFor, patientReport, recentPage } from './report-fixtures'
 
 const identity = vi.hoisted(() => ({ role: 'ADMIN' as BackendRole }))
 vi.mock('../src/features/auth/AuthGate', () => ({ AuthGate: ({ children }: { children: (user: StaffUser) => ReactNode }) => children({
@@ -22,6 +22,7 @@ beforeEach(() => {
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
   vi.spyOn(dashboardApi, 'get').mockImplementation(async () => dashboardFor(identity.role))
   vi.spyOn(reportsApi, 'patients').mockResolvedValue(patientReport); vi.spyOn(reportsApi, 'admissions').mockResolvedValue(admissionReport)
+  mockDetailedReports()
   vi.spyOn(notificationsApi, 'unreadCount').mockResolvedValue({ count: 0 })
   vi.spyOn(notificationsApi, 'list').mockResolvedValue({ items: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } })
   vi.spyOn(patientsApi, 'list').mockResolvedValue(empty); vi.spyOn(patientsApi, 'get')
@@ -32,13 +33,13 @@ afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi
 const tick = async () => { await act(async () => { await vi.advanceTimersByTimeAsync(300) }) }
 const start = async (role: BackendRole) => { identity.role = role; await act(async () => root.render(<App />)); await tick() }
 const navLabels = () => Array.from(host.querySelectorAll('.desktop-sidebar nav button span:first-of-type')).map((item) => item.textContent)
-const nav = async (label: string) => { await act(async () => Array.from(host.querySelectorAll<HTMLButtonElement>('.desktop-sidebar nav button')).find((item) => item.querySelector('span')?.textContent === label)!.click()); await tick() }
+const nav = async (label: string) => { await act(async () => Array.from(host.querySelectorAll<HTMLButtonElement>('.desktop-sidebar nav button')).find((item) => item.querySelector('span')?.textContent === label)!.click()); await vi.dynamicImportSettled(); await tick(); await tick() }
 const click = async (text: string) => { await act(async () => Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find((item) => item.textContent?.trim() === text && !item.closest('[hidden]'))!.click()); await tick() }
 
 it.each([
-  ['ADMIN', ['Overview', 'Patients', 'Staff & Access', 'Staff Activity', 'Medication Catalog', 'Notifications', 'Reports'], 'Monitor hospital operations and current workload.'],
+  ['ADMIN', ['Overview', 'Patients', 'Staff & Access', 'Staff Activity', 'Medication Catalog', 'Complaint Catalog', 'Notifications', 'Reports'], 'Monitor hospital operations and current workload.'],
   ['RECORDS_OFFICER', ['Overview', 'Patients', 'Notifications', 'Reports'], 'Track admissions, discharges and who is in hospital.'],
-  ['DOCTOR_IN_CHARGE', ['Overview', 'Patients', 'Medical Records', 'Notifications'], 'See who is admitted and your clinical workload.'],
+  ['DOCTOR_IN_CHARGE', ['Overview', 'Patients', 'Medical Records', 'Notifications', 'Reports'], 'See who is admitted and your clinical workload.'],
 ] as const)('%s lands on its own Overview with the revised navigation', async (role, labels, description) => {
   await start(role)
   expect(navLabels()).toEqual(labels)
@@ -51,7 +52,7 @@ it.each([
 })
 it.each(['ADMIN', 'RECORDS_OFFICER'] as const)('%s opens the registration and admission reports', async (role) => {
   await start(role); await nav('Reports')
-  expect(host.querySelector('h1')?.textContent).toBe('Reports'); expect(host.querySelector('.subheading')?.textContent).toBe('Review registrations, admissions and discharges over a reporting period.')
+  expect(host.querySelector('h1')?.textContent).toBe('Reports'); expect(host.querySelector('.subheading')?.textContent).toBe('The management report, the patient register and admissions and discharges for a reporting period, with PDF and CSV downloads.')
   expect(reportsApi.patients).toHaveBeenCalledOnce(); expect(reportsApi.admissions).not.toHaveBeenCalled()
   await click('Admissions and discharges'); expect(reportsApi.admissions).toHaveBeenCalledOnce()
 })
@@ -83,6 +84,6 @@ it('keeps navigation working while the dashboard is unavailable', async () => {
   await start('ADMIN')
   expect(host.querySelector('[role="alert"]')?.textContent).toBe('Unable to contact the server. Please try again.')
   // Every workspace is still one click away in the navigation.
-  expect(navLabels()).toEqual(['Overview', 'Patients', 'Staff & Access', 'Staff Activity', 'Medication Catalog', 'Notifications', 'Reports'])
-  await nav('Reports'); expect(host.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('Patient registrations')
+  expect(navLabels()).toEqual(['Overview', 'Patients', 'Staff & Access', 'Staff Activity', 'Medication Catalog', 'Complaint Catalog', 'Notifications', 'Reports'])
+  await nav('Reports'); expect(host.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('Patient register')
 })

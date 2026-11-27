@@ -20,7 +20,7 @@ import { notificationsApi } from '../src/api/notifications'
 import { staffApi } from '../src/api/staff'
 import { dashboardApi } from '../src/api/dashboard'
 import { reportsApi } from '../src/api/reports'
-import { admissionReport, dashboardFor, patientReport } from './report-fixtures'
+import { mockDetailedReports, admissionReport, dashboardFor, patientReport } from './report-fixtures'
 import { authStore } from '../src/features/auth/auth-store'
 import type { BackendRole, StaffUser } from '../src/api/auth'
 import { doctor, reviewed as finalized } from './clinical-fixtures'
@@ -42,6 +42,7 @@ beforeEach(() => {
   vi.spyOn(staffApi, 'list').mockResolvedValue({ users: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } })
   vi.spyOn(dashboardApi, 'get').mockImplementation(async () => dashboardFor(identity.role))
   vi.spyOn(reportsApi, 'patients').mockResolvedValue(patientReport)
+  mockDetailedReports()
   vi.spyOn(reportsApi, 'admissions').mockResolvedValue(admissionReport)
   vi.spyOn(window, 'confirm').mockReturnValue(false)
 })
@@ -67,10 +68,12 @@ it.each(['ADMIN', 'RECORDS_OFFICER', 'DOCTOR_IN_CHARGE'] as const)('%s sees no f
   expect(Boolean(button('Staff & Access'))).toBe(role === 'ADMIN')
   await click('Notifications'); expect(host.textContent).toContain('You’re all caught up'); expect(host.textContent).not.toContain('not available yet')
   expect(host.textContent).not.toMatch(/Staff briefing|Send broadcast/); expect(Boolean(button('New broadcast'))).toBe(role === 'ADMIN')
-  expect(Boolean(button('Reports'))).toBe(role !== 'DOCTOR_IN_CHARGE'); expect(button('Appointments')).toBeUndefined()
+  expect(Boolean(button('Reports'))).toBe(true); expect(button('Appointments')).toBeUndefined()
   if (role !== 'DOCTOR_IN_CHARGE') {
-    await click('Reports'); expect(host.textContent).not.toMatch(/being prepared|not available|Export|Download|Print|Updated today|Top diagnoses|complaint/i)
-    expect(host.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('Patient registrations')
+    // The default report has no placeholders, printing or clinical data (no complaints or diagnoses): its
+    // downloads (Phase 19I) are the patient register's, with identity and admission status only.
+    await click('Reports'); expect(host.querySelector('.reports-workspace')?.textContent).not.toMatch(/being prepared|not available|Print|Updated today|Top diagnoses|complaint|diagnos/i)
+    expect(host.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('Patient register')
   }
   expect(encountersApi.list).not.toHaveBeenCalled()
 })

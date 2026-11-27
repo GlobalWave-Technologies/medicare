@@ -92,6 +92,8 @@ describe('runtime grants script', () => {
       Appointment: 'SELECT', AuditEvent: 'INSERT,SELECT', Diagnosis: 'DELETE,INSERT,SELECT', Encounter: 'INSERT,SELECT,UPDATE',
       EncounterAmendment: 'INSERT,SELECT', EncounterComplaint: 'DELETE,INSERT,SELECT', IdempotencyRecord: 'DELETE,INSERT,SELECT',
       Medication: 'INSERT,SELECT,UPDATE', MedicationOrder: 'DELETE,INSERT,SELECT',
+      // Phase 19H: the complaint catalog is added to and toggled, never deleted.
+      Complaint: 'INSERT,SELECT,UPDATE',
       Notification: 'INSERT,SELECT', NotificationRecipient: 'INSERT,SELECT,UPDATE', Patient: 'INSERT,SELECT,UPDATE',
       StaffSession: 'DELETE,INSERT,SELECT,UPDATE', StaffUser: 'INSERT,SELECT,UPDATE',
     })
@@ -114,7 +116,7 @@ describe('application under the runtime role', () => {
     const staffKey = `runtime-${randomUUID()}`
     const createdStaff = await send('post', '/staff', recruit, admin, staffKey).expect(201)
     expect((await send('post', '/staff', recruit, admin, staffKey).expect(201)).headers['idempotency-replayed']).toBe('true')
-    const patient = (await send('post', '/patients', { firstName: 'Synthetic', lastName: `Runtime-${randomUUID()}` }, records, `runtime-${randomUUID()}`).expect(201)).body.data.patient
+    const patient = (await send('post', '/patients', { firstName: 'Synthetic', lastName: `Runtime-${randomUUID()}`, sex: 'FEMALE' }, records, `runtime-${randomUUID()}`).expect(201)).body.data.patient
     await send('patch', `/patients/${patient.id}`, { phone: '+233200550000' }, records).expect(200)
     patientId = patient.id
     // Admission draws its number from the sequence (USAGE grant) and records the first room.
@@ -131,13 +133,20 @@ describe('application under the runtime role', () => {
     await read('/medications?status=all', admin).expect(200)
     const options = (await read('/medications/options', doctor).expect(200)).body.data.items as { id: string; name: string }[]
     const paracetamol = options.find((item) => item.name === 'Paracetamol')!.id
+    // The complaint catalog as the runtime role: a Medical Officer adds, an administrator toggles.
+    const newComplaint = (await send('post', '/complaints', { name: `Synthetic runtime complaint ${randomUUID().slice(0, 8)}` }, doctor).expect(201)).body.data.complaint
+    await send('post', `/complaints/${newComplaint.id}/deactivate`, {}, admin).expect(200)
+    await send('post', `/complaints/${newComplaint.id}/reactivate`, {}, admin).expect(200)
+    await read('/complaints?status=all', admin).expect(200)
+    const complaintOptions = (await read('/complaints/options', doctor).expect(200)).body.data.items as { id: string; name: string }[]
+    const fever = complaintOptions.find((item) => item.name === 'Fever')!.id
     const encounter = (await send('post', '/encounters', { admissionId: admission.id, occurredAt: new Date(Date.now() - 60000).toISOString(),
-      clinicalNotes: 'Synthetic runtime notes', complaints: [{ description: 'Synthetic complaint' }], diagnoses: [{ description: 'Synthetic diagnosis', code: 'R-1' }],
+      clinicalNotes: 'Synthetic runtime notes', complaints: [{ complaintId: fever }], diagnoses: [{ description: 'Synthetic diagnosis', code: 'R-1' }],
       medications: [{ medicationId: paracetamol, strength: '500 mg', dose: '1 tablet', route: 'Oral', frequency: 'Twice daily' }] },
     doctor, `runtime-${randomUUID()}`).expect(201)).body.data.encounter
     encounterId = encounter.id
     // Editing a draft replaces its complaints, diagnoses and medication orders: the runtime role's only clinical deletes.
-    await send('patch', `/encounters/${encounter.id}`, { complaints: [{ description: 'Revised complaint' }, { description: 'Second complaint' }], diagnoses: [{ description: 'Revised diagnosis' }],
+    await send('patch', `/encounters/${encounter.id}`, { complaints: [{ complaintId: newComplaint.id }, { complaintId: fever }], diagnoses: [{ description: 'Revised diagnosis' }],
       medications: [{ medicationId: added.id, dose: '1 tablet', route: 'Oral', frequency: 'Twice daily' }] }, doctor).expect(200)
     await send('post', `/encounters/${encounter.id}/finalize`, {}, doctor).expect(200)
     amendmentText = `Synthetic amendment ${randomUUID()}`
@@ -181,6 +190,9 @@ describe('application under the runtime role', () => {
       ['TRUNCATE "MedicationOrder"'],
       ['UPDATE "Medication" SET name = \'Renamed medicine\' WHERE name = \'Paracetamol\''],
       ['DELETE FROM "Medication" WHERE name = \'Paracetamol\''], ['TRUNCATE "Medication" CASCADE'],
+      ['UPDATE "Complaint" SET name = \'Renamed complaint\' WHERE name = \'Fever\''],
+      ['DELETE FROM "Complaint" WHERE name = \'Fever\''], ['TRUNCATE "Complaint" CASCADE'],
+      ['UPDATE "EncounterComplaint" SET description = \'tampered\' WHERE "encounterId" = $1', [encounterId]],
       ['UPDATE "Admission" SET "dischargeNotes" = \'rewritten\' WHERE id = $1', [admissionId]],
       ['UPDATE "Admission" SET status = \'ADMITTED\', "dischargedAt" = NULL, "dischargedById" = NULL, "dischargeNotes" = NULL WHERE id = $1', [admissionId]],
       ['DELETE FROM "Admission" WHERE id = $1', [admissionId]], ['TRUNCATE "Admission" CASCADE'],

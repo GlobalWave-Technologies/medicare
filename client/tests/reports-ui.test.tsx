@@ -7,7 +7,7 @@ import { ApiError } from '../src/api/client'
 import { reportsApi, type PatientReport } from '../src/api/reports'
 import { Reports } from '../src/features/reports/Reports'
 import { TrendChart } from '../src/features/reports/TrendChart'
-import { admissionReport, emptyAdmissionReport, emptyPatientReport, patientReport, range } from './report-fixtures'
+import { mockDetailedReports, admissionReport, emptyAdmissionReport, emptyPatientReport, patientReport, range } from './report-fixtures'
 
 let host: HTMLDivElement, root: Root
 const defaultQuery = { from: '2026-10-07T00:00:00.000Z', to: '2026-11-06T00:00:00.000Z', bucket: 'day' }
@@ -15,6 +15,7 @@ beforeEach(() => {
   vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-05T09:30:00Z')); vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
   vi.spyOn(reportsApi, 'patients').mockImplementation(async () => patientReport)
+  mockDetailedReports()
   vi.spyOn(reportsApi, 'admissions').mockImplementation(async () => admissionReport)
 })
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.useRealTimers(); vi.unstubAllGlobals() })
@@ -41,15 +42,16 @@ function deferred<T>() { let resolve!: (value: T) => void; const promise = new P
 
 it.each(['ADMIN', 'RECORDS_OFFICER'] as const)('gives %s the registration and admission reports as tabs, defaulting to the last 30 UTC days by day', async (role) => {
   await render(role)
-  expect(tabs().map((tab) => [tab.textContent, tab.getAttribute('aria-selected')])).toEqual([['Patient registrations', 'true'], ['Admissions and discharges', 'false']])
+  expect(tabs().map((tab) => [tab.textContent, tab.getAttribute('aria-selected')])).toEqual([['Patient register', 'true'], ['Admissions and discharges', 'false'], ['Management report', 'false']])
   expect(host.querySelector('[role="tablist"]')?.getAttribute('aria-label')).toBe('Report type')
   expect(host.querySelector('[role="tabpanel"]')?.getAttribute('aria-labelledby')).toBe('report-tab-patients')
   expect(last(reportsApi.patients)).toEqual(defaultQuery); expect(vi.mocked(reportsApi.patients).mock.calls[0]![1]).toBeInstanceOf(AbortSignal)
   expect(reportsApi.admissions).not.toHaveBeenCalled(); expect(host.textContent).not.toMatch(/ppointment|My clinical activity/)
 })
-it('gives Medical Officers no report and requests nothing (their workload is on the Overview)', async () => {
+it('gives Medical Officers clinical activity only, never the operational reports (Phase 19I)', async () => {
   await render('DOCTOR_IN_CHARGE')
-  expect(tabs()).toHaveLength(0); expect(host.textContent).toContain('Reports are available to administrators and records officers.')
+  expect(tabs()).toHaveLength(0); expect(host.querySelector('#report-title')?.textContent).toBe('Clinical activity')
+  expect(host.textContent).not.toMatch(/Patient register|Management report|Admissions register/)
   expect(reportsApi.patients).not.toHaveBeenCalled(); expect(reportsApi.admissions).not.toHaveBeenCalled()
 })
 it('switches report type with the keyboard and keeps the applied period', async () => {
@@ -67,7 +69,7 @@ it('shows the patient snapshot separately from registrations in the period', asy
   expect(cards()).toEqual([['Active patients', '128'], ['Archived patients', '6'], ['Patients registered', '36']])
   expect(period.querySelector('h2')?.textContent).toBe('In this reporting period')
   expect(period.textContent).toContain('counted by registration date, including patients archived since')
-  expect(host.querySelector('.report-meta')?.textContent).toContain(`${utc('2026-10-07')} – ${utc('2026-11-05')} (UTC) · grouped by day`)
+  expect(host.querySelector('.report-meta')?.textContent).toContain(`${utc('2026-10-07')} – ${utc('2026-11-05')} (Ghana dates) · grouped by day`)
 })
 it('charts registrations from the server series with an accessible summary and data table', async () => {
   await render('ADMIN')
@@ -128,7 +130,7 @@ it.each([['last7', '2026-10-30T00:00:00.000Z'], ['last90', '2026-08-08T00:00:00.
 it('applies custom inclusive UTC dates as the exclusive next midnight, starting from the applied period', async () => {
   await render('RECORDS_OFFICER'); await fill('reportPeriod', 'custom')
   expect([field('reportFrom').value, field('reportTo').value]).toEqual(['2026-10-07', '2026-11-05'])
-  expect(field('reportTo').closest('label')?.textContent).toContain('To (UTC date, inclusive)')
+  expect(field('reportTo').closest('label')?.textContent).toContain('To (Ghana date, inclusive)')
   expect(field('reportFrom').getAttribute('aria-describedby')).toBe('report-utc-help')
   await fill('reportFrom', '2026-10-01'); await fill('reportTo', '2026-10-31'); await apply()
   expect(last(reportsApi.patients)).toEqual({ from: '2026-10-01T00:00:00.000Z', to: '2026-11-01T00:00:00.000Z', bucket: 'day' })
@@ -170,7 +172,7 @@ it('ignores and aborts a slower response for an older selection', async () => {
 it('keeps the filters usable while a report loads', async () => {
   const pending = deferred<PatientReport>(); vi.mocked(reportsApi.patients).mockReturnValueOnce(pending.promise)
   await mount(<Reports role="ADMIN" />)
-  expect(host.querySelector('[role="status"]')?.textContent).toBe('Loading patient registrations…'); expect(host.querySelector('.report-skeleton')?.getAttribute('aria-hidden')).toBe('true')
+  expect(host.querySelector('[role="status"]')?.textContent).toBe('Loading patient register…'); expect(host.querySelector('.report-skeleton')?.getAttribute('aria-hidden')).toBe('true')
   expect(field<HTMLSelectElement>('reportPeriod').disabled).toBe(false); expect(button('Apply')!.disabled).toBe(false)
   pending.resolve(patientReport); await tick(); expect(host.querySelector('.report-skeleton')).toBeNull()
 })
@@ -199,7 +201,7 @@ it('shows the generation time locally and the reporting period in UTC', async ()
   const time = host.querySelector('.report-meta time')!
   expect(time.getAttribute('datetime')).toBe(patientReport.generatedAt)
   expect(time.textContent).toBe(new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(patientReport.generatedAt)))
-  expect(host.querySelector('#report-utc-help')?.textContent).toBe('Reporting periods use UTC calendar dates, and weeks start on Monday.')
+  expect(host.querySelector('#report-utc-help')?.textContent).toBe('Reporting periods use Ghana calendar dates (GMT), and weeks start on Monday.')
 })
 it('keeps a maximum-length daily series usable: every bucket drawn, four axis labels, full table', async () => {
   const series = Array.from({ length: 367 }, (_, index) => ({ period: new Date(Date.UTC(2025, 10, 5) + index * 86400000).toISOString().slice(0, 10), registrations: index % 7 }))
@@ -217,10 +219,13 @@ it('draws a chart of zeros or a single period without NaN or undefined labels', 
   expect(host.innerHTML).not.toMatch(/NaN|undefined|Infinity/); expect(host.querySelectorAll('.chart-x span')).toHaveLength(1)
   expect(Array.from(host.querySelectorAll('.chart-y span')).map((span) => span.textContent)).toEqual(['0', '2', '4'])
 })
-it('offers no export, print, download or clinical breakdown controls', async () => {
+it('offers the registers’ PDF and CSV downloads but no printing and no clinical breakdown', async () => {
+  // Phase 19I: the patient and admissions registers can be downloaded; they hold no clinical data.
   await render('ADMIN')
-  expect(host.textContent).not.toMatch(/Export|Download|Print|CSV|PDF|Excel|diagnos|complaint|Top /i)
-  await press(tabs()[1]); expect(host.textContent).not.toMatch(/Export|Download|Print|CSV|PDF|Excel|diagnos|Top /i)
+  expect([button('Download PDF'), button('Download CSV')].every(Boolean)).toBe(true)
+  expect(host.textContent).not.toMatch(/Print|diagnos|complaint|Top /i)
+  await press(tabs()[1]); expect(host.textContent).not.toMatch(/Print|diagnos|complaint|Top /i)
+  expect([button('Download PDF'), button('Download CSV')].every(Boolean)).toBe(true)
 })
 it('never writes report data to browser storage', async () => {
   const setItem = vi.spyOn(Storage.prototype, 'setItem')

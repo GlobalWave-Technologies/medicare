@@ -71,7 +71,11 @@ it('names each workspace the same way in navigation, breadcrumb and heading, and
   expect(host.querySelector('[aria-current="page"]')?.textContent).toBe('Staff & Access')
   expect(host.querySelector('h1')?.textContent).toBe('Staff & Access'); expect(host.querySelector('.breadcrumbs')).toBeNull()
   expect(host.querySelector('.desktop-sidebar .sidebar-identity')?.textContent).toBe('PPSigned in as Pat PolishAdministrator')
-  expect(host.querySelector('.desktop-sidebar .brand-copy')?.textContent).toBe('MedicareHospital Records'); expect(host.querySelector('.topbar-brand .brand-copy strong')?.textContent).toBe('Medicare')
+  expect(host.querySelector('.desktop-sidebar .brand-copy')?.textContent).toBe('OsagyefoCareHospital Records'); expect(host.querySelector('.topbar-brand .brand-copy strong')?.textContent).toBe('OsagyefoCare')
+  // The client's logo, named for screen readers, in the sidebar and the mobile header; the old brand square is gone.
+  const logos = Array.from(host.querySelectorAll<HTMLImageElement>('.desktop-sidebar .brand-logo, .topbar-brand .brand-logo'))
+  expect(logos.map((logo) => [logo.getAttribute('src'), logo.alt, logo.width, logo.height])).toEqual([['/logo.png', 'Kwame Nkrumah Hall Infirmary', 437, 324], ['/logo.png', 'Kwame Nkrumah Hall Infirmary', 437, 324]])
+  expect(host.querySelector('.brand-mark')).toBeNull()
   expect(host.querySelector('.page-heading .eyebrow')).toBeNull()
 })
 it('shows where a detail view sits in the breadcrumb', async () => {
@@ -99,8 +103,9 @@ it('uses the role’s own wording for the Medical Records and Patients headers',
 })
 it('gives the sign-in screen one page heading, the product wordmark and a plain sign-in action', async () => {
   await render(<Login onLogin={vi.fn()} />)
-  expect(Array.from(host.querySelectorAll('h1')).map((item) => item.textContent)).toEqual(['Sign in to your workspace'])
-  expect(host.querySelector('.brand-copy strong')?.textContent).toBe('Medicare'); expect(host.textContent).toContain('© 2026 Medicare Hospital Records')
+  expect(Array.from(host.querySelectorAll('h1')).map((item) => item.textContent)).toEqual(['Sign in to OsagyefoCare'])
+  expect(host.querySelector('.brand-copy strong')?.textContent).toBe('OsagyefoCare'); expect(host.textContent).toContain('© 2026 OsagyefoCare Hospital Records')
+  expect(host.querySelector<HTMLImageElement>('.login-visual .brand-logo')?.getAttribute('src')).toBe('/logo.png')
   const action = host.querySelector<HTMLButtonElement>('button[type="submit"]')!
   expect(action.textContent).toBe('Sign in'); expect(action.querySelector('svg')).toBeNull()
   expect(host.querySelector('[style]')).toBeNull()
@@ -109,7 +114,8 @@ it('brands the recovery screen like the rest of the product', async () => {
   const Broken = () => { throw new Error('render failure') }
   vi.spyOn(console, 'error').mockImplementation(() => {})
   await render(<ErrorBoundary><Broken /></ErrorBoundary>)
-  expect(host.querySelector('.brand-copy strong')?.textContent).toBe('Medicare'); expect(host.querySelector('h1')?.textContent).toBe('Something went wrong')
+  expect(host.querySelector('.brand-copy strong')?.textContent).toBe('OsagyefoCare'); expect(host.querySelector('h1')?.textContent).toBe('Something went wrong')
+  expect(host.querySelector<HTMLImageElement>('.brand-logo')?.alt).toBe('Kwame Nkrumah Hall Infirmary')
 })
 it('links every field description it announces to text that exists', async () => {
   const forms: ReactNode[] = [
@@ -244,10 +250,12 @@ it('keeps shared colour tokens readable in both themes: text at 4.5:1 and field 
   }
 })
 it('ships no template assets, placeholder components or third-party sign-in marks', () => {
-  expect(existsSync(resolve('src/assets'))).toBe(false); expect(readdirSync(resolve('public'))).toEqual(['favicon.svg', 'icons', 'manifest.webmanifest', 'theme-init.js'])
+  expect(existsSync(resolve('src/assets'))).toBe(false); expect(readdirSync(resolve('public'))).toEqual(['favicon.png', 'icons', 'logo.png', 'manifest.webmanifest', 'theme-init.js'])
   expect(readdirSync(resolve('public/icons'))).toEqual(['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'])
-  const favicon = readFileSync(resolve('public/favicon.svg'), 'utf8'); expect(favicon).toContain('#f97316'); expect(favicon).not.toContain('#166775'); expect(favicon).not.toMatch(/863bff|vite/i)
-  expect(readFileSync(resolve('index.html'), 'utf8')).toContain('<title>Medicare – Hospital Records</title>')
+  // The client's logo and favicon: real PNGs with transparency (colour type 6), not template images.
+  const png = (file: string) => { const data = readFileSync(resolve(file)); return [data.subarray(1, 4).toString(), data.readUInt32BE(16), data.readUInt32BE(20), data[25]] }
+  expect(png('public/logo.png')).toEqual(['PNG', 437, 324, 6]); expect(png('public/favicon.png')).toEqual(['PNG', 64, 64, 6])
+  expect(readFileSync(resolve('index.html'), 'utf8')).toContain('<title>OsagyefoCare – Hospital Records</title>')
   for (const file of ['src/components/ui/Unavailable.tsx', 'src/features/appointments/AppointmentPagination.tsx', 'src/features/patients/PatientPagination.tsx']) expect(existsSync(resolve(file))).toBe(false)
   expect(readFileSync(resolve('src/components/branding/BrandMarks.tsx'), 'utf8')).not.toMatch(/Google|Apple/)
 })

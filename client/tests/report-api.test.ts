@@ -107,7 +107,8 @@ it('drops anything beyond the documented admission aggregates', async () => {
   expect(Object.keys(result.summary).sort()).toEqual(['admissionsInRange', 'dischargesInRange'])
 })
 it('no longer offers appointment or personal clinical-activity reports', () => {
-  expect(Object.keys(reportsApi).sort()).toEqual(['admissions', 'patients'])
+  // Phase 19H adds the aggregate management report and its PDF/CSV export; still no appointment or personal clinical-activity report.
+  expect(Object.keys(reportsApi).sort()).toEqual(['admissions', 'exportManagement', 'management', 'patients'])
 })
 it('keeps the session on a forbidden report and invalidates it on 401', async () => {
   const store = createAuthStore()
@@ -131,6 +132,14 @@ it('keeps dashboard and report code read-only and free of storage, logging, mock
   const timers = files.filter((file) => /setInterval|setTimeout/.test(readFileSync(file, 'utf8')))
   expect(timers).toHaveLength(1); expect(timers[0]!.endsWith('dashboard-utils.ts')).toBe(true)
   expect(readFileSync(timers[0]!, 'utf8')).toMatch(/document\.visibilityState === 'visible'/)
-  expect(source).not.toMatch(/encountersApi|patientsApi|appointmentsApi|notificationsApi|staffApi|\.diagnoses|\.complaints|clinicalNotes|chiefComplaint/)
+  expect(source).not.toMatch(/encountersApi|patientsApi|appointmentsApi|notificationsApi|staffApi|\.diagnoses|clinicalNotes|chiefComplaint/)
+  // Report code itself (the management report included) never handles a person's or record's identity.
+  const reportSource = files.filter((file) => /reports/.test(file)).map((file) => readFileSync(file, 'utf8')).join('\n')
+  expect(reportSource).not.toMatch(/complaintId|patientNumber|firstName|lastName|encounterId|patientId/)
+  // The management report's complaints are aggregate counts by catalog name only (approved in Phase 19H):
+  // nothing in report code can carry a record, a patient or a person's identity.
+  const complaintUses = source.match(/\.complaints\b/g) ?? []
+  expect(complaintUses.length).toBeGreaterThan(0)
+  expect(source.match(/complaints: \{[^}]*\}/)?.[0]).toBe('complaints: { ranked: { name: string; count: number; active: boolean }')
   expect(source).not.toMatch(/params\.set\('(role|scope|staffId|clinicianId|authorId)'/)
 })

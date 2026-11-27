@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { KeyRound, LogOut, Menu } from 'lucide-react'
 import type { View } from '../types/index'
 import { navItemsByRole, roleLabels, toUiRole, allowedView, viewLabels } from './navigation'
@@ -11,6 +11,7 @@ import { Brand } from '../components/branding/BrandMarks'
 import { Dialog } from '../components/ui/Dialog'
 import { ErrorBoundary } from '../components/ui/ErrorBoundary'
 import { ThemeControl } from '../components/ui/ThemeControl'
+import { LoadingRows } from '../components/ui/LoadingRows'
 import { Overview } from '../features/dashboard/Overview'
 import { Patients, type PatientView } from '../features/patients/Patients'
 import { PatientModal } from '../features/patients/PatientModal'
@@ -22,10 +23,12 @@ import { AdmissionRecord } from '../features/admissions/AdmissionRecord'
 import { DischargeDialog } from '../features/admissions/AdmissionDialogs'
 import { Records, type ClinicalContext } from '../features/records/Records'
 import { hasClinicalAccess } from '../features/records/clinical-utils'
-import { Reports } from '../features/reports/Reports'
+// Reports load only when opened: they are the largest workspace and most staff rarely need them.
+const Reports = lazy(() => import('../features/reports/Reports').then((module) => ({ default: module.Reports })))
 import { Notifications } from '../features/notifications/Notifications'
 import { StaffAdministration } from '../features/staff/StaffAdministration'
 import { MedicationCatalog } from '../features/medications/MedicationCatalog'
+import { ComplaintCatalog } from '../features/complaints/ComplaintCatalog'
 import { StaffActivity } from '../features/staff-activity/StaffActivity'
 import { useUnreadCount } from '../features/notifications/useNotifications'
 import { compactCount, unreadLabel } from '../features/notifications/notification-utils'
@@ -40,7 +43,8 @@ const descriptions: Record<View, string> = {
   Staff: 'Manage staff accounts, roles and system access.',
   Activity: 'See who is signed in, when staff last used the system, and recent actions.',
   Medicines: 'Keep the list of medicines Medical Officers prescribe from.',
-  Reports: 'Review registrations, admissions and discharges over a reporting period.',
+  Complaints: 'Keep the list of complaints Medical Officers record on clinical records.',
+  Reports: 'The management report, the patient register and admissions and discharges for a reporting period, with PDF and CSV downloads.',
   Notifications: 'Stay up to date with hospital operations.',
 }
 
@@ -49,6 +53,7 @@ const roleDescriptions: Partial<Record<StaffUser['role'], Partial<Record<View, s
   RECORDS_OFFICER: { Overview: 'Track admissions, discharges and who is in hospital.' },
   DOCTOR_IN_CHARGE: {
     Overview: 'See who is admitted and your clinical workload.', Patients: 'Register and admit patients, change rooms and open their medical records.',
+    Reports: 'Clinical activity from finalized records, with a CSV summary. Individual clinical reports are exported from a patient’s medical record.',
   },
 }
 
@@ -128,7 +133,8 @@ function AuthenticatedApp({ user }: { user: StaffUser }) {
           onViewActivity={(id) => { setActivityStaff(id); setView('Activity'); setVisit((n) => n + 1) }} />}
         {view === 'Activity' && user.role === 'ADMIN' && <StaffActivity key={visit} initialStaffId={activityStaff} onSessionEnded={() => void authStore.refreshUser()} />}
         {view === 'Medicines' && user.role === 'ADMIN' && <MedicationCatalog key={visit} role={user.role} />}
-        {view === 'Reports' && <Reports key={visit} role={user.role} />}
+        {view === 'Complaints' && user.role === 'ADMIN' && <ComplaintCatalog key={visit} role={user.role} />}
+        {view === 'Reports' && <Suspense fallback={<LoadingRows label="Loading reports…" />}><Reports key={visit} role={user.role} /></Suspense>}
         {view === 'Notifications' && <Notifications key={visit} user={user} unread={unread} />}
         {showPatientForm && canRegisterPatients(user.role) && <PatientModal role={user.role} onClose={() => setShowPatientForm(false)} onCreated={(patient, admitNext) => {
           setPatientSelection({ id: patient.id, initialPatient: patient, autoAdmit: admitNext }); setAdmissionSelection(null); setPatientRefreshKey((n) => n + 1); setView('Patients') }} />}

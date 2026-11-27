@@ -1,0 +1,5 @@
+/* The name a complaint will be saved as, and the optional capitalisation suggestion. */
+.complaint-name-preview { display: grid; gap: 6px; margin: 6px 0 2px; color: var(--muted); font-size: var(--text-sm); }
+.complaint-name-preview p { margin: 0; overflow-wrap: anywhere; }
+.complaint-name-preview strong { color: var(--deep); }
+.complaint-name-suggestion { margin-top: 4px; min-height: 40px; padding-block: 6px; }

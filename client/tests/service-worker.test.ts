@@ -93,7 +93,7 @@ it('answers precached static files from the release cache and leaves everything 
   expect(await worker.fetchEvent('/assets/x.js', { origin: 'https://cdn.example' })).toBe('network-default')
 })
 
-it('activation removes only Medicare’s earlier release caches and takes control', async () => {
+it('activation removes only OsagyefoCare’s earlier release caches and takes control', async () => {
   const worker = boot({ existing: ['medicare-static-0123456789abcdef', 'medicare-static-old', 'another-app-cache', 'workbox-precache'] })
   await worker.lifecycle('install')
   await worker.lifecycle('activate')
@@ -127,7 +127,7 @@ it('the build plugin writes sw.js listing the built assets (and no source maps)'
     const outDir = join(root, 'dist'), publicDir = join(CLIENT, 'public')
     mkdirSync(join(outDir, 'assets'), { recursive: true })
     // A built dist: index.html from the client root, the rest copied from public/ (icons are read from public/ by the plugin).
-    for (const file of ['index.html', 'theme-init.js', 'favicon.svg', 'manifest.webmanifest']) writeFileSync(join(outDir, file), readFileSync(join(file === 'index.html' ? CLIENT : publicDir, file)))
+    for (const file of ['index.html', 'theme-init.js', 'favicon.png', 'logo.png', 'manifest.webmanifest']) writeFileSync(join(outDir, file), readFileSync(join(file === 'index.html' ? CLIENT : publicDir, file)))
     writeFileSync(join(outDir, 'assets', 'index-AAAA1111.js'), 'js'); writeFileSync(join(outDir, 'assets', 'index-BBBB2222.css'), 'css'); writeFileSync(join(outDir, 'assets', 'index-AAAA1111.js.map'), 'map')
     // Relative (the default dist) and absolute --outDir values both resolve to the built directory.
     for (const configured of ['dist', outDir]) {
@@ -144,9 +144,9 @@ it('the build plugin writes sw.js listing the built assets (and no source maps)'
 })
 
 const png = (path: string) => { const data = readFileSync(path); return { signature: data.subarray(1, 4).toString(), width: data.readUInt32BE(16), height: data.readUInt32BE(20) } }
-it('the manifest makes Medicare installable with its own name, orange theme and install icons', () => {
+it('the manifest makes OsagyefoCare installable with its own name, orange theme and install icons', () => {
   const manifest = JSON.parse(readFileSync(join(CLIENT, 'public/manifest.webmanifest'), 'utf8'))
-  expect(manifest).toMatchObject({ name: 'Medicare – Hospital Records', short_name: 'Medicare', start_url: '/', scope: '/', display: 'standalone', theme_color: '#c2410c', background_color: '#f9fafb' })
+  expect(manifest).toMatchObject({ name: 'OsagyefoCare – Hospital Records', short_name: 'OsagyefoCare', start_url: '/', scope: '/', display: 'standalone', theme_color: '#c2410c', background_color: '#f9fafb' })
   const icons = manifest.icons as { src: string; sizes: string; type: string; purpose: string }[]
   for (const [size, purpose] of [['192x192', 'any'], ['512x512', 'any'], ['512x512', 'maskable']]) {
     const icon = icons.find((candidate) => candidate.sizes === size && candidate.purpose === purpose)!

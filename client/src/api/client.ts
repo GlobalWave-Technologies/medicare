@@ -3,11 +3,14 @@ export class ApiError extends Error {
   code?: string
   requestId?: string
   retryAfter?: number
+  // Public numbers that explain a refusal, such as a report's row count and the export limit.
+  details?: Readonly<Record<string, number>>
   constructor(status: number, message: string, code?: string,
-    requestId?: string, retryAfter?: number) {
+    requestId?: string, retryAfter?: number, details?: Record<string, number>) {
     super(message)
     this.name = 'ApiError'
     this.status = status; this.code = code; this.requestId = requestId; this.retryAfter = retryAfter
+    if (details) this.details = details
   }
 }
 
@@ -38,6 +41,35 @@ export function onPasswordChangeRequired(listener: () => void) {
 export const apiUrl = (path: string) => `${API_BASE}${path}`
 const sessionChanged = () => new ApiError(409, 'The session changed. Please try again.', 'SESSION_CHANGED')
 
+// A refused request: an ended session and a required password change are announced to the app.
+function failure(response: Response, payload: unknown, authenticated: boolean) {
+  if (authenticated && response.status === 401) {
+    resetApiSession()
+    invalidationListeners.forEach((listener) => listener())
+  }
+  const error = isRecord(payload) && isRecord(payload.error) ? payload.error : {}
+  if (authenticated && response.status === 403 && error.code === 'PASSWORD_CHANGE_REQUIRED') passwordChangeListeners.forEach((listener) => listener())
+  const retryHeader = response.headers.get('Retry-After')
+  const retryAfter = retryHeader && /^\d+$/.test(retryHeader) ? Number(retryHeader) : undefined
+  // Only whole, non-negative numbers are kept from error details.
+  const details = isRecord(error.details) ? Object.fromEntries(Object.entries(error.details)
+    .filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isSafeInteger(entry[1]) && entry[1] >= 0)) : undefined
+  return new ApiError(response.status, textField(error.message) ?? 'Request failed',
+    textField(error.code), textField(error.requestId) ?? response.headers.get('X-Request-Id') ?? undefined, retryAfter,
+    details && Object.keys(details).length ? details : undefined)
+}
+
+// A file from the API (a report export): the same session, errors and checks as request().
+export async function download(path: string, signal?: AbortSignal): Promise<{ blob: Blob; fileName: string }> {
+  const started = revision
+  const response = await fetch(`${API_BASE}${path}`, { headers: { Accept: 'application/pdf, text/csv, application/json' }, credentials: 'include', cache: 'no-store', signal })
+  if (started !== revision) throw sessionChanged()
+  if (!response.ok) throw failure(response, await response.json().catch(() => null), true)
+  const name = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') ?? '')?.[1]
+  if (!name || /[\\/]/.test(name)) throw new ApiError(502, 'The server returned an unexpected response.', 'INVALID_RESPONSE')
+  return { blob: await response.blob(), fileName: name }
+}
+
 export async function request<T>(path: string, init: RequestInit = {}, authenticated = true): Promise<T> {
   const started = revision
   const headers = new Headers(init.headers)
@@ -49,18 +81,7 @@ export async function request<T>(path: string, init: RequestInit = {}, authentic
   init.signal?.throwIfAborted()
   // Late responses from an old session must not clear or populate a new session.
   if (started !== revision) throw sessionChanged()
-  if (!response.ok) {
-    if (authenticated && response.status === 401) {
-      resetApiSession()
-      invalidationListeners.forEach((listener) => listener())
-    }
-    const error = isRecord(payload) && isRecord(payload.error) ? payload.error : {}
-    if (authenticated && response.status === 403 && error.code === 'PASSWORD_CHANGE_REQUIRED') passwordChangeListeners.forEach((listener) => listener())
-    const retryHeader = response.headers.get('Retry-After')
-    const retryAfter = retryHeader && /^\d+$/.test(retryHeader) ? Number(retryHeader) : undefined
-    throw new ApiError(response.status, textField(error.message) ?? 'Request failed',
-      textField(error.code), textField(error.requestId) ?? response.headers.get('X-Request-Id') ?? undefined, retryAfter)
-  }
+  if (!response.ok) throw failure(response, payload, authenticated)
   if (!isRecord(payload) || payload.success !== true || !('data' in payload)) {
     throw new ApiError(502, 'The server returned an unexpected response.', 'INVALID_RESPONSE')
   }
@@ -122,7 +143,7 @@ export function authErrorMessage(error: unknown) {
     if (error.status === 403) return 'You do not have permission to perform this action.'
     if (error.code === 'SESSION_CHANGED') return 'Your session changed. Please try again.'
     if (error.status === 401) return 'Your session has ended. Please sign in again.'
-    if (error.status >= 500) return 'Medicare could not complete this just now. Please try again in a moment.'
+    if (error.status >= 500) return 'OsagyefoCare could not complete this just now. Please try again in a moment.'
   }
   return 'Unable to contact the server. Please try again.'
 }

@@ -21,6 +21,7 @@ import {
   FileText,
   LayoutDashboard,
   Pill,
+  Thermometer,
   UsersRound,
   ShieldCheck,
 } from 'lucide-react'
@@ -40,6 +41,7 @@ export const navItemsByRole: Record<
     { label: 'Staff', icon: ShieldCheck },
     { label: 'Activity', icon: Activity },
     { label: 'Medicines', icon: Pill },
+    { label: 'Complaints', icon: Thermometer },
     { label: 'Notifications', icon: Bell },
     { label: 'Reports', icon: ClipboardList },
   ],
@@ -56,13 +58,15 @@ export const navItemsByRole: Record<
     { label: 'Patients', icon: UsersRound },
     { label: 'Medical records', icon: FileText },
     { label: 'Notifications', icon: Bell },
+    // Phase 19I: the Medical Officer's clinical reports (never the operational registers).
+    { label: 'Reports', icon: ClipboardList },
   ],
 }
 
 // Display names for each workspace. View keys stay stable; people see these names in navigation and headings.
 export const viewLabels: Record<View, string> = {
   Overview: 'Overview', Patients: 'Patients', 'Medical records': 'Medical Records',
-  Staff: 'Staff & Access', Activity: 'Staff Activity', Medicines: 'Medication Catalog', Reports: 'Reports', Notifications: 'Notifications',
+  Staff: 'Staff & Access', Activity: 'Staff Activity', Medicines: 'Medication Catalog', Complaints: 'Complaint Catalog', Reports: 'Reports', Notifications: 'Notifications',
 }
 
 export const roleLabels: Record<

@@ -31,14 +31,14 @@ it('loads detail by encoded UUID, no CSRF and cancellable read', async () => {
 })
 it.each(['create', 'updateDraft', 'finalize', 'amend'] as const)('%s sends exact endpoint/allowlisted fields with shared CSRF', async (action) => {
   fetcher.mockResolvedValueOnce(ok({ csrfToken: 'a'.repeat(64) })).mockResolvedValueOnce(ok({ encounter }))
-  const input = { admissionId: admission.id, patientId: 'forged', appointmentId: 'forged', occurredAt: encounter.occurredAt, clinicalNotes: 'Clinical payload', complaints: [{ description: 'Complaint', id: 'forged', patientId: 'forged' }], diagnoses: [{ description: 'Diagnosis', code: null, notes: 'Note', id: 'forged', authorId: 'forged' }],
+  const input = { admissionId: admission.id, patientId: 'forged', appointmentId: 'forged', occurredAt: encounter.occurredAt, clinicalNotes: 'Clinical payload', complaints: [{ complaintId: 'catalog-fever', description: 'Forged typed name', id: 'forged', patientId: 'forged' }], diagnoses: [{ description: 'Diagnosis', code: null, notes: 'Note', id: 'forged', authorId: 'forged' }],
     medications: [{ medicationId: 'catalog-ors', strength: null, dose: '1 sachet', route: 'Oral', frequency: 'Stat', medicine: 'Forged typed name', id: 'forged', encounterId: 'forged', prescribedBy: 'forged' }], clinicianId: 'forged', authorId: 'forged', reference: 'forged', status: 'REVIEWED', reviewedAt: 'forged', createdAt: 'forged', amendments: ['forged'] }
   const result = action === 'create' ? await encountersApi.create(input) : action === 'updateDraft' ? await encountersApi.updateDraft(encounter, input) : action === 'finalize' ? await encountersApi.finalize(encounter.id) : await encountersApi.amend(encounter.id, { ...input, reason: 'Correction reason', content: 'Correction content' })
   expect(result.encounter).toEqual(encounter)
   const [url, init] = fetcher.mock.calls[1]!
   expect(url).toBe(`/api/v1/encounters${action === 'create' ? '' : `/${encounter.id}${action === 'updateDraft' ? '' : `/${action}`}`}`)
   expect(init?.method).toBe(action === 'updateDraft' ? 'PATCH' : 'POST'); expect(new Headers(init?.headers).get('X-CSRF-Token')).toBe('a'.repeat(64)); expect(init?.credentials).toBe('include')
-  const expected = { occurredAt: input.occurredAt, clinicalNotes: input.clinicalNotes, complaints: [{ description: 'Complaint' }], diagnoses: [{ description: 'Diagnosis', code: null, notes: 'Note' }], medications: [{ medicationId: 'catalog-ors', strength: null, dose: '1 sachet', route: 'Oral', frequency: 'Stat' }] }
+  const expected = { occurredAt: input.occurredAt, clinicalNotes: input.clinicalNotes, complaints: [{ complaintId: 'catalog-fever' }], diagnoses: [{ description: 'Diagnosis', code: null, notes: 'Note' }], medications: [{ medicationId: 'catalog-ors', strength: null, dose: '1 sachet', route: 'Oral', frequency: 'Stat' }] }
   expect(JSON.parse(String(init?.body))).toEqual(action === 'create' ? { ...expected, admissionId: admission.id } : action === 'updateDraft' ? expected : action === 'finalize' ? {} : { reason: 'Correction reason', content: 'Correction content' })
 })
 it.each(['REVIEWED', 'VOIDED'] as const)('refuses known %s records through the generic draft helper before transport', async (status) => {

@@ -25,6 +25,7 @@ dashboard; registrations remain in the patient report. See
 | `/api/v1/dashboard` | Administrative dashboard | Records dashboard | Medical Officer dashboard |
 | `/api/v1/reports/patients` | Allowed | Allowed | Forbidden |
 | `/api/v1/reports/admissions` | Organization aggregate | Organization aggregate | Forbidden |
+| `/api/v1/reports/management` and `/management/export` (Phase 19H) | Organization aggregate | Organization aggregate | Forbidden |
 
 Permissions are `DASHBOARD_VIEW_ADMIN`, `DASHBOARD_VIEW_RECORDS`,
 `DASHBOARD_VIEW_CLINICAL` and `REPORT_OPERATIONAL_VIEW`. Each role gets only its
@@ -174,6 +175,65 @@ Example numbers are illustrative. Admissions are counted by `admittedAt` and dis
 `dischargedAt` within the range, so a stay admitted in one period and discharged in another
 counts in both. Re-admissions count as admissions. `currentAdmissions` is live and independent of
 the range. No patient, room or staff detail is returned.
+
+## Detailed reports and clinical exports (Phase 19I)
+
+Phase 19I adds the patient register and the admissions register (Administrator and Records Officer,
+`REPORT_OPERATIONAL_VIEW`) and the clinical reports (Medical Officer only, `REPORT_CLINICAL_EXPORT`), all
+with downloads, plus export auditing. Routes, exact fields, limits and audit are in
+[reports and secure exports](reports-and-exports.md):
+
+| Route | Permission |
+| --- | --- |
+| `GET /api/v1/reports/patient-register` and `/patient-register/export?format=pdf\|csv` | `REPORT_OPERATIONAL_VIEW` |
+| `GET /api/v1/reports/admission-register` and `/admission-register/export?format=pdf\|csv` | `REPORT_OPERATIONAL_VIEW` |
+| `GET /api/v1/reports/clinical/activity` and `/clinical/activity/export?format=csv` | `REPORT_CLINICAL_EXPORT` |
+| `GET /api/v1/reports/clinical/records/:id/export`, `/clinical/admissions/:id/export`, `/clinical/patients/:id/export?from&to` | `REPORT_CLINICAL_EXPORT` |
+
+The management report's export is now audited (`MANAGEMENT_REPORT_EXPORTED`), its file is named
+`osagyefocare-management-report-<period>.pdf|csv`, and its PDF uses the Phase 19I layout; the rest of
+this section still applies. Dates are labelled Ghana time (GMT); the API's `timezone` field stays `UTC`.
+
+## Management report (Phase 19H)
+
+A decision-ready summary of a period, for the same people as the other operational reports
+(`REPORT_OPERATIONAL_VIEW`: Administrator and Records Officer; the Medical Officer is refused, signed-out
+requests get 401). It takes the usual paired `from`/`to` and `bucket` (UTC, half-open, at most 366 days).
+In the app it is the **Management report** tab under Reports, with the periods Last 7 days, Last 30
+days, **This month**, Last 90 days and Custom dates.
+
+`GET /api/v1/reports/management` returns aggregate counts only:
+
+| Field | Meaning |
+| --- | --- |
+| `activity` | `registrations`, `admissions`, `discharges` and `clinicalRecords` (drafts and finalized, voided excluded) in the period; `currentAdmissions` at generation time |
+| `sex` | `registrations` and `admissions` (the patient of each admission in the period), each as `male`, `female`, `notRecorded` |
+| `complaints` | `ranked`: every recorded catalog complaint with its `count` (one per clinical record) and whether it is still `active`; `freeText`: older typed complaints that match no catalog name (never listed); `total`; `recordsWithComplaints` |
+| `series` | per bucket: `registrations`, `admissions`, `discharges` |
+| `empty` | true when nothing at all was recorded in the period |
+
+Complaints are reported as recorded: no diagnosis is inferred from them. Nothing in the report names a
+patient, gives a patient number, room, clinical note, diagnosis or medicine, or links a complaint to a
+person. Small periods can still have small counts; share them with the same care as other hospital data.
+
+`GET /api/v1/reports/management/export?format=pdf|csv` (plus the same range parameters) returns the
+same report as a download named `osagyefocare-report-<first date>-to-<last date>.pdf|csv`:
+
+- **PDF** (A4, the standard Helvetica fonts, written by a small dependency-free generator): title, period,
+  generation time, patient activity, patient sex with shares, the ten most common complaints (then
+  "Other listed complaints", the free-text figure and the total), an admissions and discharges chart
+  (up to 31 periods) and table, page numbers, and a statement that it contains aggregate counts only.
+- **CSV** (UTF-8 with byte-order mark, CRLF): one table with columns **Section, Item, Value, Percentage**,
+  so the whole report filters and pivots in Excel. Sections: Report (title, period, generation time and,
+  when empty, "No activity was recorded for this reporting period."), Patient activity, Patient sex -
+  patients registered, Patient sex - admissions, Complaints (every recorded complaint), Trend - patients
+  registered / admissions / discharges. Percentages are plain numbers with one decimal. A cell that would
+  start a spreadsheet formula (`=`, `+`, `-`, `@`) is prefixed with `'`.
+
+An empty period still exports: both files say no activity was recorded. Reports and exports are not
+audited (aggregate only, as before) and their contents never reach the logs. The client shows
+"Preparing report…" while a file is made, prevents a second click, and on failure says "The report could
+not be generated. Try again." without technical detail.
 
 ## Appointment report (retired)
 

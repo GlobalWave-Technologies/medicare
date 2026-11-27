@@ -191,7 +191,7 @@ execute. Notification content and read state live only in component memory. Ther
 is no localStorage, sessionStorage, IndexedDB, cache or service worker use, and no
 logging. (Step 18.1 added an app-wide service worker for installation; it caches only static
 application files and never notification or other API data. See
-[installing Medicare](pwa-installation.md).) The notification mock and the `Broadcast` type are removed. The dashboard
+[installing OsagyefoCare](pwa-installation.md).) The notification mock and the `Broadcast` type are removed. The dashboard
 `appointments` mock remains for the deferred Overview work.
 
 ## Timestamps

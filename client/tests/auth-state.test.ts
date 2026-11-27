@@ -105,11 +105,12 @@ describe('in-memory authentication lifecycle', () => {
   })
   it.each(['ADMIN', 'RECORDS_OFFICER', 'DOCTOR_IN_CHARGE'] as const)('derives allowed navigation and landing from backend %s', (role) => {
     const uiRole = toUiRole(role), available = navItemsByRole[uiRole]
-    // Every role has a server dashboard; Admin and Records Officers also read reports (Phase 19A).
+    // Every role has a server dashboard and reports: operational reports for Admin and Records Officers
+    // (Phase 19A), clinical reports for Medical Officers (Phase 19I).
     expect(available[0]!.label).toBe('Overview'); expect(allowedView(role, 'Overview')).toBe('Overview')
-    expect(allowedView(role, 'Reports')).toBe(role === 'DOCTOR_IN_CHARGE' ? 'Overview' : 'Reports')
-    expect(available.map((item) => item.label)).toEqual({ ADMIN: ['Overview', 'Patients', 'Staff', 'Activity', 'Medicines', 'Notifications', 'Reports'],
-      RECORDS_OFFICER: ['Overview', 'Patients', 'Notifications', 'Reports'], DOCTOR_IN_CHARGE: ['Overview', 'Patients', 'Medical records', 'Notifications'] }[role])
+    expect(allowedView(role, 'Reports')).toBe('Reports')
+    expect(available.map((item) => item.label)).toEqual({ ADMIN: ['Overview', 'Patients', 'Staff', 'Activity', 'Medicines', 'Complaints', 'Notifications', 'Reports'],
+      RECORDS_OFFICER: ['Overview', 'Patients', 'Notifications', 'Reports'], DOCTOR_IN_CHARGE: ['Overview', 'Patients', 'Medical records', 'Notifications', 'Reports'] }[role])
     expect(allowedView(role, 'Appointments' as never)).toBe('Overview')
     expect(allowedView(role, 'Staff')).toBe(role === 'ADMIN' ? 'Staff' : 'Overview')
     expect(allowedView(role, 'Medical records')).toBe(role === 'DOCTOR_IN_CHARGE' ? 'Medical records' : 'Overview')

@@ -11,7 +11,7 @@ import { PatientAdmissions } from '../admissions/PatientAdmissions'
 import { PatientModal } from './PatientModal'
 import { PatientDialog } from './PatientDialog'
 import { PatientFeedback } from './PatientFeedback'
-import { calculateAge, canManagePatients, formatBirthDate, formatTimestamp, patientName } from './patient-utils'
+import { calculateAge, canManagePatients, formatBirthDate, formatTimestamp, patientName, sexLabel } from './patient-utils'
 
 type Props = {
   id: string; initialPatient?: Patient; user: StaffUser; autoAdmit?: boolean; onBack: () => void; onChanged: () => void
@@ -61,6 +61,7 @@ export function PatientDetail({ id, initialPatient, user, autoAdmit = false, onB
             : admitted ? <span className="status admission-admitted">Admitted</span> : <span className="status admission-none-status">Not admitted</span>}</div>
           <p className="detail-meta"><span className="patient-number-full"><span className="record-id patient-number"><span className="visually-hidden">Patient number </span>{patient.patientNumber}</span><CopyPatientNumber value={patient.patientNumber} /></span>
             {patient.currentAdmission && <span className="patient-room"><BedDouble size={16} aria-hidden="true" /><span className="visually-hidden">Room </span>{patient.currentAdmission.roomNumber}</span>}
+            <span>{patient.sex ? sexLabel(patient.sex) : 'Sex not recorded'}</span>
             <span>{patient.dateOfBirth ? calculateAge(patient.dateOfBirth) : 'Age not recorded'}</span></p></div></div>
         {notice && <p role="status" className="patient-success">{notice}</p>}
         {patient.archivedAt && <p className="callout tone-neutral patient-archived-note">This patient record is archived. Its history is kept, but admission and clinical work need the record to be reactivated first.</p>}
@@ -68,6 +69,7 @@ export function PatientDetail({ id, initialPatient, user, autoAdmit = false, onB
           onChanged={stayChanged} onOpenRecord={onOpenRecord} onView={setViewing} />
         <section className="admission-section" aria-labelledby="patient-identity-title"><h3 id="patient-identity-title">Patient details</h3>
           <dl className="patient-demographics">
+            <div><dt>Sex</dt><dd>{sexLabel(patient.sex)}</dd></div>
             <div><dt>Date of birth</dt><dd>{formatBirthDate(patient.dateOfBirth)}</dd></div><div><dt>Age</dt><dd>{calculateAge(patient.dateOfBirth)}</dd></div>
             {patient.phone && <div><dt>Phone (recorded earlier)</dt><dd>{patient.phone}</dd></div>}
             <div><dt>Registered</dt><dd>{formatTimestamp(patient.createdAt)}</dd></div>

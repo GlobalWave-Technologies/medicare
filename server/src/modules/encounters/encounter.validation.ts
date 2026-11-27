@@ -8,7 +8,9 @@ const text = (max: number) => z.string().max(max).refine((value) => [...value].e
   return [9, 10, 13].includes(n) || (n >= 32 && (n < 127 || n > 159))
 })).trim()
 const optionalText = (max: number) => text(max).transform((value) => value || null).nullable().optional()
-export const complaintSchema = z.object({ description: text(200).min(1) }).strict()
+// A presenting complaint is chosen from the complaint catalog by id; its name is copied from the
+// catalog, never typed (Phase 19H).
+export const complaintSchema = z.object({ complaintId: z.uuid() }).strict()
 export const diagnosisSchema = z.object({ description: text(500).min(1), code: optionalText(64), notes: optionalText(5000) }).strict()
 // A medication order as prescribed. The medicine is chosen from the catalog by id (its name is
 // copied from the catalog, never typed); dose, route and frequency are what is needed to give it.
@@ -20,7 +22,7 @@ export const medicationSchema = z.object({
 const editable = {
   occurredAt: timezoneTimestamp.optional(), roomLabel: optionalText(100), historySummary: optionalText(20000),
   clinicalNotes: optionalText(20000), treatmentPlan: optionalText(20000), followUpAt: timezoneTimestamp.nullable().optional(),
-  complaints: z.array(complaintSchema).max(30).refine((values) => new Set(values.map((v) => v.description)).size === values.length).optional(),
+  complaints: z.array(complaintSchema).max(30).refine((values) => new Set(values.map((v) => v.complaintId)).size === values.length).optional(),
   diagnoses: z.array(diagnosisSchema).max(30).optional(),
   medications: z.array(medicationSchema).max(30).optional(),
 }

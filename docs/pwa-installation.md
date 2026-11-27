@@ -1,8 +1,8 @@
-# Installing Medicare on a device (progressive web app)
+# Installing OsagyefoCare on a device (progressive web app)
 
 Audience: the product owner, the hospital's IT owner and the deployment operator.
 
-Medicare can be added to a computer, tablet or phone and opened in its own window like an app.
+OsagyefoCare can be added to a computer, tablet or phone and opened in its own window like an app.
 **Installation is optional:** declining never limits access, and the browser version works exactly
 as before. The installed app is the same website. It uses the same sign-in, session cookie and
 server, and keeps no hospital records on the device.
@@ -11,9 +11,9 @@ server, and keeps no hospital records on the device.
 
 | Part | Detail |
 | --- | --- |
-| Manifest | `/manifest.webmanifest`. Name "Medicare – Hospital Records", short name "Medicare", `start_url` and `scope` `/`, `display: standalone`, `theme_color` `#c2410c` (brand orange), `background_color` `#f9fafb` (the light page surface) |
-| Icons | `/icons/icon-192.png` and `/icons/icon-512.png` (the rounded Medicare mark), `/icons/icon-maskable-512.png` (full-bleed orange, mark inside the safe zone, for Android), `/icons/apple-touch-icon.png` (180 px, for iPhone and iPad) and the existing `favicon.svg`. All use the existing orange-and-white mark; no generic icons |
-| Page tags | `index.html` links the manifest and Apple touch icon and names the app "Medicare" for home screens. There is still no inline script or style |
+| Manifest | `/manifest.webmanifest`. Name "OsagyefoCare – Hospital Records", short name "OsagyefoCare", `start_url` and `scope` `/`, `display: standalone`, `theme_color` `#c2410c` (brand orange), `background_color` `#f9fafb` (the light page surface) |
+| Icons | All made from the client's logo (Kwame Nkrumah Hall Infirmary; see [branding](branding-dark-mode.md#logo)): `/icons/icon-192.png` and `/icons/icon-512.png` (the oval logo on a transparent square), `/icons/icon-maskable-512.png` (full-bleed black, the logo inside the central safe zone, for Android), `/icons/apple-touch-icon.png` (180 px on black, for iPhone and iPad) and `/favicon.png` (64 px). No generic icons |
+| Page tags | `index.html` links the manifest and Apple touch icon and names the app "OsagyefoCare" for home screens. There is still no inline script or style |
 | Service worker | `/sw.js` at scope `/`, generated at build time (below) |
 
 ## What the service worker caches, and what it never touches
@@ -24,7 +24,8 @@ This is a hospital records system, so the worker is deliberately conservative.
 
 - the page shell (`index.html`);
 - the fingerprinted JavaScript and CSS;
-- `theme-init.js`, the favicon, the manifest and the install icons.
+- `theme-init.js`, the favicon, the logo (`/logo.png`, so the sign-in and connection-required
+  screens show it), the manifest and the install icons.
 
 The build writes the exact list and a release version into `sw.js`. The version is a digest of
 every cached file, so a new release produces a new worker.
@@ -49,8 +50,9 @@ handled by the browser alone.
 Notifications remain in-app only.
 
 **Release caches:** each release gets its own cache, `medicare-static-<version>`. When a new release
-activates, the worker deletes only Medicare's earlier `medicare-static-*` caches, never any other
-cache on the origin.
+activates, the worker deletes only this app's earlier `medicare-static-*` caches, never any other
+cache on the origin. (The prefix keeps the product's former internal name on purpose: renaming it
+would leave caches from releases before the OsagyefoCare name behind on staff devices.)
 
 ## Offline behaviour
 
@@ -59,8 +61,8 @@ Online, every page load fetches the live page from the server.
 **When the server can't be reached:**
 
 - **Shell only:** the worker serves the cached shell. It contains no data, so the app opens.
-- **Connection-required screen:** because every record request still needs the server, Medicare
-  shows "Medicare needs a network connection to access hospital records. Reconnect to continue."
+- **Connection-required screen:** because every record request still needs the server, OsagyefoCare
+  shows "OsagyefoCare needs a network connection to access hospital records. Reconnect to continue."
   with a **Retry** button.
 - **No stale records:** no patient or clinical record can appear, because none was ever stored.
 
@@ -69,18 +71,18 @@ Online, every page load fetches the live page from the server.
 - **Covered workspace:** the same screen covers the workspace and any open dialog. The workspace
   stays loaded underneath, so unsaved text in an open form is not lost, but it is hidden and cannot
   be used.
-- **Reconnecting:** Medicare checks the server when the browser reports the connection is back,
+- **Reconnecting:** OsagyefoCare checks the server when the browser reports the connection is back,
   quietly every 15 seconds while the screen is shown (browsers do not always report it), and
   whenever Retry is selected. Each check uses only the public health endpoint, without
   credentials. The screen is then removed and the session continues without signing in again.
 
 ## Updates
 
-When a new release is deployed, open copies of Medicare download it in the background. They show a
-small notice: "An update to Medicare is available.", with **Refresh when safe**.
+When a new release is deployed, open copies of OsagyefoCare download it in the background. They show a
+small notice: "An update to OsagyefoCare is available.", with **Refresh when safe**.
 
 - **Nothing reloads automatically,** in any tab.
-- **Open dialogs:** Medicare's forms open in dialogs, and while a dialog is open the notice sits
+- **Open dialogs:** OsagyefoCare's forms open in dialogs, and while a dialog is open the notice sits
   beneath it and cannot be used. The update waits until the form is saved or closed.
 - **Unsaved work blocks the refresh:** if any other form may hold unsaved work, Refresh when safe
   explains "Save or close the open form first, then refresh." and does nothing else.
@@ -98,8 +100,8 @@ small notice: "An update to Medicare is available.", with **Refresh when safe**.
    [first-login security](first-login-security.md)). No install offer appears before or during
    that change.
 3. They sign in again with their own password.
-4. Only now, on that device, Medicare offers installation once, in a small "Welcome to Medicare"
-   dialog: "Add Medicare to this device for faster access.", with **Install Medicare** and
+4. Only now, on that device, OsagyefoCare offers installation once, in a small "Welcome to OsagyefoCare"
+   dialog: "Add OsagyefoCare to this device for faster access.", with **Install OsagyefoCare** and
    **Not now**.
 5. Either choice, or closing the dialog, leads straight to the workspace.
 
@@ -107,20 +109,20 @@ small notice: "An update to Medicare is available.", with **Refresh when safe**.
 after the password change is `medicare-install-offer` = `1`. Neither stores a staff ID, email, role
 or any patient information. The offer is not repeated at later sign-ins.
 
-**Manual install:** even after Not now, an **Install Medicare** action stays in the menu, under
+**Manual install:** even after Not now, an **Install OsagyefoCare** action stays in the menu, under
 Change password (desktop sidebar and mobile menu). It appears only where installation is possible
-and Medicare is not already running as an installed app.
+and OsagyefoCare is not already running as an installed app.
 
-**Already installed:** when Medicare runs in its own window (`display-mode: standalone`, or iOS
+**Already installed:** when OsagyefoCare runs in its own window (`display-mode: standalone`, or iOS
 home-screen mode), no install control or offer is shown.
 
 ## Browser differences
 
 | Platform | What happens |
 | --- | --- |
-| Chrome and Edge (Windows, macOS, ChromeOS, Android) | The browser's own install prompt is used. Medicare holds it (it never appears by itself) and opens it only from Install Medicare. Medicare respects the person's answer: after a dismissal it is not shown again until the browser offers installation afresh |
-| iPhone and iPad (Safari, and other browsers using Safari's engine) | There is no install prompt to trigger. Medicare shows short instructions instead: 1. Tap **Share**. 2. Choose **Add to Home Screen**. 3. Tap **Add**. It does not pretend to open a native dialog |
-| Firefox | Firefox offers no install prompt, so Medicare shows no install control. The service worker and connection-required screen still work |
+| Chrome and Edge (Windows, macOS, ChromeOS, Android) | The browser's own install prompt is used. OsagyefoCare holds it (it never appears by itself) and opens it only from Install OsagyefoCare. OsagyefoCare respects the person's answer: after a dismissal it is not shown again until the browser offers installation afresh |
+| iPhone and iPad (Safari, and other browsers using Safari's engine) | There is no install prompt to trigger. OsagyefoCare shows short instructions instead: 1. Tap **Share**. 2. Choose **Add to Home Screen**. 3. Tap **Add**. It does not pretend to open a native dialog |
+| Firefox | Firefox offers no install prompt, so OsagyefoCare shows no install control. The service worker and connection-required screen still work |
 
 ## Themes in the installed app
 
@@ -129,7 +131,7 @@ home-screen mode), no install control or offer is shown.
   colour follows it (`#c2410c` light, `#191c20` dark).
 - **Startup screen:** Android and some desktops draw a short splash from the manifest's
   `background_color`, which cannot depend on the theme. Dark-mode users may see a light splash for
-  a moment before Medicare's own dark page appears.
+  a moment before OsagyefoCare's own dark page appears.
 
 ## Hosting requirements
 
@@ -183,7 +185,7 @@ then see an update notice and move to it when refreshed. To remove the worker en
 **Live, on the production build:**
 
 - **Installability:**
-  - Chrome 157 and Edge 157 reported Medicare installable in a normal profile, with no
+  - Chrome 157 and Edge 157 reported OsagyefoCare installable in a normal profile, with no
     installability errors and a valid manifest.
   - Headless browsers do not fire `beforeinstallprompt`, so the onboarding was driven with a
     simulated prompt event.

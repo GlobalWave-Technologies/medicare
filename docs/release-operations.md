@@ -333,7 +333,7 @@ Serve `client/dist` with these headers. The acceptance gateway used exactly thes
 | `/assets/*` (fingerprinted JS and CSS) | `public, max-age=31536000, immutable` | Names change on every build |
 | `/index.html`, `/` and every SPA fallback route | `no-cache` | Must pick up new asset names immediately |
 | `/theme-init.js` | `no-cache` | Not fingerprinted; runs before the first paint |
-| `/favicon.svg` | `no-cache` | Not fingerprinted |
+| `/favicon.png`, `/logo.png` | `no-cache` | Tab icon and the client's logo; not fingerprinted |
 | `/sw.js` | `no-cache` | The service worker; a new release must be seen at once |
 | `/manifest.webmanifest` | `no-cache` | Install manifest; serve as `application/manifest+json` |
 | `/icons/*` | `no-cache` | Install icons; not fingerprinted |
@@ -342,10 +342,10 @@ Send an `ETag` or `Last-Modified` so `no-cache` files revalidate cheaply (304). 
 source maps or `.env` files.
 
 **The service worker is part of each frontend release.** It caches only that release's static
-files and never API responses (see [installing Medicare](pwa-installation.md)).
+files and never API responses (see [installing OsagyefoCare](pwa-installation.md)).
 
 - **Keep the publish order:** publish `/sw.js` with `index.html`, after the fingerprinted assets.
-- **Open copies:** they show "An update to Medicare is available." and move to the new release
+- **Open copies:** they show "An update to OsagyefoCare is available." and move to the new release
   only when someone chooses to refresh.
 
 Set these response headers on the frontend:
@@ -370,7 +370,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
     them. Confirm on Safari that report bars and chart labels keep their geometry.
 - **`connect-src 'self'`:** needs the same-origin API. A different API origin would have to be
   added explicitly.
-- **HSTS `includeSubDomains`:** affects every subdomain of the Medicare host. Confirm that is
+- **HSTS `includeSubDomains`:** affects every subdomain of the OsagyefoCare host. Confirm that is
   acceptable before enabling it.
 
 ## Health, readiness and shutdown
@@ -465,17 +465,40 @@ Automation could not cover these. Complete them on hospital devices before appro
   email and password stay readable.
 - **Two notes:** the orange information note and the amber warning stay distinguishable on the
   hospital's displays.
-- **High contrast:** Windows high-contrast mode, if staff use it. Medicare has no dedicated styling
+- **High contrast:** Windows high-contrast mode, if staff use it. OsagyefoCare has no dedicated styling
   for it, so record whether it is usable.
 - **Safari:** the core workflows on the hospital's Apple devices, if any are used.
 - **Screen reader:** any screen reader staff rely on, across sign-in, navigation, a patient form,
   the admit and discharge dialogs, a finalized record, a notification, a staff action and a report.
-  Include the "Change your temporary password" screen and the install offer.
+  Include the "Create your new password" (temporary password) screen and the install offer.
 - **Installing:** installing from the browser's own control on the hospital's devices, opening the
   installed app, signing in, a theme change and signing out. On iPhone and iPad use
   **Add to Home Screen**.
 - **First sign-in:** a new account and a reset account each reach only the change screen until a
   personal password is chosen.
+
+**Upgrading to the advanced reporting and secure clinical exports release (Phase 19I):** back up, then run
+the two migrations (`20261125090000_report_export_audit`: audit actions, the `REPORT` entity type and the
+audit metadata allowlist; `20261125090100_report_indexes`: `Encounter_occurredAt_idx`, which briefly blocks
+writes to clinical records while it builds, so run it out of hours on a large database). **No runtime grant
+change** (no new table). Deploy the server **with `server/assets`** (report fonts and logo; PDFs fail without
+them) and the client together. Rolling back needs a database restore. See
+[reports and secure exports](reports-and-exports.md).
+
+**Upgrading to the complaint catalog, patient sex and management report release (Phase 19H):** back up,
+then run the two migrations (`20261123090000_complaint_catalog_enums`, `20261123090100_complaint_catalog_patient_sex`;
+a second run reports nothing pending). **Re-run `server/ops/runtime-grants.sql`**: the new `Complaint` table
+needs `SELECT, INSERT, UPDATE` for the runtime role, and without it complaint lists and clinical records fail
+(the same mistake as an earlier release, when migrations ran but grants did not). No sequence was added. Then
+deploy the server and publish the new `client/dist` together: clinical records now send complaint ids and
+registration sends Sex. No existing row is changed: older typed complaints stay as written and existing patients
+show Sex "Not recorded". `restore-check.sql` now covers `Complaint`. Rolling back needs a database restore (the
+migrations add a table and columns). See [complaint catalog and patient sex](complaint-catalog.md).
+
+**Upgrading to the sign-in polish release (Phase 19G):** client-only. There are no migrations, grant
+changes, API changes or new dependencies, and sessions, cookies, CSRF and the temporary-password
+rule are unchanged: publish the new `client/dist` (the API stays as it is). Browsers pick up the new
+build through the usual update notice. Rolling back means publishing the previous `client/dist`.
 
 **Upgrading to the Medical Officer medicine-addition release (Phase 19F):** server and client
 together. There are no migrations, grant changes or new dependencies (the runtime role already has
