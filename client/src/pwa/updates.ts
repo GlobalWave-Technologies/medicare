@@ -6,6 +6,8 @@ type UpdateState = { available: boolean }
 let state: UpdateState = { available: false }
 let registration: ServiceWorkerRegistration | undefined
 let requested = false
+let refreshAfterSafe: (() => void) | undefined
+let activatedUpdatePendingRefresh = false
 const listeners = new Set<() => void>()
 const publish = (next: UpdateState) => { state = next; listeners.forEach((listener) => listener()) }
 
@@ -26,7 +28,17 @@ export async function registerServiceWorker(nav: Navigator = navigator, win: Win
   })
   if (registration.waiting && nav.serviceWorker.controller) publish({ available: true })
   registration.addEventListener('updatefound', () => watch(registration!.installing))
-  nav.serviceWorker.addEventListener('controllerchange', () => { if (requested) win.location.reload() })
+  refreshAfterSafe = () => win.location.reload()
+  nav.serviceWorker.addEventListener('controllerchange', () => {
+    if (!requested) return
+    requested = false
+    if (hasUnsavedWork()) {
+      activatedUpdatePendingRefresh = true
+      publish({ available: true })
+      return
+    }
+    win.location.reload()
+  })
   // A tab left open all day looks for a new release every hour and when it comes back into view.
   const check = () => { void registration?.update().catch(() => {}) }
   win.setInterval(check, 60 * 60 * 1000)
@@ -38,6 +50,11 @@ export type UpdateResult = 'reloading' | 'unsaved' | 'none'
 // Called only from the update notice. Refuses while a form may hold unsaved work.
 export function applyUpdate(root: ParentNode = document): UpdateResult {
   if (hasUnsavedWork(root)) return 'unsaved'
+  if (activatedUpdatePendingRefresh) {
+    activatedUpdatePendingRefresh = false
+    refreshAfterSafe?.()
+    return refreshAfterSafe ? 'reloading' : 'none'
+  }
   const waiting = registration?.waiting
   if (!waiting) return 'none'
   requested = true
@@ -45,4 +62,7 @@ export function applyUpdate(root: ParentNode = document): UpdateResult {
   return 'reloading'
 }
 
-export function resetUpdatesForTests() { state = { available: false }; registration = undefined; requested = false; listeners.clear() }
+export function resetUpdatesForTests() {
+  state = { available: false }; registration = undefined; requested = false
+  refreshAfterSafe = undefined; activatedUpdatePendingRefresh = false; listeners.clear()
+}

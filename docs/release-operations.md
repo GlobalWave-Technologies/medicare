@@ -23,7 +23,8 @@ Follow this order for every release:
    `GET /api/v1/health/ready` must return 200 before any traffic is routed to the instance.
 5. **Deploy the frontend.** Publish `client/dist` with the headers in
    [Static cache policy](#static-cache-policy). Publish the fingerprinted `assets/` first and
-   `index.html` last, so no page refers to a file that is not there yet.
+   `index.html` last, so no page refers to a file that is not there yet. Publish the worker,
+   manifest and versioned branding assets in the same release.
 6. **Smoke test.** On the real hostname, through the real proxy:
    - sign in as each role;
    - refresh;
@@ -333,10 +334,32 @@ Serve `client/dist` with these headers. The acceptance gateway used exactly thes
 | `/assets/*` (fingerprinted JS and CSS) | `public, max-age=31536000, immutable` | Names change on every build |
 | `/index.html`, `/` and every SPA fallback route | `no-cache` | Must pick up new asset names immediately |
 | `/theme-init.js` | `no-cache` | Not fingerprinted; runs before the first paint |
-| `/favicon.png`, `/logo.png` | `no-cache` | Tab icon and the client's logo; not fingerprinted |
-| `/sw.js` | `no-cache` | The service worker; a new release must be seen at once |
-| `/manifest.webmanifest` | `no-cache` | Install manifest; serve as `application/manifest+json` |
-| `/icons/*` | `no-cache` | Install icons; not fingerprinted |
+| `/favicon.png`, `/logo.png`, `/icons/*` legacy paths | `no-cache` | Compatibility paths; not fingerprinted |
+| `/sw.js`, `/manifest.webmanifest` | `no-cache, no-store, must-revalidate` | Revalidate worker updates and install metadata |
+| Versioned icon and favicon paths | `public, max-age=31536000, immutable` | Each branding release uses new filenames |
+
+### PWA branding and update checks
+
+Keep the manifest URL, `id`, `start_url` and `scope` stable when changing branding. Give every new
+favicon, manifest icon and Apple touch icon a new filename; update the manifest, HTML links and
+service-worker precache list together. The build fingerprints the complete precache contents, so
+changes to either asset bytes or paths produce a different worker release. Retain the
+`medicare-static-` cache prefix so activation can remove only this application's older release
+caches. The manifest is network-first with the cached release copy used only when offline.
+An already-installed older worker cannot be changed in place: while it is still active, it may
+continue serving its own cached manifest until the user approves and applies the waiting release.
+
+The application never applies a waiting worker until someone chooses **Refresh when safe**. If a
+clinical form becomes dirty during activation, reload is deferred until the user saves or closes
+the form and chooses refresh again. No API data is cached or synchronized offline.
+
+After deployment, verify `/sw.js` and `/manifest.webmanifest` return the configured cache headers,
+the manifest name and versioned icon URLs, and that each referenced icon loads. Exercise install
+and update behavior in supported desktop and mobile browsers. Browser automation can verify the
+manifest, downloaded icon files, worker lifecycle and safe reload behavior; it cannot confirm the
+icon displayed by an operating-system launcher. Verify that separately on representative devices.
+Browsers and operating systems control when an already-installed app refreshes its launcher icon;
+do not clear site data or remove an installation without the operator's approval.
 
 Send an `ETag` or `Last-Modified` so `no-cache` files revalidate cheaply (304). Do not publish
 source maps or `.env` files.

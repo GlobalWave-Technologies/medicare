@@ -149,6 +149,26 @@ it('never reloads over an open form; refreshes only when deliberately chosen and
   expect(sw.reload).toHaveBeenCalledTimes(1)
 })
 
+it('does not reload if clinical work becomes unsaved during service-worker activation', async () => {
+  const sw = fakeServiceWorker()
+  await registerServiceWorker(sw.nav, sw.win)
+  await render(<UpdateNotice />)
+  await act(async () => { button('Refresh when safe')!.click() })
+  expect(sw.waiting.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' })
+
+  const form = document.createElement('div')
+  form.setAttribute('role', 'dialog'); form.append(document.createElement('form')); document.body.append(form)
+  act(() => { sw.listeners.controllerchange?.() })
+  expect(sw.reload).not.toHaveBeenCalled()
+  expect(document.querySelector('.update-notice')).not.toBeNull()
+
+  await act(async () => { button('Refresh when safe')!.click() })
+  expect(sw.reload).not.toHaveBeenCalled()
+  form.remove()
+  await act(async () => { button('Refresh when safe')!.click() })
+  expect(sw.reload).toHaveBeenCalledTimes(1)
+})
+
 it('does nothing without service-worker support', async () => {
   expect(await registerServiceWorker({} as Navigator, window)).toBeUndefined()
 })

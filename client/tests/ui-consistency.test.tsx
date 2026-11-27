@@ -250,8 +250,8 @@ it('keeps shared colour tokens readable in both themes: text at 4.5:1 and field 
   }
 })
 it('ships no template assets, placeholder components or third-party sign-in marks', () => {
-  expect(existsSync(resolve('src/assets'))).toBe(false); expect(readdirSync(resolve('public'))).toEqual(['favicon.png', 'icons', 'logo.png', 'manifest.webmanifest', 'theme-init.js'])
-  expect(readdirSync(resolve('public/icons'))).toEqual(['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'])
+  expect(existsSync(resolve('src/assets'))).toBe(false); expect(readdirSync(resolve('public'))).toEqual(['favicon-v2.png', 'favicon.png', 'icons', 'logo.png', 'manifest.webmanifest', 'theme-init.js'])
+  expect(readdirSync(resolve('public/icons'))).toEqual(['apple-touch-icon-v2.png', 'apple-touch-icon.png', 'icon-192-v2.png', 'icon-192.png', 'icon-512-v2.png', 'icon-512.png', 'icon-maskable-512-v2.png', 'icon-maskable-512.png'])
   // The client's logo and favicon: real PNGs with transparency (colour type 6), not template images.
   const png = (file: string) => { const data = readFileSync(resolve(file)); return [data.subarray(1, 4).toString(), data.readUInt32BE(16), data.readUInt32BE(20), data[25]] }
   expect(png('public/logo.png')).toEqual(['PNG', 437, 324, 6]); expect(png('public/favicon.png')).toEqual(['PNG', 64, 64, 6])

@@ -1,11 +1,10 @@
 /* OsagyefoCare service worker.
  *
  * It caches only the static application files of one release (the page shell, fingerprinted
- * JavaScript and CSS, logo, icons, manifest, favicon and theme script). Its cache names keep the
- * original `medicare-static-` prefix, so earlier releases' caches are still found and removed. It never caches, stores or
- * replays API traffic: patients, appointments, clinical records, notifications, staff, dashboard
- * and report data always come from the network. There is no background sync, no push
- * subscription and no periodic sync. The build writes the release version and file list below.
+ * JavaScript and CSS, logo, versioned icons, manifest and theme script). Its cache names keep the
+ * original `medicare-static-` prefix, so earlier releases' caches are still found and removed.
+ * It never caches, stores or replays API traffic: all hospital data always comes from the network.
+ * There is no background sync, push subscription or periodic sync.
  */
 const VERSION = '__MEDICARE_SW_VERSION__'
 const PRECACHE = __MEDICARE_SW_FILES__
@@ -44,6 +43,11 @@ self.addEventListener('fetch', (event) => {
     // The live page when online. Offline, the cached shell loads; it holds no data and shows the
     // connection-required screen because every record request still needs the server.
     event.respondWith(fetch(request).catch(() => caches.open(CACHE).then((cache) => cache.match(SHELL)).then((shell) => shell || Response.error())))
+    return
+  }
+  if (url.pathname === '/manifest.webmanifest') {
+    // A cached copy is only an offline fallback; fetch the current install metadata first.
+    event.respondWith(fetch(request).catch(() => caches.open(CACHE).then((cache) => cache.match(url.pathname)).then((manifest) => manifest || Response.error())))
     return
   }
   if (PRECACHE.includes(url.pathname)) {
