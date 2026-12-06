@@ -10,8 +10,8 @@ import { admissionDetailSelect, admissionSummarySelect, type AdmissionDetails } 
 import type { AdmissionQuery, ChangeRoomInput, CreateAdmissionInput, DischargeInput } from './admission.validation.js'
 
 const FUTURE_TOLERANCE_MS = 60000
-const notFound = () => new AppError(404, 'ADMISSION_NOT_FOUND', 'Admission not found')
-export const alreadyAdmitted = () => new AppError(409, 'PATIENT_ALREADY_ADMITTED', 'This patient is already admitted.')
+const notFound = () => new AppError(404, 'ADMISSION_NOT_FOUND', 'Patient visit not found')
+export const alreadyAdmitted = () => new AppError(409, 'PATIENT_ALREADY_ADMITTED', 'This patient is already at the infirmary.')
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&')
 export type AdmissionResult = { value: AdmissionDetails; clinical: boolean }
 
@@ -54,16 +54,16 @@ export async function admitPatient(db: PrismaClient, auth: AuthContext, context:
           const [patient] = await tx.$queryRaw<Array<{ archivedAt: Date | null }>>`
             SELECT "archivedAt" FROM "Patient" WHERE id = ${input.patientId}::uuid FOR NO KEY UPDATE`
           if (!patient) throw new AppError(404, 'PATIENT_NOT_FOUND', 'Patient not found')
-          if (patient.archivedAt) throw new AppError(409, 'PATIENT_ARCHIVED', 'Reactivate the patient record before admitting')
+          if (patient.archivedAt) throw new AppError(409, 'PATIENT_ARCHIVED', 'Reactivate the patient record before checking in')
           if (await tx.admission.findFirst({ where: { patientId: input.patientId, status: 'ADMITTED' }, select: { id: true } })) throw alreadyAdmitted()
           const now = Date.now(), admittedAt = input.admittedAt ? new Date(input.admittedAt) : new Date(now)
           if (admittedAt.getTime() > now + FUTURE_TOLERANCE_MS) {
-            throw new AppError(400, 'INVALID_ADMISSION_TIME', 'Admission time cannot be in the future')
+            throw new AppError(400, 'INVALID_ADMISSION_TIME', 'Check-in time cannot be in the future')
           }
           const previous = await tx.admission.findFirst({ where: { patientId: input.patientId },
             orderBy: [{ dischargedAt: { sort: 'desc', nulls: 'last' } }], select: { dischargedAt: true } })
           if (previous?.dischargedAt && admittedAt < previous.dischargedAt) {
-            throw new AppError(409, 'ADMISSION_OVERLAPS_PREVIOUS', 'The admission time must follow the previous discharge')
+            throw new AppError(409, 'ADMISSION_OVERLAPS_PREVIOUS', 'Check-in time must follow the previous check-out')
           }
           const value = await tx.admission.create({ data: {
             patientId: input.patientId, roomNumber: input.roomNumber, admittedAt, admittedById: auth.principal.id,
@@ -79,7 +79,7 @@ export async function admitPatient(db: PrismaClient, auth: AuthContext, context:
     // The partial unique index also protects against writers that bypass the row lock.
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       if (await db.admission.findFirst({ where: { patientId: input.patientId, status: 'ADMITTED' }, select: { id: true } })) throw alreadyAdmitted()
-      throw new AppError(409, 'ADMISSION_NUMBER_CONFLICT', 'The admission number could not be assigned; retry the admission')
+      throw new AppError(409, 'ADMISSION_NUMBER_CONFLICT', 'The visit number could not be assigned; retry check-in')
     }
     throw error
   }
@@ -119,7 +119,7 @@ export function getAdmission(db: PrismaClient, auth: AuthContext, context: Audit
 export function changeRoom(db: PrismaClient, auth: AuthContext, context: AuditContext, id: string, input: ChangeRoomInput): Promise<AdmissionResult> {
   return admissionTransaction(db, auth, 'ADMISSION_UPDATE', true, async (tx, role) => {
     const current = await lockAdmission(tx, id)
-    if (current.status !== 'ADMITTED') throw new AppError(409, 'ADMISSION_DISCHARGED', 'This admission has been discharged')
+    if (current.status !== 'ADMITTED') throw new AppError(409, 'ADMISSION_DISCHARGED', 'This patient visit has been checked out')
     if (current.roomNumber === input.roomNumber) throw new AppError(409, 'ROOM_UNCHANGED', 'The patient is already in this room')
     // A transfer is recorded now; it can never precede the assignment it closes.
     const open = current.rooms[0]?.assignedAt.getTime() ?? current.admittedAt.getTime()
@@ -137,15 +137,15 @@ export function changeRoom(db: PrismaClient, auth: AuthContext, context: AuditCo
 export function dischargeAdmission(db: PrismaClient, auth: AuthContext, context: AuditContext, id: string, input: DischargeInput): Promise<AdmissionResult> {
   return admissionTransaction(db, auth, 'ADMISSION_DISCHARGE', true, async (tx, role) => {
     const current = await lockAdmission(tx, id)
-    if (current.status !== 'ADMITTED') throw new AppError(409, 'ADMISSION_ALREADY_DISCHARGED', 'This admission has already been discharged')
+    if (current.status !== 'ADMITTED') throw new AppError(409, 'ADMISSION_ALREADY_DISCHARGED', 'This patient visit has already been checked out')
     const now = Date.now(), dischargedAt = input.dischargedAt ? new Date(input.dischargedAt) : new Date(now)
     const roomSince = current.rooms[0]?.assignedAt ?? current.admittedAt
     if (dischargedAt.getTime() > now + FUTURE_TOLERANCE_MS || dischargedAt <= current.admittedAt || dischargedAt < roomSince) {
-      throw new AppError(400, 'INVALID_DISCHARGE_TIME', 'The discharge time must follow the admission and the latest room change, and cannot be in the future')
+      throw new AppError(400, 'INVALID_DISCHARGE_TIME', 'Check-out time must follow check-in and the latest room change, and cannot be in the future')
     }
     // Drafts are never discarded: the clinician finalizes them first (the trigger enforces this too).
     if (await tx.encounter.count({ where: { admissionId: id, status: 'DRAFT' } })) {
-      throw new AppError(409, 'ADMISSION_HAS_DRAFT_RECORDS', 'This admission has an unfinished clinical record.')
+      throw new AppError(409, 'ADMISSION_HAS_DRAFT_RECORDS', 'This patient visit has an unfinished clinical record.')
     }
     await tx.admissionRoomHistory.updateMany({ where: { admissionId: id, endedAt: null }, data: { endedAt: dischargedAt } })
     const value = await tx.admission.update({ where: { id }, data: { status: 'DISCHARGED', dischargedAt, dischargedById: auth.principal.id,

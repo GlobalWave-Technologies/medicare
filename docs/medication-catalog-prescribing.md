@@ -1,20 +1,20 @@
 # Medication catalog and prescribing
 
 Medical Officers prescribe by choosing medicines from a controlled list, the **medication
-catalog**, instead of typing names. Prescribing is part of a clinical record on a patient's
-current **admission**; it never depends on appointments, which are retired (see
+catalog**, instead of typing names. Prescribing is part of a clinical record during a patient's
+current **visit**; it never depends on appointments, which are retired (see
 [admissions and discharge](admissions-discharge.md)).
 
 ```text
-Patient → Admission (ADMITTED) → Clinical record (draft) → Medication orders → Finalize → Medication history
+Patient → Visit → Clinical record (draft) → Medication orders → Finalize → Medication history
                                                               ↑
                     Medication catalog (Admin keeps the list; Medical Officers can add a missing medicine)
 ```
 
 ## Medical Officer workflow
 
-1. **Patients → Currently admitted**, open the patient, then **Open medical record**, or use
-   **Medical Records**, which lists the patients currently admitted.
+1. **Patients → Currently at Infirmary**, open the patient, then **Open medical record**, or use
+   **Medical Records**, which lists patients currently at the infirmary.
 2. **New clinical record** (or **Edit draft** on an existing draft).
 3. In **Medications**, select **Add medication**.
 4. **Medicine:** type part of the name and choose it from the list (arrow keys and Enter, or tap).
@@ -27,8 +27,8 @@ Patient → Admission (ADMITTED) → Clinical record (draft) → Medication orde
 6. Repeat for other medicines. Each order shows as a card with **Edit** and **Remove**.
 7. **Save draft**. Orders can still be changed until the record is finalized.
 8. **Finalize record**. The orders become permanent; corrections are added as amendments.
-9. The medical record shows **Medication history**: this admission's orders first, then
-   **Previous admissions**. History stays after discharge and is read-only.
+9. The medical record shows **Medication history**: this visit's orders first, then
+   **Previous visits**. History stays after check-out and is read-only.
 
 ## The previous system's medication workflow
 
@@ -63,7 +63,7 @@ The previous Medicare front end (repository `medicare-clean`, commits `d2f8851`
 
 New in this system: catalog names are unique ignoring capitals, orders keep the medicine name as
 prescribed, drafts can be edited and orders removed before finalization, finalized orders are
-permanent (database-enforced), current and previous admissions are separated, the same medicine
+permanent (database-enforced), current and previous visits are separated, the same medicine
 twice on one record triggers a warning, and every catalog change is audited.
 
 ## Initial catalog
@@ -239,10 +239,10 @@ time, finalization time, author, and admission number, status and dates.
 - **Record detail:** medications show medicine and strength, then dose, route, frequency,
   duration and instructions; a finalized record says "Locked when the record was finalized.
   Corrections are added as amendments."
-- **Medication history:** in a medical record, **Current admission · AD-…** first, then
-  **Previous admissions** grouped by admission ("Admission AD-… · admitted …, discharged …") and
-  by clinical record ("Prescribed … by … · Finalized · MR-…"). A past stay's record view shows
-  only that stay. Records from before admissions are grouped as "Recorded before admissions".
+- **Medication history:** in a medical record, **Current visit · AD-…** first, then
+  **Previous visits** grouped by visit ("Visit AD-… · checked in …, checked out …") and
+  by clinical record ("Prescribed … by … · Finalized · MR-…"). A past visit's record view shows
+  only that visit. Older records are grouped as "Recorded before visit tracking".
 - **Add medication to catalog (Medical Officer, from the order form):** a compact dialog with
   **Medication name**, **Cancel** and **Save medication**, as described above. Records Officers
   never see the prescribing form, so they never see this action.

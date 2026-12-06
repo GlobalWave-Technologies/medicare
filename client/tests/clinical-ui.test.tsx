@@ -53,7 +53,7 @@ it.each(['ADMIN', 'RECORDS_OFFICER'] as const)('%s cannot mount clinical screens
 })
 it('loads real clinical summaries without detail-only notes or audit data', async () => {
   await render(<EncounterList user={doctor} revision={0} onSelect={vi.fn()} />); expect(host.textContent).toContain('Loading clinical records'); await tick()
-  for (const value of ['MR-SERVER', 'Amina Patient', 'Grace Doctor', 'Example diagnosis', 'LOCAL-1', 'Admission AD-000042', 'Draft', displayTime(encounter.occurredAt)]) expect(host.textContent).toContain(value)
+  for (const value of ['MR-SERVER', 'Amina Patient', 'Grace Doctor', 'Example diagnosis', 'LOCAL-1', 'Visit AD-000042', 'Draft', displayTime(encounter.occurredAt)]) expect(host.textContent).toContain(value)
   expect(host.textContent).not.toContain('Original clinical notes'); expect(encountersApi.get).not.toHaveBeenCalled()
 })
 it('loads archived patient history without offering creation', async () => {
@@ -67,21 +67,21 @@ it('offers a new record from a patient history only on the current admission', a
   await click('New clinical record'); await fill('clinicalNotes', 'Ward round'); await submit()
   expect(encountersApi.create).toHaveBeenCalledWith(expect.objectContaining({ admissionId: admission.id, clinicalNotes: 'Ward round' }), expect.any(String))
 })
-it('lists currently admitted patients on the Medical Records landing and opens one admission record', async () => {
+it('lists patients currently at the infirmary on the Medical Records landing and opens a visit record', async () => {
   const openPatient = vi.fn()
   await render(<Records user={doctor} onBack={vi.fn()} onOpenPatient={openPatient} />); await tick()
   expect(admissionsApi.list).toHaveBeenCalledWith(expect.objectContaining({ status: 'ADMITTED', page: 1 }), expect.any(AbortSignal))
-  expect(host.textContent).toContain('Currently admitted patients'); expect(host.textContent).toContain('Ward A - Bed 6'); expect(encountersApi.list).not.toHaveBeenCalled()
+  expect(host.textContent).toContain('Patients currently at the infirmary'); expect(host.textContent).toContain('Ward A - Bed 6'); expect(encountersApi.list).not.toHaveBeenCalled()
   await click('Amina Patient'); expect(openPatient).toHaveBeenCalledWith(patient.id)
   await act(async () => buttons().find((item) => item.textContent?.startsWith('Medical record'))!.click()); await tick()
   expect(host.querySelector('.admission-banner')?.textContent).toContain('AD-000042'); expect(host.querySelector('.admission-banner')?.textContent).toContain('Ward A - Bed 6')
   expect(encountersApi.list).toHaveBeenCalledWith(expect.objectContaining({ admissionId: admission.id }), expect.any(AbortSignal))
-  expect(button('New clinical record')).toBeDefined(); expect(button('Discharge patient')).toBeDefined(); expect(button('Back to medical records')).toBeDefined()
+  expect(button('New clinical record')).toBeDefined(); expect(button('Check Out Patient')).toBeDefined(); expect(button('Back to medical records')).toBeDefined()
 })
 it('shows a discharged admission read-only, with no new record or discharge', async () => {
   const closed = { ...admission, status: 'DISCHARGED' as const, dischargedAt: '2026-11-01T11:00:00Z', dischargedBy: doctor }
   await render(<Records user={doctor} context={{ kind: 'admission', admission: closed }} onBack={vi.fn()} onOpenPatient={vi.fn()} />); await tick()
-  expect(host.textContent).toContain('This admission is closed'); expect(button('New clinical record')).toBeUndefined(); expect(button('Discharge patient')).toBeUndefined()
+  expect(host.textContent).toContain('This visit is complete'); expect(button('New clinical record')).toBeUndefined(); expect(button('Check Out Patient')).toBeUndefined()
 })
 it.each(['history', 'list'] as const)('announces empty %s separately from filter emptiness', async (kind) => {
   vi.mocked(encountersApi[kind]).mockResolvedValue({ items: [], pagination: { ...clinicalPage.pagination, total: 0, totalPages: 0 } })
@@ -135,7 +135,7 @@ it('creates a draft on the real admission with zoned time, using the returned DT
 it('never opens a new record without a current admission, and starts in the admission room', async () => {
   await render(<EncounterForm user={doctor} patient={patient} onClose={vi.fn()} onSaved={vi.fn()} />); expect(host.textContent).toBe('')
   await render(<EncounterForm key="room" user={doctor} patient={patient} admission={{ ...admission }} onClose={vi.fn()} onSaved={vi.fn()} />)
-  expect(host.querySelector<HTMLInputElement>('[name="roomLabel"]')!.value).toBe('Ward A - Bed 6'); expect(host.textContent).toContain('Admission AD-000042')
+  expect(host.querySelector<HTMLInputElement>('[name="roomLabel"]')!.value).toBe('Ward A - Bed 6'); expect(host.textContent).toContain('Visit AD-000042')
 })
 it('loads the medicine list once for the editor and keeps the existing orders of a draft', async () => {
   await render(editor(encounter)); await tick()

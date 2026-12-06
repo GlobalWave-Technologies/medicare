@@ -40,9 +40,9 @@ const tabs = () => Array.from(host.querySelectorAll<HTMLButtonElement>('[role="t
 const utc = (value: string, options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) => new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', ...options }).format(Date.parse(`${value}T00:00:00Z`))
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>((yes) => { resolve = yes }); return { promise, resolve } }
 
-it.each(['ADMIN', 'RECORDS_OFFICER'] as const)('gives %s the registration and admission reports as tabs, defaulting to the last 30 UTC days by day', async (role) => {
+it.each(['ADMIN', 'RECORDS_OFFICER'] as const)('gives %s the patient and visit reports as tabs, defaulting to the last 30 UTC days by day', async (role) => {
   await render(role)
-  expect(tabs().map((tab) => [tab.textContent, tab.getAttribute('aria-selected')])).toEqual([['Patient register', 'true'], ['Admissions and discharges', 'false'], ['Management report', 'false']])
+  expect(tabs().map((tab) => [tab.textContent, tab.getAttribute('aria-selected')])).toEqual([['Patient register', 'true'], ['Patient Visit Report', 'false'], ['Management report', 'false']])
   expect(host.querySelector('[role="tablist"]')?.getAttribute('aria-label')).toBe('Report type')
   expect(host.querySelector('[role="tabpanel"]')?.getAttribute('aria-labelledby')).toBe('report-tab-patients')
   expect(last(reportsApi.patients)).toEqual(defaultQuery); expect(vi.mocked(reportsApi.patients).mock.calls[0]![1]).toBeInstanceOf(AbortSignal)
@@ -51,7 +51,7 @@ it.each(['ADMIN', 'RECORDS_OFFICER'] as const)('gives %s the registration and ad
 it('gives Medical Officers clinical activity only, never the operational reports (Phase 19I)', async () => {
   await render('DOCTOR_IN_CHARGE')
   expect(tabs()).toHaveLength(0); expect(host.querySelector('#report-title')?.textContent).toBe('Clinical activity')
-  expect(host.textContent).not.toMatch(/Patient register|Management report|Admissions register/)
+  expect(host.textContent).not.toMatch(/Patient register|Management report|Patient visit register/)
   expect(reportsApi.patients).not.toHaveBeenCalled(); expect(reportsApi.admissions).not.toHaveBeenCalled()
 })
 it('switches report type with the keyboard and keeps the applied period', async () => {
@@ -93,21 +93,21 @@ it('states that no patients were registered instead of drawing an empty chart', 
   expect(host.querySelector('.trend-chart')).toBeNull(); expect(cards()).toEqual([['Active patients', '128'], ['Archived patients', '6'], ['Patients registered', '0']])
   expect(host.querySelector('[role="alert"]')).toBeNull()
 })
-it('shows current admissions separately from admissions and discharges in the period, charted together', async () => {
+it('shows patients currently at the infirmary separately from check-ins and check-outs, charted together', async () => {
   await render('ADMIN'); await press(tabs()[1])
-  expect(cards()).toEqual([['Currently admitted', '9'], ['Admissions', '30'], ['Discharges', '20']])
-  expect(host.querySelector('[aria-labelledby="admissions-period"]')?.textContent).toContain('Admissions are counted by admission time and discharges by discharge time')
+  expect(cards()).toEqual([['Currently at Infirmary', '9'], ['Check-ins', '30'], ['Check-outs', '20']])
+  expect(host.querySelector('[aria-labelledby="admissions-period"]')?.textContent).toContain('Visits are counted by check-in and check-out time')
   const chart = host.querySelector('.trend-chart')!
-  expect(chart.querySelector('h3')?.textContent).toBe('Admissions and discharges per day')
-  expect(Array.from(chart.querySelectorAll('.chart-legend li')).map((item) => item.textContent)).toEqual(['Admissions', 'Discharges'])
+  expect(chart.querySelector('h3')?.textContent).toBe('Patient Visit Activity per day')
+  expect(Array.from(chart.querySelectorAll('.chart-legend li')).map((item) => item.textContent)).toEqual(['Check-ins', 'Check-outs'])
   expect(chart.querySelectorAll('rect')).toHaveLength(60)
-  expect(Array.from(chart.querySelectorAll('thead th')).map((th) => th.textContent)).toEqual(['Date', 'Admissions', 'Discharges'])
+  expect(Array.from(chart.querySelectorAll('thead th')).map((th) => th.textContent)).toEqual(['Date', 'Check-ins', 'Check-outs'])
   expect(host.textContent).not.toMatch(/roomNumber|dischargeNotes|Leak/)
 })
-it('treats a period with no admissions or discharges as a valid empty report', async () => {
+it('treats a period with no check-ins or check-outs as a valid empty report', async () => {
   vi.mocked(reportsApi.admissions).mockImplementation(async () => emptyAdmissionReport)
   await render('ADMIN'); await press(tabs()[1])
-  expect(host.querySelector('.report-empty')?.textContent).toBe('No admissions or discharges were recorded in this period.')
+  expect(host.querySelector('.report-empty')?.textContent).toBe('No patient visits were checked in or out during this period.')
   expect(cards().map(([, value]) => value)).toEqual(['9', '0', '0']); expect(host.querySelector('.trend-chart')).toBeNull()
 })
 it('groups admissions by week with the UTC week explained', async () => {
@@ -167,7 +167,7 @@ it('ignores and aborts a slower response for an older selection', async () => {
   await mount(<Reports role="ADMIN" />); await press(tabs()[1])
   expect((vi.mocked(reportsApi.patients).mock.calls[0]![1] as AbortSignal).aborted).toBe(true)
   newer.resolve(admissionReport); await tick(); older.resolve(patientReport); await tick()
-  expect(cards()[0]).toEqual(['Currently admitted', '9']); expect(host.textContent).not.toContain('Active patients')
+  expect(cards()[0]).toEqual(['Currently at Infirmary', '9']); expect(host.textContent).not.toContain('Active patients')
 })
 it('keeps the filters usable while a report loads', async () => {
   const pending = deferred<PatientReport>(); vi.mocked(reportsApi.patients).mockReturnValueOnce(pending.promise)
@@ -180,7 +180,7 @@ it('shows a safe error with its reference and retries on request', async () => {
   vi.mocked(reportsApi.admissions).mockRejectedValueOnce(new ApiError(500, 'relation "Admission" does not exist', 'INTERNAL_ERROR', 'req-rep-500'))
   await render('ADMIN'); await press(tabs()[1])
   expect(host.querySelector('[role="alert"]')?.textContent).toBe('The report couldn’t be loaded. Try again.Support reference: req-rep-500'); expect(host.textContent).not.toContain('relation')
-  await click('Try again'); expect(cards()[0]).toEqual(['Currently admitted', '9'])
+  await click('Try again'); expect(cards()[0]).toEqual(['Currently at Infirmary', '9'])
 })
 it('says the report is not available to this account on 403, without a retry', async () => {
   vi.mocked(reportsApi.patients).mockRejectedValue(new ApiError(403, 'Permission denied', 'FORBIDDEN', 'req-403'))

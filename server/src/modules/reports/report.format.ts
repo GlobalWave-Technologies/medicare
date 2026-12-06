@@ -39,7 +39,7 @@ export function filePeriod(range: { from: Date | string; to: Date | string }) {
   const monthEnd = new Date(Date.UTC(Number(first.slice(0, 4)), Number(first.slice(5, 7)), 0)).toISOString().slice(0, 10)
   return first.endsWith('-01') && last === monthEnd ? first.slice(0, 7) : `${first}-to-${last}`
 }
-export type ReportFileKind = 'management-report' | 'patient-register' | 'admissions' | 'clinical-activity'
+export type ReportFileKind = 'management-report' | 'patient-register' | 'patient-visits' | 'clinical-activity'
 export const reportFileName = (kind: ReportFileKind, range: { from: Date | string; to: Date | string }, format: 'pdf' | 'csv') =>
   `osagyefocare-${kind}-${filePeriod(range)}.${format}`
 

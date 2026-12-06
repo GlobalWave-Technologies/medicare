@@ -26,10 +26,10 @@ function List({ user, patient, admission, revision, onSelect, emptyHint }: Props
   const filtered = Boolean(search || status || own || from || to)
   const clear = () => { setSearch(''); setStatus(''); setOwn(false); setFrom(''); setTo(''); setPage(1) }
   const title = admission ? 'Clinical records' : patient ? `Clinical history: ${personName(patient)}` : 'Clinical records'
-  return <section className="panel clinical-workspace" aria-label={admission ? 'Admission clinical records' : patient ? 'Patient clinical history' : 'Clinical record list'}>
+  return <section className="panel clinical-workspace" aria-label={admission ? 'Visit clinical records' : patient ? 'Patient clinical history' : 'Clinical record list'}>
     <h2>{title}</h2>
-    <p>{patient ? `${patient.patientNumber}${patient.archivedAt ? ' · Archived patient — history remains available.' : ''} ` : admission ? `For admission ${admission.admissionNumber}. ` : ''}Only the Medical Officer who wrote a record can edit, finalize or amend it. Times in {localTimezone()}.</p>
-    {/* Filters stay out of the way until needed; most admissions have only a few records. Refresh sits on the same row. */}
+    <p>{patient ? `${patient.patientNumber}${patient.archivedAt ? ' · Archived patient — history remains available.' : ''} ` : admission ? `For visit ${admission.admissionNumber}. ` : ''}Only the Medical Officer who wrote a record can edit, finalize or amend it. Times in {localTimezone()}.</p>
+    {/* Filters stay out of the way until needed; most visits have only a few records. Refresh sits on the same row. */}
     <div className="clinical-list-toolbar">
     <details className="clinical-filter-panel" open={filtered || undefined}>
     <summary>Filter records{filtered && <span className="tag">Filters on</span>}</summary>
@@ -45,13 +45,13 @@ function List({ user, patient, admission, revision, onSelect, emptyHint }: Props
     </div>
     {!range && <p role="alert" className="clinical-error">Enter both dates in chronological order, or clear both to show all dates.</p>}
     {loading && <LoadingRows label="Loading clinical records…" />}{error !== undefined && <ClinicalFeedback error={error} />}
-    {data && <>{!data.items.length ? <div role="status" className="empty-state"><FileText size={22} aria-hidden="true" /><strong>{filtered ? 'No clinical records match these filters.' : admission ? 'No clinical records for this admission yet.' : patient ? 'No clinical records have been made for this patient.' : 'No clinical records have been made.'}</strong>
-        {filtered ? <button className="button button-ghost" onClick={clear}>Clear clinical filters</button> : <p>{emptyHint ?? (patient || admission ? 'Records are opened on the patient’s current admission.' : 'Records appear here once a Medical Officer documents care.')}</p>}</div>
+    {data && <>{!data.items.length ? <div role="status" className="empty-state"><FileText size={22} aria-hidden="true" /><strong>{filtered ? 'No clinical records match these filters.' : admission ? 'No clinical records for this visit yet.' : patient ? 'No clinical records have been made for this patient.' : 'No clinical records have been made.'}</strong>
+        {filtered ? <button className="button button-ghost" onClick={clear}>Clear clinical filters</button> : <p>{emptyHint ?? (patient || admission ? 'Records are opened during the patient’s current visit.' : 'Records appear here once a Medical Officer documents care.')}</p>}</div>
       : <ol className="clinical-history">{data.items.map((encounter) => <li key={encounter.id}><article>
         <div className="clinical-history-head"><button className="clinical-open" onClick={() => onSelect(encounter.id)}>{displayTime(encounter.occurredAt)}<span className="visually-hidden"> clinical record {encounter.reference}</span></button><span className={`clinical-status clinical-status-${encounter.status.toLowerCase()}`}>{clinicalLabels[encounter.status]}</span></div>
         {!patient && !admission && <p><strong>{personName(encounter.patient)}</strong> · <PatientNumber value={encounter.patient.patientNumber} /></p>}
         <p className="clinical-history-meta">By {staffName(encounter.clinician)}
-          {encounter.admission && !admission && <> · Admission {encounter.admission.admissionNumber}</>}{encounter.appointment && <> · Past appointment {encounter.appointment.reference}</>}
+          {encounter.admission && !admission && <> · Visit {encounter.admission.admissionNumber}</>}{encounter.appointment && <> · Past appointment {encounter.appointment.reference}</>}
           <span className="clinical-reference" aria-hidden="true">{encounter.reference}</span></p>
         <p>Diagnoses: {encounter.diagnoses.length ? encounter.diagnoses.map((item) => `${item.description}${item.code ? ` (${item.code})` : ''}`).join('; ') : 'None recorded'}</p>
       </article></li>)}</ol>}

@@ -40,7 +40,7 @@ function Detail({ user, id, initial, onBack, onChanged, backLabel = 'Back to cli
       </div>
       {encounter.status !== 'DRAFT' && <p className="callout tone-neutral clinical-readonly">This record is read-only. Original clinical content remains intact.</p>}
       <dl className="clinical-detail-grid"><div><dt>Patient</dt><dd>{personName(encounter.patient)}<small>{encounter.patient.patientNumber}</small></dd></div><div><dt>Clinician</dt><dd>{staffName(encounter.clinician)}</dd></div><div><dt>Original author</dt><dd>{staffName(encounter.author)}<small>{encounter.author.staffNumber}</small></dd></div>
-        <div><dt>Admission</dt><dd>{encounter.admission?.admissionNumber ?? 'Recorded before admissions'}</dd></div>
+        <div><dt>Visit number</dt><dd>{encounter.admission?.admissionNumber ?? 'Recorded before visit tracking'}</dd></div>
         {encounter.appointment && <div><dt>Past appointment</dt><dd>{encounter.appointment.reference}</dd></div>}
         <div><dt>Encounter time</dt><dd>{displayTime(encounter.occurredAt)}</dd></div><div><dt>Recorded</dt><dd>{displayTime(encounter.createdAt)}</dd></div><div><dt>Room</dt><dd>{encounter.roomLabel || 'Not recorded'}</dd></div><div><dt>Follow-up</dt><dd>{encounter.followUpAt ? displayTime(encounter.followUpAt) : 'Not recorded'}</dd></div>
         {encounter.reviewedAt && <div><dt>Finalized</dt><dd>{displayTime(encounter.reviewedAt)}</dd></div>}{encounter.status === 'VOIDED' && <div><dt>Voided</dt><dd>{encounter.voidedAt ? displayTime(encounter.voidedAt) : 'Not recorded'}{encounter.voidReason && <p>{encounter.voidReason}</p>}</dd></div>}

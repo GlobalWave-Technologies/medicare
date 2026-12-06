@@ -12,20 +12,19 @@ import { clinicalLabels } from './clinical-utils'
 
 type Stay = { id: string; admissionNumber: string; status?: 'ADMITTED' | 'DISCHARGED' }
 type Props = { patient: PatientSummary; admission?: Stay | null; stayOnly?: boolean; revision: number; onOpenRecord?: (encounterId: string) => void }
-// A patient's medication orders, newest record first, grouped by admission and clinical record.
-// With an admission (the one being treated, or the one viewed), its orders come first and every
-// other stay's orders follow under "Previous admissions". Opening either list is audited by the server.
+// A patient's medication orders, newest record first, grouped by visit and clinical record.
+// With a visit (the one being treated, or the one viewed), its orders come first and earlier visits follow.
 export function MedicationHistory({ patient, admission, stayOnly = false, revision, onOpenRecord }: Props) {
   const current = admission?.status !== 'DISCHARGED'
   return <section className="panel clinical-workspace medication-history" aria-labelledby={`medications-${patient.id}`}>
     <h2 id={`medications-${patient.id}`}>Medication history</h2>
     {admission ? <>
-      <HistorySection title={current ? `Current admission · ${admission.admissionNumber}` : `Admission ${admission.admissionNumber}`} patientId={patient.id}
+      <HistorySection title={current ? `Current visit · ${admission.admissionNumber}` : `Visit ${admission.admissionNumber}`} patientId={patient.id}
         query={{ admissionId: admission.id, limit: 100 }} revision={revision} onOpenRecord={onOpenRecord} groupByAdmission={false}
-        empty={current ? 'No medications prescribed in this admission yet.' : 'No medications were prescribed in this admission.'} />
-      {!stayOnly && <HistorySection title={current ? 'Previous admissions' : 'Other admissions'} patientId={patient.id} paged
+        empty={current ? 'No medications prescribed during this visit yet.' : 'No medications were prescribed during this visit.'} />
+      {!stayOnly && <HistorySection title={current ? 'Previous visits' : 'Other visits'} patientId={patient.id} paged
         query={{ excludeAdmissionId: admission.id }} revision={revision} onOpenRecord={onOpenRecord} groupByAdmission
-        empty={current ? 'No medications from earlier admissions.' : 'No medications from other admissions.'} />}
+        empty={current ? 'No medications from previous visits.' : 'No medications from other visits.'} />}
     </> : <HistorySection patientId={patient.id} paged query={{}} revision={revision} onOpenRecord={onOpenRecord} groupByAdmission
       empty="No medications have been prescribed for this patient." />}
   </section>
@@ -57,8 +56,8 @@ function groups(items: MedicationHistoryItem[]) {
     const stay = item.encounter.admission, key = stay?.id ?? 'none'
     let group = result.find((candidate) => candidate.key === key)
     if (!group) {
-      group = { key, records: [], label: stay ? `Admission ${stay.admissionNumber} · admitted ${displayTime(stay.admittedAt)}${stay.dischargedAt ? `, discharged ${displayTime(stay.dischargedAt)}` : ', still admitted'}`
-        : 'Recorded before admissions' }
+      group = { key, records: [], label: stay ? `Visit ${stay.admissionNumber} · checked in ${displayTime(stay.admittedAt)}${stay.dischargedAt ? `, checked out ${displayTime(stay.dischargedAt)}` : ', currently at infirmary'}`
+        : 'Recorded before visit tracking' }
       result.push(group)
     }
     let record = group.records.find((candidate) => candidate.id === item.encounter.id)

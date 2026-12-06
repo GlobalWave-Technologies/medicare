@@ -8,7 +8,7 @@ import { PatientFeedback } from './PatientFeedback'
 import { canManagePatients, canRegisterPatients, changedInput, formInput, formValues, todayDate, validatePatientForm, type PatientFormValues } from './patient-utils'
 
 type Props = { role: BackendRole; patient?: Patient; onClose: () => void; onCreated: (patient: Patient, admitNext: boolean) => void }
-// Registration offers two paths: register only, or register and continue straight to admission.
+// Registration offers two paths: register only, or register and continue straight to check-in.
 export function PatientModal({ role, patient, onClose, onCreated }: Props) {
   const [initial] = useState(() => formValues(patient))
   const [values, setValues] = useState(initial)
@@ -73,13 +73,13 @@ export function PatientModal({ role, patient, onClose, onCreated }: Props) {
       {error !== null && <PatientFeedback error={error} mutation={patient ? 'update' : 'create'} />}
       {!patient && <ul className="register-choices">
         <li><strong>Register patient</strong> saves the patient record only.</li>
-        <li><strong>Register &amp; admit</strong> saves it, then asks for the room to admit them now.</li>
+        <li><strong>Register &amp; check in</strong> saves it, then asks for the room and check-in time.</li>
       </ul>}
       <div className="modal-footer patient-modal-footer">
         <button type="button" className="button button-ghost" disabled={busy} onClick={close}>Cancel</button>
         {patient ? <button type="submit" className="button button-primary" disabled={busy}>{busy ? 'Saving patient…' : 'Save changes'}</button> : <>
           <button type="submit" className="button button-ghost" disabled={busy}>{saving === 'register' ? 'Registering…' : 'Register patient'}</button>
-          <button type="button" className="button button-primary" disabled={busy} onClick={() => { void save(true) }}>{saving === 'admit' ? 'Registering…' : 'Register & admit'}</button>
+          <button type="button" className="button button-primary" disabled={busy} onClick={() => { void save(true) }}>{saving === 'admit' ? 'Registering & checking in…' : 'Register & check in'}</button>
         </>}
       </div>
     </form>

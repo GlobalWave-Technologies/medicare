@@ -87,19 +87,19 @@ it('shows where a detail view sits in the breadcrumb', async () => {
 it('returns to a workspace’s landing view when its navigation item is chosen again', async () => {
   identity.role = 'DOCTOR_IN_CHARGE'; vi.spyOn(encountersApi, 'get').mockResolvedValue({ encounter })
   await render(<App />); await tick()
-  await nav('Medical Records'); expect(host.querySelector('#records-admitted-title')?.textContent).toBe('Currently admitted patients')
+  await nav('Medical Records'); expect(host.querySelector('#records-admitted-title')?.textContent).toBe('Patients currently at the infirmary')
   await click('Medical record for Amina Patient')
   // Records are listed by when they were written; the reference stays in the accessible name.
   await act(async () => Array.from(host.querySelectorAll<HTMLButtonElement>('.clinical-open')).find((item) => item.textContent?.includes(encounter.reference))!.click()); await tick()
   expect(host.querySelector('.clinical-detail')).not.toBeNull(); expect(host.querySelector('#records-admitted-title')).toBeNull()
   expect(Array.from(host.querySelectorAll('main .button-primary')).every((item) => item.closest('.clinical-detail'))).toBe(true)
   await nav('Medical Records')
-  expect(host.querySelector('.clinical-detail')).toBeNull(); expect(host.querySelector('#records-admitted-title')?.textContent).toBe('Currently admitted patients')
+  expect(host.querySelector('.clinical-detail')).toBeNull(); expect(host.querySelector('#records-admitted-title')?.textContent).toBe('Patients currently at the infirmary')
 })
 it('uses the role’s own wording for the Medical Records and Patients headers', async () => {
   identity.role = 'DOCTOR_IN_CHARGE'; await render(<App />); await tick()
-  await nav('Medical Records'); expect(host.querySelector('h1')?.textContent).toBe('Medical Records'); expect(host.querySelector('.subheading')?.textContent).toBe('Document care for admitted patients: clinical records, diagnoses and medications.')
-  await nav('Patients'); expect(host.querySelector('.subheading')?.textContent).toBe('Register and admit patients, change rooms and open their medical records.')
+  await nav('Medical Records'); expect(host.querySelector('h1')?.textContent).toBe('Medical Records'); expect(host.querySelector('.subheading')?.textContent).toBe('Document care during patient visits: clinical records, diagnoses and medications.')
+  await nav('Patients'); expect(host.querySelector('.subheading')?.textContent).toBe('Register and check in patients, change rooms and open their medical records.')
 })
 it('gives the sign-in screen one page heading, the product wordmark and a plain sign-in action', async () => {
   await render(<Login onLogin={vi.fn()} />)
@@ -137,14 +137,14 @@ it('links every field description it announces to text that exists', async () =>
   expect(host.querySelector('#admission-time')?.getAttribute('aria-describedby')).toBe('admission-time-help'); expect(host.querySelector('#admission-time-help')?.textContent).toContain('Defaults to now.')
   expect(dialog()!.getAttribute('aria-describedby')).toBeNull()
   await render(null); await render(<DischargeDialog admission={admission} onClose={vi.fn()} onSaved={vi.fn()} />)
-  expect(document.getElementById(dialog()!.getAttribute('aria-describedby')!)?.textContent).toBe('Discharging this patient will close the current admission and remove them from Currently admitted. Their admission, room history, clinical records and medications stay in their history.')
+  expect(document.getElementById(dialog()!.getAttribute('aria-describedby')!)?.textContent).toBe('Checking out this patient will complete the active visit and remove them from Currently at Infirmary. Their visit history, room history, clinical records and medications remain available.')
 })
 it('orders every dialog footer as Cancel first and one primary or danger action last, at a size that fits the task', async () => {
   const cases: [ReactNode, [string, string][], string][] = [
-    [<PatientModal key="p" role="RECORDS_OFFICER" onClose={vi.fn()} onCreated={vi.fn()} />, [['Cancel', 'button-ghost'], ['Register patient', 'button-ghost'], ['Register & admit', 'button-primary']], 'standard'],
-    [<AdmitDialog key="a" patient={patient} onClose={vi.fn()} onAdmitted={vi.fn()} />, [['Cancel', 'button-ghost'], ['Save admission', 'button-primary']], 'standard'],
+    [<PatientModal key="p" role="RECORDS_OFFICER" onClose={vi.fn()} onCreated={vi.fn()} />, [['Cancel', 'button-ghost'], ['Register patient', 'button-ghost'], ['Register & check in', 'button-primary']], 'standard'],
+    [<AdmitDialog key="a" patient={patient} onClose={vi.fn()} onAdmitted={vi.fn()} />, [['Cancel', 'button-ghost'], ['Save check-in', 'button-primary']], 'standard'],
     [<ChangeRoomDialog key="r" admission={admission} onClose={vi.fn()} onSaved={vi.fn()} />, [['Cancel', 'button-ghost'], ['Change room', 'button-primary']], 'compact'],
-    [<DischargeDialog key="d" admission={admission} onClose={vi.fn()} onSaved={vi.fn()} />, [['Cancel', 'button-ghost'], ['Discharge patient', 'button-danger']], 'standard'],
+    [<DischargeDialog key="d" admission={admission} onClose={vi.fn()} onSaved={vi.fn()} />, [['Cancel', 'button-ghost'], ['Check Out Patient', 'button-danger']], 'standard'],
     [<EncounterForm key="e" user={doctor} patient={patient} admission={admission} onClose={vi.fn()} onSaved={vi.fn()} />, [['Cancel', 'button-ghost'], ['Save draft', 'button-primary']], 'wide'],
     [<ClinicalCommand key="f" encounter={encounter} action="finalize" onClose={vi.fn()} onSaved={vi.fn()} />, [['Cancel', 'button-ghost'], ['Confirm finalization', 'button-primary']], 'compact'],
     [<ClinicalCommand key="m" encounter={reviewed} action="amend" onClose={vi.fn()} onSaved={vi.fn()} />, [['Cancel', 'button-ghost'], ['Add permanent amendment', 'button-primary']], 'standard'],
@@ -189,14 +189,14 @@ it('keeps a patient’s identity, archive state and clinical entry point easy to
 it('gives the current admission one primary next step and keeps discharge visibly separate', async () => {
   vi.spyOn(patientsApi, 'get').mockResolvedValue({ patient: admittedPatient })
   await render(<PatientDetail id={patient.id} user={doctor} onBack={vi.fn()} onChanged={vi.fn()} onOpenRecord={vi.fn()} />); await tick()
-  expect(host.querySelector('#current-admission-title')?.textContent).toBe('Current admission')
+  expect(host.querySelector('#current-admission-title')?.textContent).toBe('Current visit')
   expect(Array.from(host.querySelectorAll('.admission-actions button')).map((item) => [item.textContent, item.className])).toEqual([
-    ['Open medical record', 'button button-primary'], ['Change room', 'button button-ghost'], ['View admission', 'button button-ghost'], ['Discharge patient', 'button button-danger-quiet admission-actions-end']])
+    ['Open medical record', 'button button-primary'], ['Change room', 'button button-ghost'], ['View visit', 'button button-ghost'], ['Check Out Patient', 'button button-danger-quiet admission-actions-end']])
   // The actions come before the admission facts, right under the patient's name, number and room.
   const order = Array.from(host.querySelectorAll('.admission-actions, .admission-facts, #patient-identity-title')).map((item) => item.className || item.id)
   expect(order).toEqual(['patient-actions admission-actions', 'patient-demographics admission-facts', 'patient-identity-title'])
   expect(host.querySelector('.patient-room')?.textContent).toBe(`Room ${admittedPatient.currentAdmission!.roomNumber}`)
-  expect(host.querySelector('.detail-title')?.textContent).toContain('Admitted')
+  expect(host.querySelector('.detail-title')?.textContent).toContain('At infirmary')
 })
 it('reads a finalized record in clinical order with the product’s own status words', async () => {
   await render(<EncounterDetail user={doctor} id={reviewed.id} initial={reviewed} onBack={vi.fn()} onChanged={vi.fn()} />)
@@ -208,7 +208,7 @@ it('reads a finalized record in clinical order with the product’s own status w
 it('shows the same contained loading placeholder in every directory', async () => {
   const lists: [ReactNode, string][] = [
     [<Patients key="p" role="RECORDS_OFFICER" onAdd={vi.fn()} onSelect={vi.fn()} onViewAdmission={vi.fn()} />, 'Loading patient records…'],
-    [stays(), 'Loading current admissions…'],
+    [stays(), 'Loading active visits…'],
     [<EncounterList key="e" user={doctor} revision={0} onSelect={vi.fn()} />, 'Loading clinical records…'],
   ]
   for (const [node, label] of lists) {
@@ -224,8 +224,8 @@ it('offers a next step from empty patient, admission and clinical lists', async 
   expect(host.querySelector('.patients-state strong')?.textContent).toBe('No patients registered yet.')
   await act(async () => host.querySelector<HTMLButtonElement>('.patients-state button')!.click()); expect(add).toHaveBeenCalledOnce()
   await render(stays()); await tick()
-  expect(host.querySelector('.patients-state strong')?.textContent).toBe('No patients are currently admitted.')
-  expect(host.querySelector('.patients-state p')?.textContent).toBe('Admit a patient from their record, or use Register & admit for a new patient.')
+  expect(host.querySelector('.patients-state strong')?.textContent).toBe('No patients are currently at the infirmary.')
+  expect(host.querySelector('.patients-state p')?.textContent).toBe('Check in a patient from their record, or use Register & check in for a new patient.')
   await render(<EncounterList user={doctor} revision={0} onSelect={vi.fn()} />); await tick()
   await fill('clinicalSearch', 'MR-NONE'); await tick(300)
   expect(Array.from(host.querySelectorAll('.empty-state button')).map((item) => item.textContent)).toEqual(['Clear clinical filters'])
@@ -265,10 +265,10 @@ it('pages every directory with the same pager and hides it when a list is empty'
   const pager = host.querySelector('nav.pagination[aria-label="Patient pages"]')!
   expect(pager.querySelector('span')?.textContent).toBe('23 results · Page 1 of 3'); expect(Array.from(pager.querySelectorAll('button')).map((item) => [item.textContent, item.disabled])).toEqual([['Previous', true], ['Next', false]])
   await render(null); await render(stays()); await tick()
-  expect(host.querySelector('nav.pagination[aria-label="Current admission pages"]')?.textContent).toBe('1 result · Page 1 of 1'); expect(host.querySelectorAll('nav.pagination button')).toHaveLength(0)
+  expect(host.querySelector('nav.pagination[aria-label="Active visit pages"]')?.textContent).toBe('1 result · Page 1 of 1'); expect(host.querySelectorAll('nav.pagination button')).toHaveLength(0)
   vi.mocked(admissionsApi.list).mockResolvedValue(empty)
   await render(null); await render(stays({ status: 'DISCHARGED' })); await tick()
-  expect(host.querySelector('nav.pagination')).toBeNull(); expect(host.querySelector('.patients-state strong')?.textContent).toBe('No discharged admissions yet.')
+  expect(host.querySelector('nav.pagination')).toBeNull(); expect(host.querySelector('.patients-state strong')?.textContent).toBe('No completed visits yet.')
 })
 it('anchors the mobile navigation drawer to the left edge, above the shared dialog layout', () => {
   const shared = css('src/styles/App.css')

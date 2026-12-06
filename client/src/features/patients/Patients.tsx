@@ -12,7 +12,7 @@ import { usePatients } from './usePatients'
 import './patients.css'
 
 export type PatientView = 'all' | 'admitted' | 'discharged'
-const views: [PatientView, string][] = [['all', 'All patients'], ['admitted', 'Currently admitted'], ['discharged', 'Discharged']]
+const views: [PatientView, string][] = [['all', 'All patients'], ['admitted', 'Currently at Infirmary'], ['discharged', 'Completed Visits']]
 type Props = {
   role: BackendRole; onAdd: () => void; onSelect: (id: string) => void; refreshKey?: number; initialView?: PatientView
   onViewAdmission: (admission: AdmissionSummary) => void; onOpenRecord?: (admission: AdmissionSummary) => void; onDischarge?: (admission: AdmissionSummary) => void
@@ -29,14 +29,14 @@ export function Patients({ role, onAdd, onSelect, refreshKey = 0, initialView = 
   return <section className="panel page-panel patients-panel" aria-busy={loading}>
     <div className="panel-header patients-header">
       <div><h2>{views.find(([value]) => value === view)![1]}</h2>
-        <p>{view === 'all' ? (data ? `${data.pagination.total.toLocaleString()} patient records in this view` : 'Search permanent patient records') : view === 'admitted' ? 'Patients in the infirmary now, with their room.' : 'Closed stays, latest discharge first. Patients stay on record.'}</p></div>
+        <p>{view === 'all' ? (data ? `${data.pagination.total.toLocaleString()} patient records in this view` : 'Search permanent patient records') : view === 'admitted' ? 'Patients at the infirmary now, with their room.' : 'Completed visits, latest check-out first. Patient records remain available.'}</p></div>
       {canRegister && <button type="button" className="button button-primary patients-add-button" onClick={onAdd}><Plus size={17} aria-hidden="true" />Register patient</button>}
     </div>
     <div role="group" aria-label="Patient view" className="report-segments patient-views">
       {views.map(([value, label]) => <button key={value} type="button" aria-pressed={view === value} onClick={() => choose(value)}>{label}</button>)}
     </div>
     <div className={`patients-toolbar${view === 'all' ? '' : ' patients-toolbar-single'}`}>
-      <label className="patients-search"><Search size={17} aria-hidden="true" /><input aria-label={view === 'all' ? 'Search patients' : 'Search admissions'} maxLength={100} value={search}
+      <label className="patients-search"><Search size={17} aria-hidden="true" /><input aria-label={view === 'all' ? 'Search patients' : 'Search patient visits'} maxLength={100} value={search}
         placeholder={view === 'all' ? 'Search by name or patient number…' : 'Search name, number or room…'} onChange={(e) => { setSearch(e.target.value); setPage(1) }} /></label>
       {view === 'all' && <div className="patients-filter"><select aria-label="Filter patient records" value={archived} onChange={(e) => { setArchived(e.target.value as typeof archived); setPage(1) }}><option value="false">Active records</option><option value="true">Archived records</option><option value="all">All records</option></select></div>}
       <div className="patients-toolbar-actions"><button className="button button-ghost tool-compact" aria-label="Refresh" disabled={loading} onClick={() => setRetry((n) => n + 1)}><RefreshCw size={17} aria-hidden="true" /><span className="tool-label">Refresh</span></button>
@@ -57,8 +57,8 @@ export function Patients({ role, onAdd, onSelect, refreshKey = 0, initialView = 
             <button type="button" className="patient-name-button" onClick={() => onSelect(patient.id)}>{patientName(patient)}</button><PatientNumber value={patient.patientNumber} />
           </div></div></td>
           <td data-label="Age">{calculateAge(patient.dateOfBirth)}</td>
-          <td data-label="Status">{patient.archivedAt ? <em className="status archived">Archived record</em> : patient.currentAdmission ? <><em className="status admission-admitted">Admitted</em><small className="admission-by">{patient.currentAdmission.roomNumber}</small></>
-            : <span className="admission-muted">Not admitted</span>}</td>
+          <td data-label="Status">{patient.archivedAt ? <em className="status archived">Archived record</em> : patient.currentAdmission ? <><em className="status admission-admitted">At infirmary</em><small className="admission-by">{patient.currentAdmission.roomNumber}</small></>
+            : <span className="admission-muted">Not currently at infirmary</span>}</td>
           <td data-label="Registered">{formatTimestamp(patient.createdAt)}</td>
         </tr>)}</tbody>
       </table>}

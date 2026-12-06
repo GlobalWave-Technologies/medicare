@@ -16,10 +16,10 @@ not the protection.
 - **Active staff**: one row per signed-in person with name, staff number, role, when they signed
   in, when they were last active, a status and the number of sessions (browsers or devices).
   **View activity** opens that person.
-- **Recent staff activity**: plain sentences such as "Signed in", "Registered a patient", "Admitted
-  a patient", "Finalized a clinical record", "Reset Kofi Asante’s password", newest first, 25 per
+- **Recent staff activity**: plain sentences such as "Signed in", "Registered a patient", "Checked
+  in a patient", "Finalized a clinical record", "Reset Kofi Asante’s password", newest first, 25 per
   page. Choose **Today** (default), **Last 7 days** or **Last 30 days**, and a kind of activity: all,
-  Sign-in and sign-out, Patients, Admissions, Clinical records, Staff administration or Medication
+  Sign-in and sign-out, Patients, Patient visits, Clinical records, Staff administration or Medication
   catalog.
 - **Search and role** at the top filter both lists by staff name, staff number or role.
 - **A person's activity**: role, account status, **Last signed in** (or "Never signed in"),
@@ -69,17 +69,17 @@ bodies are recorded. Only these actions are shown:
 | --- | --- |
 | Sign-in and sign-out | Signed in · Signed out · Signed out on all devices · Signed *name* out on all devices (administrator) · Ended a session for *name* (administrator) · Changed their password |
 | Patients | Registered a patient · Updated a patient’s details · Archived / Reactivated a patient record |
-| Admissions | Admitted / Readmitted a patient · Changed a patient’s room · Discharged a patient |
+| Patient visits | Checked in a patient / Checked in a patient for a return visit · Changed a patient’s room · Checked out a patient |
 | Clinical records | Created / Updated a draft clinical record · Finalized a clinical record · Added an amendment to a clinical record |
 | Staff administration | Created a staff account for *name* · Changed *name*’s role / account status · Reset *name*’s password · Sent a notice to staff |
 | Catalogs | Added a medicine / a complaint to the catalog · Deactivated / Reactivated a medicine / a complaint in the catalog (never its name) |
-| Reports | Exported a management / patient register / admissions report · Exported a clinical report / a clinical activity summary · Was refused a report export (never the period, filters or patient) |
+| Reports | Exported a management / patient register / patient visit report · Exported a clinical report / a clinical activity summary · Was refused a report export (never the period, filters or patient) |
 
 Never shown: record views (who opened which patient or clinical record), failed sign-in attempts
 (they belong to security monitoring, have no confirmed person and are not shown here), retired
 appointment events and system set-up. Only staff names appear in sentences, and only for actions
 on staff accounts. Patients are never named or numbered; diagnoses, complaints, notes, medicines,
-doses, rooms, discharge notes, IP addresses, browsers, request identifiers and audit metadata are
+doses, rooms, visit summaries, IP addresses, browsers, request identifiers and audit metadata are
 never read into a response.
 
 Roles shown are each person's current role.
@@ -139,7 +139,7 @@ session tokens, CSRF tokens, passwords, IP addresses or browsers.
 ## Report downloads (Phase 19I)
 
 A **Reports** category lists report downloads as plain sentences: "Exported a management report",
-"Exported a patient register report", "Exported an admissions report", "Exported a clinical report",
+"Exported a patient register report", "Exported a patient visit report", "Exported a clinical report",
 "Exported a clinical activity summary" and "Was refused a report export". The sentence never includes the
 period, the filters, a patient or the report's contents, and "Exported" means the file was produced for
 that person, not that it was opened. See [reports and secure exports](reports-and-exports.md#audit).

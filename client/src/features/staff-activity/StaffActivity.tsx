@@ -84,7 +84,7 @@ function Overview({ onOpen }: { onOpen: (id: string) => void }) {
         <ActivityList items={events.data.items} now={events.data.generatedAt} label="Recent staff activity" />
         <Pagination label="Activity pages" pagination={events.data.pagination} onPage={setPage} />
       </div> : <div className="activity-empty"><p>{filtered || category !== 'all' ? 'No activity matches these filters for this period.' : 'No staff activity recorded for this period.'}</p></div>)}
-      <p className="chart-note">Shows actions such as signing in, registering, admitting and discharging patients, and finalizing records, in plain words. It never shows clinical details or which patient was involved. Times are in your local time.</p>
+      <p className="chart-note">Shows actions such as signing in, registering, checking in and checking out patients, and finalizing records, in plain words. It never shows clinical details or which patient was involved. Times are in your local time.</p>
     </section>
   </div>
 }

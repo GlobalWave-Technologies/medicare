@@ -11,7 +11,7 @@ export type ManagementReport = Awaited<ReturnType<typeof managementReport>>
 // Percent of a total, one decimal place; no percentage of nothing.
 export const percent = (count: number, total: number) => total ? Math.round((count / total) * 1000) / 10 : null
 
-// Patients by sex: those registered in the period, and the patient of each admission in the period.
+// Patients by sex: those registered in the period, and the patient of each visit checked in during it.
 // NULL is "Not recorded" (registered before sex was recorded); it is reported as such, never guessed.
 async function sexCounts(db: Database, range: ReportRange) {
   const from = range.from.toISOString(), to = range.to.toISOString()
@@ -91,13 +91,13 @@ export async function managementReport(db: Database, range: ReportRange, now: Da
 }
 
 // How each figure is counted, shown with the report on screen, in the PDF and in the CSV. Periods are
-// Ghana calendar dates (GMT); "currently admitted" is a count at the moment the report is generated.
+// Ghana calendar dates (GMT); "currently at Infirmary" is a count at report-generation time.
 export const MANAGEMENT_DEFINITIONS = [
   ['Patients registered', 'Patients whose registration date is in the period, including patients archived since.'],
-  ['Admissions', 'Admissions whose admission time is in the period. A readmission is a new admission, never a new registration.'],
-  ['Discharges', 'Discharges whose discharge time is in the period, whenever the patient was admitted.'],
+  ['Check-ins', 'Patient visits whose check-in time is in the period. A return visit is a new visit, never a new registration.'],
+  ['Check-outs', 'Patient visits whose check-out time is in the period, whenever the patient checked in.'],
   ['Clinical records written', 'Records whose recorded time of care is in the period: finalized and draft are counted separately; voided records are excluded.'],
-  ['Currently admitted', 'Patients in the infirmary when the report was generated. It does not depend on the period.'],
-  ['Patient sex', 'Patients registered in the period, and the patient of each admission in the period. "Not recorded" means the patient was registered before sex was recorded; it is never guessed.'],
+  ['Currently at Infirmary', 'Patients at the infirmary when the report was generated. It does not depend on the period.'],
+  ['Patient sex', 'Patients registered in the period, and the patient of each visit checked in during the period. "Not recorded" means the patient was registered before sex was recorded; it is never guessed.'],
   ['Most common complaints', 'Complaints on clinical records written in the period (finalized and draft), counted once per record. Reported as recorded: no diagnosis is inferred.'],
 ] as const

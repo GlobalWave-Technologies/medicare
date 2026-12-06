@@ -114,7 +114,7 @@ export async function exportAdmissionRegister(db: PrismaClient, auth: AuthContex
   })
   const body = format === 'pdf' ? renderAdmissionRegisterPdf(report, range, filters, now) : renderAdmissionRegisterCsv(report, range, filters, now)
   const used = filterNames(filters, ['status', 'sex', 'room', 'search']) as ('status' | 'sex' | 'room' | 'search')[]
-  return recorded(db, auth, context, { body, fileName: reportFileName('admissions', range, format), contentType: contentType(format) },
+  return recorded(db, auth, context, { body, fileName: reportFileName('patient-visits', range, format), contentType: contentType(format) },
     { action: 'ADMISSIONS_REPORT_EXPORTED', entityType: 'REPORT', entityId: reportId(),
       metadata: { source: 'API', format: FORMAT[format], rows: report.rows.length, ...period(range), filters: filters.basis === 'admitted' ? used : ['basis', ...used] } })
 }
@@ -142,7 +142,7 @@ export async function exportClinicalRecord(db: PrismaClient, auth: AuthContext, 
 export async function exportClinicalAdmission(db: PrismaClient, auth: AuthContext, context: AuditContext, id: string) {
   const { report, now } = await read(db, auth, 'REPORT_CLINICAL_EXPORT', async (tx) => { const now = new Date(); return { report: await clinicalAdmissionReport(tx, id, now), now } })
   const rows = report.groups.reduce((total, group) => total + group.records.length, 0)
-  return recorded(db, auth, context, { body: renderClinicalPdf(report, now), fileName: `osagyefocare-clinical-admission-${report.reference}.pdf`, contentType: contentType('pdf') },
+  return recorded(db, auth, context, { body: renderClinicalPdf(report, now), fileName: `osagyefocare-clinical-visit-${report.reference}.pdf`, contentType: contentType('pdf') },
     { action: 'CLINICAL_REPORT_EXPORTED', entityType: 'ADMISSION', entityId: id, metadata: { source: 'API', format: 'PDF', scope: 'ADMISSION', rows } })
 }
 export async function exportClinicalHistory(db: PrismaClient, auth: AuthContext, context: AuditContext, patientId: string, query: { from: string; to: string }) {

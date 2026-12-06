@@ -1,30 +1,30 @@
 # Step 12 — Clinical records frontend integration
 
-## Phase 19A update
+## Phase 19L terminology update
 
 The clinical frontend is now admission-aware ([admissions and discharge](admissions-discharge.md)).
 The rest of this page records Step 12; where it describes appointments it is historical.
 
-- **Medical Records** (Medical Officer only) opens on the currently admitted patients, searchable by
-  name, patient number, admission number or room. Choosing one opens their medical record for that
-  admission: a banner with the patient, admission number, status, room and admission details;
-  **New clinical record**; the admission's records; its medication orders; and
-  **Discharge patient**.
-- **New clinical record** is offered only on a current admission and starts in the admission's
+- **Medical Records** (Medical Officer only) opens on patients currently at the infirmary, searchable by
+  name, patient number, visit number or room. Choosing one opens their medical record for that
+  visit: a banner with the patient, visit number, status, room and check-in details;
+  **New clinical record**; the visit's records; its medication orders; and
+  **Check Out Patient**.
+- **New clinical record** is offered only during a current visit and starts in the visit's
   room. There are no walk-in records; records made before Phase 19A stay readable, and their drafts
   can still be finished.
 - **Phase 19B:** medicines are chosen from a searchable list of the catalog, with strength, dose,
   route, frequency, duration and instructions, edited as order cards; history separates the current
-  admission from previous ones. See [medication catalog and prescribing](medication-catalog-prescribing.md).
+  visit from previous ones. See [medication catalog and prescribing](medication-catalog-prescribing.md).
   The next bullet describes the first, free-text version.
 - **Medications** is a section of the record form, like diagnoses: medicine (required), dose, route
   (with common suggestions), frequency, duration and notes, up to 30 orders. Orders are editable
   while the record is a draft and read-only once it is finalized. Record details show them, and a
   patient's medication history lists every order with its record, admission and status.
-- **Discharge** from the medical record uses the shared discharge dialog. If a draft remains the
-  dialog shows "This admission has an unfinished clinical record." and offers to open the record.
-  After discharge the medical record becomes read-only apart from amendments.
-- Record details show the admission number; legacy records linked to an appointment show it as
+- **Check-out** from the medical record uses the shared confirmation dialog. If a draft remains,
+  the dialog explains that the visit cannot be completed yet and offers to open the record.
+  After check-out the medical record becomes read-only apart from amendments.
+- Record details show the visit number; legacy records linked to an appointment show it as
   "Past appointment". `AppointmentClinicalLink` was removed with the appointment screens.
 
 ## Scope and findings

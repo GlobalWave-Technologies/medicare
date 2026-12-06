@@ -73,7 +73,7 @@ it('says how to copy by hand when the clipboard is unavailable', async () => {
 it('marks missing names on the fields in the app’s own style instead of browser bubbles', async () => {
   await render(<PatientModal role="DOCTOR_IN_CHARGE" onClose={vi.fn()} onCreated={vi.fn()} />)
   expect(host.querySelector('form')?.noValidate).toBe(true)
-  expect(host.querySelector('.register-choices')?.textContent).toBe('Register patient saves the patient record only.Register & admit saves it, then asks for the room to admit them now.')
+  expect(host.querySelector('.register-choices')?.textContent).toBe('Register patient saves the patient record only.Register & check in saves it, then asks for the room and check-in time.')
   await act(async () => { host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })) }); await tick()
   const first = host.querySelector<HTMLInputElement>('#patient-first-name')!, last = host.querySelector<HTMLInputElement>('#patient-last-name')!
   expect([first.getAttribute('aria-invalid'), last.getAttribute('aria-invalid')]).toEqual(['true', 'true'])
@@ -93,10 +93,10 @@ it('marks missing names on the fields in the app’s own style instead of browse
 it('summarises the patient, admission and room before discharge and says what stays in the history', async () => {
   await render(<DischargeDialog admission={admission} onClose={vi.fn()} onSaved={vi.fn()} />)
   const summary = Array.from(host.querySelectorAll('.stay-summary > div')).map((item) => [item.querySelector('dt')?.textContent, item.querySelector('dd')?.textContent])
-  expect(summary.map(([label]) => label)).toEqual(['Patient', 'Admission', 'Room'])
+  expect(summary.map(([label]) => label)).toEqual(['Patient', 'Visit number', 'Room'])
   expect(summary[1]![1]).toBe(admission.admissionNumber); expect(summary[2]![1]).toBe(admission.roomNumber)
   const describedBy = host.querySelector('[role="dialog"]')!.getAttribute('aria-describedby')!
-  expect(document.getElementById(describedBy)?.textContent).toContain('stay in their history')
+  expect(document.getElementById(describedBy)?.textContent).toContain('visit history')
 })
 
 it('offers Sign out inside the phone navigation drawer and closes the drawer when it is chosen', async () => {

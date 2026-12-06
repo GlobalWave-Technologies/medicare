@@ -148,7 +148,7 @@ function setArchived(db: PrismaClient, auth: AuthContext, context: AuditContext,
     // Archiving is administrative deactivation, never a side effect of discharge, and is refused
     // while the patient is in hospital (the database enforces this too).
     if (archived && current.admissions.length) {
-      throw new AppError(409, 'PATIENT_CURRENTLY_ADMITTED', 'Discharge the patient before archiving the record')
+      throw new AppError(409, 'PATIENT_CURRENTLY_ADMITTED', 'Check out the patient before archiving the record')
     }
     if (!archived) await rejectProbableDuplicate(tx, current, id)
     const patient = await tx.patient.update({ where: { id }, data: { archivedAt: archived ? new Date() : null }, select: patientSelect })

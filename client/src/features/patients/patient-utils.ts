@@ -72,7 +72,7 @@ export function patientError(error: unknown): string {
   if (error.status === 403) return 'You do not have permission to perform this patient action.'
   if (error.status === 404) return 'Patient not found.'
   if (error.code === 'PATIENT_ARCHIVED') return 'This patient is archived. Reactivate the record before editing.'
-  if (error.code === 'PATIENT_CURRENTLY_ADMITTED') return 'This patient is currently admitted. Discharge the patient before archiving the record.'
+  if (error.code === 'PATIENT_CURRENTLY_ADMITTED') return 'This patient has an active visit. Check them out before archiving the record.'
   if (error.code === 'VALIDATION_ERROR' || error.code === 'INVALID_PATIENT_DATA') return 'Please check the patient details, including the date of birth.'
   if (error.code === 'PATIENT_IDENTIFIER_CONFLICT') return 'The patient number could not be assigned. Please try again.'
   return 'The patient request could not be completed. Please try again.'

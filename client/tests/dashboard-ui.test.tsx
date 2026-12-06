@@ -50,43 +50,43 @@ it('asks the server for the last 30 GMT days with no role, scope or staff select
   expect(vi.mocked(dashboardApi.get).mock.calls[0]![1]).toBeInstanceOf(AbortSignal)
   expect(host.querySelectorAll('input[type=date]')).toHaveLength(2); expect(host.textContent).not.toMatch(/View as|Switch role|Role:/)
 })
-it.each(['ADMIN', 'RECORDS_OFFICER'] as const)('gives %s current admissions, total patients and today’s admissions and discharges', async (role) => {
+it.each(['ADMIN', 'RECORDS_OFFICER'] as const)('gives %s current patients, total patients and today’s check-ins and check-outs', async (role) => {
   await render(role)
   // Administrators also see how many staff are active now (a count only), linking to Staff Activity.
-  expect(cards()).toEqual([['Currently admitted', '9'], ['Total patients', '128'], ['Admissions today', '5'], ['Discharges today', '2'], ...(role === 'ADMIN' ? [['Staff active now', '4']] : [])])
+  expect(cards()).toEqual([['Currently at Infirmary', '9'], ['Total patients', '128'], ['Check-ins today', '5'], ['Check-outs today', '2'], ...(role === 'ADMIN' ? [['Staff active now', '4']] : [])])
   if (role === 'ADMIN') { expect(host.querySelector('.dashboard-kpis')!.textContent).toContain('7 people signed in today'); await click('Open Staff Activity'); expect(onView).toHaveBeenLastCalledWith('Activity') }
   expect(host.querySelector('.dashboard-kpis')!.textContent).toContain('6 archived records kept separately')
   expect(host.querySelector('.dashboard-kpis')!.textContent).not.toMatch(/draft|encounter|amendment|diagnos|complaint|clinical|unfinished|Active staff|Unread notifications/i)
 })
-it('gives Medical Officers current admissions, today’s movements and their own unfinished records', async () => {
+it('gives Medical Officers current patients, today’s visits and their own unfinished records', async () => {
   await render('DOCTOR_IN_CHARGE')
-  expect(cards()).toEqual([['Currently admitted', '9'], ['Admissions today', '5'], ['Discharges today', '2'], ['My unfinished records', '3']])
-  expect(host.textContent).toContain('Drafts to finalize before discharge')
+  expect(cards()).toEqual([['Currently at Infirmary', '9'], ['Check-ins today', '5'], ['Check-outs today', '2'], ['My unfinished records', '3']])
+  expect(host.textContent).toContain('Drafts to finalize before check-out')
   expect(host.textContent).not.toMatch(/Total patients|Active staff|Recent discharges/)
 })
-it('draws the live admissions and discharges series from the server data only', async () => {
-  await render('RECORDS_OFFICER'); await click('Admissions & Discharges')
+it('draws the live check-in and check-out series from the server data only', async () => {
+  await render('RECORDS_OFFICER'); await click('Patient Visit Activity')
   const chart = section('activity-title')
-  expect(chart.querySelector('h2')?.textContent).toBe('Admissions and discharges')
-  expect(chart.querySelector('#activity-summary')?.textContent).toMatch(/^17 admissions and 10 discharges in the last 30 days\. Most admissions: .+ \(5\)\.$/)
-  expect(Array.from(chart.querySelectorAll('.activity-legend li')).map((item) => item.textContent)).toEqual(['Admissions', 'Discharges'])
+  expect(chart.querySelector('h2')?.textContent).toBe('Patient Visit Activity')
+  expect(chart.querySelector('#activity-summary')?.textContent).toMatch(/^17 check-ins and 10 check-outs in the last 30 days\. Most check-ins: .+ \(5\)\.$/)
+  expect(Array.from(chart.querySelectorAll('.activity-legend li')).map((item) => item.textContent)).toEqual(['Check-ins', 'Check-outs'])
   const paths = Array.from(chart.querySelectorAll<SVGPathElement>('.activity-frame path.activity-line'))
   expect(paths).toHaveLength(2); for (const path of paths) expect(path.getAttribute('d')!.match(/[ML]/g)).toHaveLength(7)
-  // Different marker shapes, not only colours: circles for admissions, squares for discharges.
+  // Different marker shapes, not only colours: circles for check-ins, squares for check-outs.
   expect(chart.querySelectorAll('.activity-frame .series-admissions circle')).toHaveLength(7); expect(chart.querySelectorAll('.activity-frame .series-discharges rect')).toHaveLength(7)
   // Seven day labels and three whole-number gridlines (0, 3, 6) for a peak of 5.
   expect(chart.querySelectorAll('.activity-frame text.activity-axis')).toHaveLength(7 + 3)
   const rows = Array.from(chart.querySelectorAll('.chart-data tbody tr')).map((row) => Array.from(row.querySelectorAll('td')).map((cell) => cell.textContent))
   expect(rows).toEqual(week.map((point) => [String(point.admissions), String(point.discharges)]))
-  expect(chart.querySelector('.activity-frame')?.getAttribute('aria-label')).toBe('Admissions and discharges per day, in the last 30 days. Use the left and right arrow keys to read each day.')
+  expect(chart.querySelector('.activity-frame')?.getAttribute('aria-label')).toBe('Patient Visit Activity per day, in the last 30 days. Use the left and right arrow keys to read each day.')
 })
 it('reads each day with the keyboard, in a tooltip and a polite announcement', async () => {
-  await render('ADMIN'); await click('Admissions & Discharges')
+  await render('ADMIN'); await click('Patient Visit Activity')
   await act(async () => frame().focus())
   const live = () => host.querySelector('.activity-chart [aria-live="polite"]')!.textContent
-  expect(host.querySelector('.activity-tooltip')?.textContent).toMatch(/Admissions5Discharges2$/); expect(live()).toMatch(/: 5 admissions, 2 discharges$/)
-  await key('ArrowLeft'); expect(live()).toMatch(/: 2 admissions, 1 discharge$/)
-  await key('Home'); expect(live()).toMatch(/: 2 admissions, 1 discharge$/); expect(host.querySelector('.activity-tooltip')?.className).toContain('align-start')
+  expect(host.querySelector('.activity-tooltip')?.textContent).toMatch(/Check-ins5Check-outs2$/); expect(live()).toMatch(/: 5 check-ins, 2 check-outs$/)
+  await key('ArrowLeft'); expect(live()).toMatch(/: 2 check-ins, 1 check-out$/)
+  await key('Home'); expect(live()).toMatch(/: 2 check-ins, 1 check-out$/); expect(host.querySelector('.activity-tooltip')?.className).toContain('align-start')
   await key('End'); expect(host.querySelector('.activity-tooltip')?.className).toContain('align-end')
   await act(async () => frame().blur()); expect(host.querySelector('.activity-tooltip')).toBeNull(); expect(live()).toBe('')
 })
@@ -136,7 +136,7 @@ it('ignores a slower response for a superseded period and aborts it', async () =
   expect((vi.mocked(dashboardApi.get).mock.calls[0]![1] as AbortSignal).aborted).toBe(true)
   second.resolve({ ...adminDashboard, today: { admissions: 21, discharges: 0 } }); await tick()
   first.resolve(adminDashboard); await tick()
-  expect(cards()[2]).toEqual(['Admissions today', '21'])
+  expect(cards()[2]).toEqual(['Check-ins today', '21'])
 })
 it('shows a safe error with its reference and recovers on Try again', async () => {
   vi.mocked(dashboardApi.get).mockRejectedValueOnce(new ApiError(500, 'relation "Admission" does not exist', 'INTERNAL_ERROR', 'req-dash-500'))
@@ -154,9 +154,9 @@ it('replaces an all-zero chart with a short empty message, and keeps zero counts
   vi.mocked(admissionsApi.list).mockResolvedValue({ items: [], pagination: { page: 1, limit: 5, total: 0, totalPages: 0 } })
   await render('RECORDS_OFFICER', { ...recordsDashboard, today: { admissions: 0, discharges: 0 }, activity: emptyActivity, snapshot: { currentAdmissions: 0, unreadNotifications: 0, activePatients: 0, archivedPatients: 0 } })
   expect(cards().map(([, value]) => value)).toEqual(['0', '0', '0', '0'])
-  await click('Admissions & Discharges')
-  expect(host.querySelector('.chart-empty')?.textContent).toBe('No admission activity recorded for this period.'); expect(host.querySelector('.activity-chart, .activity-frame')).toBeNull()
-  expect(section('recent-admitted').textContent).toContain('No patients are currently admitted.'); expect(section('recent-discharged').textContent).toContain('No discharges yet.')
+  await click('Patient Visit Activity')
+  expect(host.querySelector('.chart-empty')?.textContent).toBe('No patient visit activity recorded for this period.'); expect(host.querySelector('.activity-chart, .activity-frame')).toBeNull()
+  expect(section('recent-admitted').textContent).toContain('No patients are currently at the infirmary.'); expect(section('recent-discharged').textContent).toContain('No completed visits yet.')
   expect(host.textContent).not.toMatch(/NaN|undefined|null|Infinity/)
 })
 it.each(['ADMIN', 'RECORDS_OFFICER', 'DOCTOR_IN_CHARGE'] as const)('%s sees recent admissions, and only Admin and Records see recent discharges', async (role) => {
@@ -167,8 +167,8 @@ it.each(['ADMIN', 'RECORDS_OFFICER', 'DOCTOR_IN_CHARGE'] as const)('%s sees rece
   await act(async () => section('recent-admitted').querySelector<HTMLButtonElement>('.kpi-action')!.click()); expect(onView).toHaveBeenLastCalledWith('Patients', 'admitted')
 })
 it.each([
-  ['ADMIN', 'View admitted patients', ['Patients', 'admitted']], ['ADMIN', 'View patients', ['Patients']], ['RECORDS_OFFICER', 'View discharged patients', ['Patients', 'discharged']],
-  ['DOCTOR_IN_CHARGE', 'View admitted patients', ['Patients', 'admitted']], ['DOCTOR_IN_CHARGE', 'Open medical records', ['Medical records']],
+  ['ADMIN', 'View patients currently at the infirmary', ['Patients', 'admitted']], ['ADMIN', 'View patients', ['Patients']], ['RECORDS_OFFICER', 'View completed visits', ['Patients', 'discharged']],
+  ['DOCTOR_IN_CHARGE', 'View patients currently at the infirmary', ['Patients', 'admitted']], ['DOCTOR_IN_CHARGE', 'Open medical records', ['Medical records']],
 ] as const)('%s card action %s opens the right list', async (role, label, target) => {
   await render(role); await click(label); expect(onView).toHaveBeenLastCalledWith(...target)
 })
@@ -196,7 +196,7 @@ it('defaults to complaint counts and occurrence percentages, and switches views 
   expect(host.querySelector('.complaint-bars')?.textContent).toContain('Fever6 (60.0%)')
   expect(host.querySelector('.complaint-bars')?.textContent).toContain('Historical free text (unmatched)1 (10.0%)')
   expect(host.querySelector('.complaint-kpis')?.textContent).toContain('Records containing complaints7')
-  await click('Admissions & Discharges'); expect(host.querySelector('.activity-chart')).not.toBeNull()
+  await click('Patient Visit Activity'); expect(host.querySelector('.activity-chart')).not.toBeNull()
   await click('Presenting Complaints'); expect(dashboardApi.get).toHaveBeenCalledOnce()
 })
 it('does not relabel old complaint figures after a different period fails', async () => {

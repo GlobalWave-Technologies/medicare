@@ -62,7 +62,7 @@ it.each(['ADMIN', 'RECORDS_OFFICER'] as const)('gives %s a Management report tab
 it('summarises the period: activity, sex distribution with shares, ranked complaints and the trend', async () => {
   await open()
   const cards = Array.from(host.querySelectorAll('.kpi-card')).map((card) => [card.querySelector('h3')?.textContent, card.querySelector('.kpi-value')?.textContent])
-  expect(cards).toEqual([['Patients registered', '14'], ['Admissions', '9'], ['Discharges', '6'], ['Clinical records written', '12'], ['Currently admitted', '5']])
+  expect(cards).toEqual([['Patients registered', '14'], ['Check-ins', '9'], ['Check-outs', '6'], ['Clinical records written', '12'], ['Currently at Infirmary', '5']])
   expect(rows('Patient sex')).toEqual([['Male', '6', '42.9%', '4', '44.4%'], ['Female', '7', '50.0%', '4', '44.4%'], ['Not recorded', '1', '7.1%', '1', '11.1%'], ['Total', '14', '100.0%', '9', '100.0%']])
   const complaints = rows('Most common complaints')
   expect(complaints).toHaveLength(13)
@@ -74,12 +74,12 @@ it('summarises the period: activity, sex distribution with shares, ranked compla
   expect(host.textContent).toContain('no diagnosis is inferred from them')
   // Tables are labelled for screen readers; the chart has its own text summary and data table.
   expect(Array.from(host.querySelectorAll('.report-table caption')).map((caption) => caption.textContent)).toEqual([
-    expect.stringMatching(/^Patient sex: patients registered and admissions in /), expect.stringMatching(/^Most common complaints in /)])
+    expect.stringMatching(/^Patient sex: patients registered and visits checked in during /), expect.stringMatching(/^Most common complaints in /)])
   const trend = host.querySelector('section[aria-labelledby="management-trend"]')!
   expect(trend.querySelector('figure, [role="img"], table')).not.toBeNull()
   // How each figure is counted is shown with the report (Phase 19I).
-  expect(Array.from(host.querySelectorAll('.report-definitions dt')).map((term) => term.textContent)).toEqual(['Patients registered', 'Admissions', 'Discharges',
-    'Clinical records written', 'Currently admitted', 'Patient sex', 'Most common complaints'])
+  expect(Array.from(host.querySelectorAll('.report-definitions dt')).map((term) => term.textContent)).toEqual(['Patients registered', 'Check-ins', 'Check-outs',
+    'Clinical records written', 'Currently at Infirmary', 'Patient sex', 'Most common complaints'])
   // On a narrow phone a table scrolls inside its own box, which the keyboard can reach and which is named.
   expect(Array.from(host.querySelectorAll('.report-table-wrap')).map((wrap) => [wrap.getAttribute('role'), wrap.getAttribute('aria-label'), wrap.getAttribute('tabindex')]))
     .toEqual([['region', 'Patient sex table', '0'], ['region', 'Most common complaints table', '0']])
@@ -129,7 +129,7 @@ it('says when nothing was recorded, and still offers a meaningful empty-period d
   await open()
   expect(host.querySelector('.report-empty-period[role="status"]')?.textContent).toBe('No activity was recorded for this reporting period.')
   expect(host.textContent).toContain('No complaints were recorded on clinical records in this period.')
-  expect(host.textContent).toContain('No admissions or discharges were recorded in this period.')
+  expect(host.textContent).toContain('No patient visits were checked in or out during this period.')
   expect(host.querySelector('.report-export p')?.textContent).toContain('(with a note that no activity was recorded)')
   expect(button('Download CSV')!.disabled).toBe(false)
 })

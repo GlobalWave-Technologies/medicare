@@ -14,9 +14,9 @@ export const initials = (member: Pick<StaffMember, 'firstName' | 'lastName'>) =>
 
 // Mirrors the server permission matrix so administrators can see what a role change means.
 export const roleAccess: Record<BackendRole, string> = {
-  ADMIN: 'Staff accounts and access, patient registration and admission, room changes, reports and staff broadcasts. No access to clinical records.',
-  RECORDS_OFFICER: 'Patient registration and demographics, admission and room changes, and reports. No access to clinical records or staff administration.',
-  DOCTOR_IN_CHARGE: 'Patient registration, admission, room changes, medical records, medications and discharge. No staff administration.',
+  ADMIN: 'Staff accounts and access, patient registration and check-in, room changes, reports and staff broadcasts. No access to clinical records.',
+  RECORDS_OFFICER: 'Patient registration and demographics, check-in and room changes, and reports. No access to clinical records or staff administration.',
+  DOCTOR_IN_CHARGE: 'Patient registration, check-in, room changes, medical records, medications and check-out. No staff administration.',
 }
 export const statusLabels: Record<StaffStatus, string> = { PENDING: 'Pending', ACTIVE: 'Active', SUSPENDED: 'Suspended', DISABLED: 'Disabled' }
 export const statusMeaning: Record<StaffStatus, string> = {

@@ -53,18 +53,18 @@ function AdmissionView({ report }: { report: AdmissionReport }) {
   return <>
     <section className="report-section" aria-labelledby="admissions-now">
       <SectionHead id="admissions-now" title="Current status"><p>Right now, regardless of the reporting period.</p></SectionHead>
-      <div className="kpi-grid"><KpiCard label="Currently admitted" value={formatCount(report.snapshot.currentAdmissions)} detail="Patients in the infirmary now." /></div>
+      <div className="kpi-grid"><KpiCard label="Currently at Infirmary" value={formatCount(report.snapshot.currentAdmissions)} detail="Patients at the infirmary now." /></div>
     </section>
     <section className="report-section" aria-labelledby="admissions-period">
-      <SectionHead id="admissions-period" title="In this reporting period"><p>Admissions are counted by admission time and discharges by discharge time, each in its own period. A readmission counts as a new admission.</p></SectionHead>
+      <SectionHead id="admissions-period" title="In this reporting period"><p>Visits are counted by check-in and check-out time, each in its own period. A return visit counts as a new visit.</p></SectionHead>
       <div className="kpi-grid">
-        <KpiCard label="Admissions" value={formatCount(summary.admissionsInRange)} detail={`${rangeLabel(range)} (Ghana dates).`} />
-        <KpiCard label="Discharges" value={formatCount(summary.dischargesInRange)} detail={`${rangeLabel(range)} (Ghana dates).`} />
+        <KpiCard label="Check-ins" value={formatCount(summary.admissionsInRange)} detail={`${rangeLabel(range)} (Ghana dates).`} />
+        <KpiCard label="Check-outs" value={formatCount(summary.dischargesInRange)} detail={`${rangeLabel(range)} (Ghana dates).`} />
       </div>
-      {!summary.admissionsInRange && !summary.dischargesInRange ? <p className="report-empty">No admissions or discharges were recorded in this period.</p>
-        : <TrendChart title={`Admissions and discharges per ${lower(range.bucket)}`} unit="admissions and discharges" bucket={range.bucket} periods={series.map((row) => row.period)} series={[
-          { label: 'Admissions', tone: 'primary', values: series.map((row) => row.admissions) },
-          { label: 'Discharges', tone: 'secondary', values: series.map((row) => row.discharges) }]} />}
+      {!summary.admissionsInRange && !summary.dischargesInRange ? <p className="report-empty">No patient visits were checked in or out during this period.</p>
+        : <TrendChart title={`Patient Visit Activity per ${lower(range.bucket)}`} unit="check-ins and check-outs" bucket={range.bucket} periods={series.map((row) => row.period)} series={[
+          { label: 'Check-ins', tone: 'primary', values: series.map((row) => row.admissions) },
+          { label: 'Check-outs', tone: 'secondary', values: series.map((row) => row.discharges) }]} />}
     </section>
   </>
 }

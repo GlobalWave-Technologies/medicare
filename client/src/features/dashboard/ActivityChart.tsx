@@ -5,8 +5,8 @@ import { longDay, pointSummary, shortDay } from './dashboard-utils'
 
 // The two series differ by line style and marker shape as well as colour, so neither relies on colour alone.
 const lines = [
-  { key: 'admissions', label: 'Admissions', one: 'admission', className: 'series-admissions' },
-  { key: 'discharges', label: 'Discharges', one: 'discharge', className: 'series-discharges' },
+  { key: 'admissions', label: 'Check-ins', one: 'check-in', className: 'series-admissions' },
+  { key: 'discharges', label: 'Check-outs', one: 'check-out', className: 'series-discharges' },
 ] as const
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null), [width, setWidth] = useState(640)
@@ -20,7 +20,7 @@ function useWidth() {
   return [ref, width] as const
 }
 
-// Daily admissions and discharges exactly as the server counted them: one point per UTC day, nothing smoothed or filled in.
+// Daily check-ins and check-outs exactly as the server counted them: one point per UTC day, nothing smoothed or filled in.
 export function ActivityChart({ series, title, busy = false }: { series: ActivityPoint[]; title: string; busy?: boolean }) {
   const id = useId(), [frame, width] = useWidth(), [active, setActive] = useState<number | null>(null)
   const count = series.length, many = count > 10, compact = width < 480
@@ -77,7 +77,7 @@ export function ActivityChart({ series, title, busy = false }: { series: Activit
       <div className="report-table-scroll" role="region" aria-label={`${title} data`} tabIndex={0}>
         <table>
           <caption className="visually-hidden">{title}, by day (UTC)</caption>
-          <thead><tr><th scope="col">Date</th><th scope="col">Admissions</th><th scope="col">Discharges</th></tr></thead>
+          <thead><tr><th scope="col">Date</th><th scope="col">Check-ins</th><th scope="col">Check-outs</th></tr></thead>
           <tbody>{series.map((item) => <tr key={item.period}><th scope="row">{longDay(item.period)}</th><td>{formatCount(item.admissions)}</td><td>{formatCount(item.discharges)}</td></tr>)}</tbody>
         </table>
       </div>

@@ -136,7 +136,7 @@ describe('forms', () => {
     const create = vi.spyOn(encountersApi, 'create').mockRejectedValueOnce(new ApiError(409, 'raw', 'ADMISSION_NOT_CURRENT')).mockResolvedValue({ encounter })
     await render(<EncounterForm user={doctor} patient={patient} admission={admission} onClose={vi.fn()} onSaved={vi.fn()} />)
     await fill('clinicalNotes', 'Ward note'); await submit()
-    expect(host.textContent).toContain('This admission has been discharged.')
+    expect(host.textContent).toContain('This visit is complete. Clinical records can only be opened on a current visit; earlier records remain readable.')
     await submit(); expect(keyOf(create, 1)).not.toBe(keyOf(create, 0))
   })
   it('reuses the admission key after an unconfirmed admission, so the patient is admitted once', async () => {
@@ -144,7 +144,7 @@ describe('forms', () => {
     const admitted = vi.fn()
     await render(<AdmitDialog patient={patient} onClose={vi.fn()} onAdmitted={admitted} />)
     await fill('roomNumber', 'Room 4'); await submit()
-    expect(host.textContent).toContain('The admission could not be confirmed. Select Save admission again without changing anything; the patient will not be admitted twice.')
+    expect(host.textContent).toContain('The check-in could not be confirmed. Select Save check-in again without changing anything; the patient will not be checked in twice.')
     await submit()
     expect(keyOf(admit, 0)).toMatch(serverPattern); expect(keyOf(admit, 1)).toBe(keyOf(admit, 0)); expect(admitted).toHaveBeenCalledOnce()
   })

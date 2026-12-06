@@ -59,7 +59,7 @@ function Editor({ user, patient, admission, encounter, onClose, onSaved }: Props
   const stay = encounter?.admission ?? admission
   return <ClinicalDialog size="wide" title={encounter ? 'Edit clinical draft' : 'New clinical record'} busy={busy} onClose={close}>
     <form className="clinical-form" noValidate onSubmit={submit}>
-      <p className="modal-lead"><strong>{personName(patient)}</strong>{patient.sex !== undefined && <> · {sexLabel(patient.sex)}</>} · <PatientNumber value={patient.patientNumber} />{stay && <> · <span className="nowrap">Admission {stay.admissionNumber}</span></>}</p>
+      <p className="modal-lead"><strong>{personName(patient)}</strong>{patient.sex !== undefined && <> · {sexLabel(patient.sex)}</>} · <PatientNumber value={patient.patientNumber} />{stay && <> · <span className="nowrap">Visit {stay.admissionNumber}</span></>}</p>
       <div className="callout tone-info draft-final-guide"><ul>
         <li><strong>Save draft</strong>: the record stays a draft that you can still change.</li>
         <li><strong>Finalize record</strong> (from the saved record, when it is complete): it becomes part of the permanent medical record and can no longer be changed. Corrections are added as amendments.</li>

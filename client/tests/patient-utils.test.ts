@@ -48,7 +48,7 @@ describe('patient form contract and permissions', () => {
     expect(canManagePatients(role)).toBe(result); expect(canRegisterPatients(role)).toBe(true)
   })
   it('explains that an admitted patient must be discharged before archiving', () => {
-    expect(patientError(new ApiError(409, 'raw', 'PATIENT_CURRENTLY_ADMITTED'))).toBe('This patient is currently admitted. Discharge the patient before archiving the record.')
+    expect(patientError(new ApiError(409, 'raw', 'PATIENT_CURRENTLY_ADMITTED'))).toBe('This patient has an active visit. Check them out before archiving the record.')
   })
   it('does not echo duplicate patient details or internal errors', () => {
     const message = patientError(new ApiError(409, 'private other patient', 'POSSIBLE_DUPLICATE_PATIENT'))

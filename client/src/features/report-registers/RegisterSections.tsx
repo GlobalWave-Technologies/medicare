@@ -19,7 +19,7 @@ function usePage(key: string) {
 const blank = (value: string) => value.trim() || undefined
 
 // ---- Patient register ---------------------------------------------------------------------------------
-// Every patient registered in the period with identity and current admission status: never
+// Every patient registered in the period with identity and current visit status: never
 // complaints, diagnoses, notes or medicines. Filters apply on submit, and downloads use them too.
 export function PatientRegisterSection({ period }: { period: Period }) {
   const id = useId()
@@ -33,12 +33,12 @@ export function PatientRegisterSection({ period }: { period: Period }) {
     setFilters({ sex: (draft.sex || undefined) as SexFilter | undefined, status: (draft.status || undefined) as PatientRegisterFilters['status'], search: blank(draft.search) })
   }
   return <section className="report-section register-section" aria-labelledby={`${id}-title`} aria-busy={loading}>
-    <SectionHead id={`${id}-title`} title="Patient register"><p>Patients registered in the period, oldest first, with their current admission status. Identity and admission status only: no clinical information.</p></SectionHead>
+    <SectionHead id={`${id}-title`} title="Patient register"><p>Patients registered in the period, oldest first, with their current visit status. Identity and visit status only: no clinical information.</p></SectionHead>
     <form className="register-filters" onSubmit={apply} aria-label="Patient register filters">
       <label className="report-field">Sex<select name="registerSex" value={draft.sex} onChange={(event) => setDraft({ ...draft, sex: event.target.value })}>
         {sexOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <label className="report-field">Admission status<select name="registerStatus" value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value })}>
-        <option value="">All</option><option value="ADMITTED">Currently admitted</option><option value="NOT_ADMITTED">Not admitted</option></select></label>
+      <label className="report-field">Visit status<select name="registerStatus" value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value })}>
+        <option value="">All</option><option value="ADMITTED">At infirmary</option><option value="NOT_ADMITTED">Not currently at infirmary</option></select></label>
       <label className="report-field register-search">Name or patient number<input name="registerSearch" type="search" maxLength={100} autoComplete="off" value={draft.search}
         onChange={(event) => setDraft({ ...draft, search: event.target.value })} /></label>
       <div className="register-filter-actions"><button className="button button-ghost">Apply filters</button>
@@ -53,7 +53,7 @@ export function PatientRegisterSection({ period }: { period: Period }) {
       {data.rows.length ? <div className="report-table-wrap" role="region" aria-label="Patient register table" tabIndex={0}><table className="report-table register-table">
         <caption className="visually-hidden">Patient register</caption>
         <thead><tr><th scope="col">Patient number</th><th scope="col">Full name</th><th scope="col">Sex</th><th scope="col">Date of birth</th><th scope="col">Age</th>
-          <th scope="col">Registered</th><th scope="col">Admission status</th></tr></thead>
+          <th scope="col">Registered</th><th scope="col">Visit status</th></tr></thead>
         <tbody>{data.rows.map((row) => <tr key={row.patientNumber}>
           <td className="register-id"><ReportId value={row.patientNumber} /></td><th scope="row">{row.name}</th><td>{sexText(row.sex)}</td><td>{birthDate(row.dateOfBirth)}</td>
           <td>{row.age}</td><td>{reportDate(row.registeredAt)}</td><td>{patientStatusText[row.status]}</td></tr>)}</tbody>
@@ -63,8 +63,8 @@ export function PatientRegisterSection({ period }: { period: Period }) {
   </section>
 }
 
-// ---- Admissions and discharges ------------------------------------------------------------------------
-const basisOptions: [AdmissionBasis, string][] = [['admitted', 'Admitted in this period'], ['discharged', 'Discharged in this period'], ['current', 'Currently admitted']]
+// ---- Patient visit register ---------------------------------------------------------------------------
+const basisOptions: [AdmissionBasis, string][] = [['admitted', 'Checked in during this period'], ['discharged', 'Checked out during this period'], ['current', 'Active visits']]
 export function AdmissionRegisterSection({ period }: { period: Period }) {
   const id = useId()
   const [draft, setDraft] = useState({ basis: 'admitted' as AdmissionBasis, status: '', sex: '', room: '', search: '' })
@@ -80,37 +80,37 @@ export function AdmissionRegisterSection({ period }: { period: Period }) {
   }
   const filtered = Boolean(filters.status || filters.sex || filters.room || filters.search)
   return <section className="report-section register-section" aria-labelledby={`${id}-title`} aria-busy={loading}>
-    <SectionHead id={`${id}-title`} title="Admissions register"><p>One row per admission: a readmission is a new admission of the same patient, never a new registration. Discharge notes are clinical and are not shown here.</p></SectionHead>
-    <form className="register-filters" onSubmit={apply} aria-label="Admissions register filters">
+    <SectionHead id={`${id}-title`} title="Patient visit register"><p>One row per visit: a return visit is a new visit for the same patient, never a new registration. Visit summaries are clinical and are not shown here.</p></SectionHead>
+    <form className="register-filters" onSubmit={apply} aria-label="Patient visit register filters">
       <label className="report-field">Show<select name="registerBasis" value={draft.basis} onChange={(event) => setDraft({ ...draft, basis: event.target.value as AdmissionBasis })}>
         {basisOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       {draft.basis === 'admitted' && <label className="report-field">Status<select name="registerStatus" value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value })}>
-        <option value="">All</option><option value="ADMITTED">Still admitted</option><option value="DISCHARGED">Discharged</option></select></label>}
+        <option value="">All</option><option value="ADMITTED">Active</option><option value="DISCHARGED">Completed</option></select></label>}
       <label className="report-field">Sex<select name="registerSex" value={draft.sex} onChange={(event) => setDraft({ ...draft, sex: event.target.value })}>
         {sexOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       <label className="report-field">Room<input name="registerRoom" maxLength={100} autoComplete="off" value={draft.room} onChange={(event) => setDraft({ ...draft, room: event.target.value })} /></label>
-      <label className="report-field register-search">Name, patient or admission number<input name="registerSearch" type="search" maxLength={100} autoComplete="off" value={draft.search}
+      <label className="report-field register-search">Name, patient or visit number<input name="registerSearch" type="search" maxLength={100} autoComplete="off" value={draft.search}
         onChange={(event) => setDraft({ ...draft, search: event.target.value })} /></label>
       <div className="register-filter-actions"><button className="button button-ghost">Apply filters</button></div>
     </form>
-    {filters.basis === 'current' && <p className="report-hint">Patients in the infirmary now: the reporting period doesn’t apply to this list.</p>}
-    {loading && <LoadingRows label="Loading admissions…" />}
+    {filters.basis === 'current' && <p className="report-hint">Active visits for patients at the infirmary now: the reporting period doesn’t apply to this list.</p>}
+    {loading && <LoadingRows label="Loading patient visits…" />}
     {error !== undefined && <ReportFeedback error={error} onRetry={() => setRevision((n) => n + 1)} />}
     {data && !loading && <>
-      <p className="register-count" role="status">{plural(data.total, 'admission')} of {plural(data.patients, 'patient')}{filtered ? ' match these filters' : ''}.
-        {' '}In this period: {plural(data.summary.admittedInPeriod, 'admission')} and {plural(data.summary.dischargedInPeriod, 'discharge')}; {data.summary.currentlyAdmitted.toLocaleString()} in the infirmary now.</p>
+      <p className="register-count" role="status">{plural(data.total, 'visit')} for {plural(data.patients, 'patient')}{filtered ? ' match these filters' : ''}.
+        {' '}In this period: {plural(data.summary.admittedInPeriod, 'check-in')} and {plural(data.summary.dischargedInPeriod, 'check-out')}; {data.summary.currentlyAdmitted.toLocaleString()} patients currently at the infirmary.</p>
       <ExportBar formats={['pdf', 'csv']} rows={data.total} limits={data.exportLimits} run={(format) => registersApi.exportAdmissionRegister({ ...period, ...filters }, format)}
-        description="Every admission in this list (not just this page), with length of stay. Confidential: for authorized infirmary staff only." />
-      {data.rows.length ? <div className="report-table-wrap" role="region" aria-label="Admissions register table" tabIndex={0}><table className="report-table register-table">
-        <caption className="visually-hidden">Admissions register</caption>
-        <thead><tr><th scope="col">Admission number</th><th scope="col">Patient number</th><th scope="col">Patient name</th><th scope="col">Sex</th><th scope="col">Room</th>
-          <th scope="col">Admitted (GMT)</th><th scope="col">Discharged (GMT)</th><th scope="col">Length of stay</th><th scope="col">Status</th></tr></thead>
+        description="Every visit in this list (not just this page), with visit duration. Confidential: for authorized infirmary staff only." />
+      {data.rows.length ? <div className="report-table-wrap" role="region" aria-label="Patient visit register table" tabIndex={0}><table className="report-table register-table">
+        <caption className="visually-hidden">Patient visit register</caption>
+        <thead><tr><th scope="col">Visit number</th><th scope="col">Patient number</th><th scope="col">Patient name</th><th scope="col">Sex</th><th scope="col">Room</th>
+          <th scope="col">Checked in (GMT)</th><th scope="col">Checked out (GMT)</th><th scope="col">Visit duration</th><th scope="col">Status</th></tr></thead>
         <tbody>{data.rows.map((row) => <tr key={row.admissionNumber}>
           <td className="register-id"><ReportId value={row.admissionNumber} /></td><td className="register-id"><ReportId value={row.patientNumber} /></td><th scope="row">{row.name}</th><td>{sexText(row.sex)}</td>
           <td>{row.room}</td><td>{reportDateTime(row.admittedAt)}</td><td>{row.dischargedAt ? reportDateTime(row.dischargedAt) : '—'}</td>
-          <td>{row.lengthOfStay.text}{row.lengthOfStay.ongoing ? ' so far' : ''}</td><td>{row.status === 'ADMITTED' ? 'Admitted' : 'Discharged'}</td></tr>)}</tbody>
-      </table></div> : <p className="report-empty">No admissions match this period and these filters.</p>}
-      <Pagination pagination={data.pagination} onPage={setPage} label="Admissions register pages" />
+          <td>{row.lengthOfStay.text}{row.lengthOfStay.ongoing ? ' so far' : ''}</td><td>{row.status === 'ADMITTED' ? 'Active' : 'Completed'}</td></tr>)}</tbody>
+      </table></div> : <p className="report-empty">No visits match this period and these filters.</p>}
+      <Pagination pagination={data.pagination} onPage={setPage} label="Patient visit register pages" />
     </>}
   </section>
 }

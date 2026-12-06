@@ -2,7 +2,7 @@
 
 ## Phase 19K current behavior
 
-The Overview defaults to **Presenting Complaints**, last 30 Ghana/GMT days. It displays occurrence and record totals, the leading category, and a responsive top-ten horizontal chart with occurrence percentages. **Admissions & Discharges** remains available through an accessible pressed-button switch with no extra request. Period controls offer 7, 30, 90 days and custom inclusive dates up to 366 days. Both charts use one database-backed dashboard response. See [dashboard API](dashboard-reports-api.md) and [staff guide](staff-release-guide.md) for inclusion and authorization rules. All product descriptors now say **Infirmary Records**; the product remains **OsagyefoCare**.
+The Overview defaults to **Presenting Complaints**, last 30 Ghana/GMT days. It displays occurrence and record totals, the leading category, and a responsive top-ten horizontal chart with occurrence percentages. **Patient Visit Activity** remains available through an accessible pressed-button switch with no extra request; its existing chart presents check-ins and check-outs. Period controls offer 7, 30, 90 days and custom inclusive dates up to 366 days. Both charts use one database-backed dashboard response. See [dashboard API](dashboard-reports-api.md) and [staff guide](staff-release-guide.md) for inclusion and authorization rules. All product descriptors now say **Infirmary Records**; the product remains **OsagyefoCare**.
 
 The sections below retain the earlier implementation history.
 

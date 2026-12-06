@@ -20,20 +20,20 @@ export function renderManagementPdf(report: ManagementReport) {
   doc.heading('Patient activity', 70)
   doc.tiles([
     { label: 'Patients registered', value: formatCount(activity.registrations), detail: 'Registered in the period' },
-    { label: 'Admissions', value: formatCount(activity.admissions), detail: 'Admitted in the period' },
-    { label: 'Discharges', value: formatCount(activity.discharges), detail: 'Discharged in the period' },
+    { label: 'Check-ins', value: formatCount(activity.admissions), detail: 'Patient visits checked in during the period' },
+    { label: 'Check-outs', value: formatCount(activity.discharges), detail: 'Patient visits checked out during the period' },
     { label: 'Clinical records written', value: formatCount(activity.clinicalRecords), detail: `${formatCount(activity.finalizedRecords)} finalized · ${formatCount(activity.draftRecords)} draft` },
-    { label: 'Currently admitted', value: formatCount(activity.currentAdmissions), detail: 'When generated; not tied to the period' },
+    { label: 'Currently at Infirmary', value: formatCount(activity.currentAdmissions), detail: 'When generated; not tied to the period' },
   ])
 
   doc.heading('Patient sex', 120)
-  const registered = report.sex.registrations, admitted = report.sex.admissions
+  const registered = report.sex.registrations, visitSex = report.sex.admissions
   const sum = (counts: typeof registered) => counts.male + counts.female + counts.notRecorded
   doc.table([{ title: 'Sex', width: 150 }, { title: 'Patients registered', width: 100, align: 'right' }, { title: 'Share', width: 70, align: 'right' },
-    { title: 'Admissions', width: 100, align: 'right' }, { title: 'Share', width: 70, align: 'right' }],
+    { title: 'Visits', width: 100, align: 'right' }, { title: 'Share', width: 70, align: 'right' }],
   [...([['Male', 'male'], ['Female', 'female'], ['Not recorded', 'notRecorded']] as const).map(([label, key]) => ({
-    cells: [label, formatCount(registered[key]), share(registered[key], sum(registered)), formatCount(admitted[key]), share(admitted[key], sum(admitted))] })),
-  { cells: ['Total', formatCount(sum(registered)), sum(registered) ? '100.0%' : '–', formatCount(sum(admitted)), sum(admitted) ? '100.0%' : '–'], bold: true }])
+    cells: [label, formatCount(registered[key]), share(registered[key], sum(registered)), formatCount(visitSex[key]), share(visitSex[key], sum(visitSex))] })),
+  { cells: ['Total', formatCount(sum(registered)), sum(registered) ? '100.0%' : '–', formatCount(sum(visitSex)), sum(visitSex) ? '100.0%' : '–'], bold: true }])
   doc.paragraph('“Not recorded” means the patient was registered before sex was recorded; it is never guessed.', { size: 8.5, color: [0.3, 0.33, 0.39] })
 
   const { complaints } = report
@@ -50,16 +50,16 @@ export function renderManagementPdf(report: ManagementReport) {
   }
 
   const quiet = !activity.admissions && !activity.discharges && !activity.registrations, charted = !quiet && report.series.length <= 31
-  doc.heading(`Admissions and discharges by ${unit}`, charted ? 216 : 70)
-  if (quiet) doc.paragraph('No admissions, discharges or registrations were recorded in this period.', { color: [0.3, 0.33, 0.39] })
+  doc.heading(`Patient Visit Activity by ${unit}`, charted ? 216 : 70)
+  if (quiet) doc.paragraph('No patient visits were checked in or out and no patients were registered during this period.', { color: [0.3, 0.33, 0.39] })
   else {
-    if (charted) doc.chart([{ label: 'Admissions', values: report.series.map((row) => row.admissions) }, { label: 'Discharges', values: report.series.map((row) => row.discharges) }],
+    if (charted) doc.chart([{ label: 'Check-ins', values: report.series.map((row) => row.admissions) }, { label: 'Check-outs', values: report.series.map((row) => row.discharges) }],
       report.series.map((row) => bucket === 'month' ? formatMonth(row.period) : formatDayMonth(row.period)))
     doc.table([{ title: unit === 'day' ? 'Date' : unit === 'week' ? 'Week' : 'Month', width: 200 }, { title: 'Patients registered', width: 110, align: 'right' },
-      { title: 'Admissions', width: 95, align: 'right' }, { title: 'Discharges', width: 95, align: 'right' }],
+      { title: 'Check-ins', width: 95, align: 'right' }, { title: 'Check-outs', width: 95, align: 'right' }],
     [...report.series.map((row) => ({ cells: [periodName(row.period), formatCount(row.registrations), formatCount(row.admissions), formatCount(row.discharges)] })),
       { cells: ['Total', formatCount(activity.registrations), formatCount(activity.admissions), formatCount(activity.discharges)], bold: true }],
-    { continued: `Admissions and discharges by ${unit}` })
+    { continued: `Patient Visit Activity by ${unit}` })
   }
 
   doc.heading('How these figures are counted', 60)

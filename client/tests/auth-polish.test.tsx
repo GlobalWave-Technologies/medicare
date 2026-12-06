@@ -37,7 +37,7 @@ it('presents factual, operational wording in a banner and a main landmark, with 
   await render()
   const banner = host.querySelector('header.login-visual')!, main = host.querySelector('main.login-form-wrap')!
   expect(banner.querySelector('.login-headline')?.textContent).toBe('Secure records.Clearer care.')
-  expect(banner.textContent).toContain('A protected workspace for managing patient admissions, clinical records and infirmary operations.')
+  expect(banner.textContent).toContain('A protected workspace for managing patient visits, clinical records and infirmary operations.')
   expect(banner.textContent).toContain('Access for authorized infirmary staff')
   expect(banner.querySelector('.brand-copy')?.textContent).toBe('OsagyefoCareInfirmary Records')
   expect(host.textContent).not.toMatch(/Clarity for every|moments that matter|GlobalWave|HIPAA|unhackable|military-grade|completely secure/i)

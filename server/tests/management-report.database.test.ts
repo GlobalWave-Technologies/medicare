@@ -154,7 +154,7 @@ describe('management report exports', () => {
     entries.forEach((line, index) => expect(raw.slice(Number(line.slice(0, 10)), Number(line.slice(0, 10)) + `${index + 1} 0 obj`.length)).toBe(`${index + 1} 0 obj`))
     const pages = pdfPages(pdf), text = pdfText(pdf)
     for (const phrase of ['OsagyefoCare Infirmary Records', 'Kwame Nkrumah Hall Infirmary', 'Management report', 'Reporting period: 1 May 2023 – 31 May 2023 (Ghana calendar dates)',
-      'Patient activity', 'Patient sex', 'Most common complaints', 'Admissions and discharges by week', `Page 1 of ${pages.length}`, 'Not recorded', 'Fever',
+      'Patient activity', 'Patient sex', 'Most common complaints', 'Patient Visit Activity by week', `Page 1 of ${pages.length}`, 'Not recorded', 'Fever',
       'Chills (no longer offered)', 'Recorded as free text before the complaint list', '1 finalized · 5 draft', 'How these figures are counted'])
       expect(text).toContain(phrase)
     expect(text).not.toMatch(/PrivatePatient|PT-[0-9A-F]{8}|PrivateClinical|Malaria|PrivateTyped|PrivateRoom|CONFIDENTIAL/)
@@ -170,9 +170,9 @@ describe('management report exports', () => {
     expect(lines[0]).toBe('Section,Item,Value,Percentage')
     for (const line of ['Report,Period start (Ghana date),2023-05-01,', 'Report,"Period end (Ghana date, inclusive)",2023-05-31,', 'Patient activity,Patients registered,6,',
       'Patient activity,Clinical records written - finalized,1,', 'Patient activity,Clinical records written - drafts,5,',
-      'Patient activity,Admissions,4,', 'Patient activity,Discharges,2,', 'Patient sex - patients registered,Male,3,50', 'Patient sex - patients registered,Not recorded,1,16.7',
-      'Patient sex - admissions,Female,1,25', 'Complaints,Fever,4,44.4', 'Complaints,Chills,1,11.1', 'Complaints,Recorded as free text before the complaint list,1,11.1',
-      'Complaints,Total complaints recorded,9,100', 'Trend - admissions,2023-05-01,1,']) expect(lines).toContain(line)
+      'Patient activity,Check-ins,4,', 'Patient activity,Check-outs,2,', 'Patient sex - patients registered,Male,3,50', 'Patient sex - patients registered,Not recorded,1,16.7',
+      'Patient sex - visits,Female,1,25', 'Complaints,Fever,4,44.4', 'Complaints,Chills,1,11.1', 'Complaints,Recorded as free text before the complaint list,1,11.1',
+      'Complaints,Total complaints recorded,9,100', 'Trend - check-ins,2023-05-01,1,']) expect(lines).toContain(line)
     expect(lines).toContain(`Complaints,'${injected},1,11.1`)
     expect(lines.every((line) => line === '' || line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).length === 4)).toBe(true)
     expect(bytes.toString('utf8')).not.toMatch(/PrivatePatient|PT-[0-9A-F]{8}|PrivateClinical|Malaria|PrivateTyped|PrivateRoom/)

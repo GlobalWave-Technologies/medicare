@@ -19,9 +19,9 @@ it.each([
   const days = (Date.parse(to) - Date.parse(from)) / 86400000
   expect(Number.isInteger(days) && days >= 1 && days <= 90).toBe(true)
 })
-it('summarises the period in words, naming the busiest admission day only when there was one', () => {
+it('summarises the period in words, naming the busiest check-in day only when there was one', () => {
   const series = [{ period: '2026-11-04', admissions: 1, discharges: 2 }, { period: '2026-11-05', admissions: 3, discharges: 0 }]
-  expect(activitySummary(4, 2, 'in the last 7 days', series)).toMatch(/^4 admissions and 2 discharges in the last 7 days\. Most admissions: .*2026 \(3\)\.$/)
-  expect(activitySummary(1, 1, 'this month', [{ period: '2026-11-05', admissions: 1, discharges: 1 }])).toMatch(/^1 admission and 1 discharge this month\. Most admissions/)
-  expect(activitySummary(0, 2, 'this month', [{ period: '2026-11-05', admissions: 0, discharges: 2 }])).toBe('0 admissions and 2 discharges this month.')
+  expect(activitySummary(4, 2, 'in the last 7 days', series)).toMatch(/^4 check-ins and 2 check-outs in the last 7 days\. Most check-ins: .*2026 \(3\)\.$/)
+  expect(activitySummary(1, 1, 'this month', [{ period: '2026-11-05', admissions: 1, discharges: 1 }])).toMatch(/^1 check-in and 1 check-out this month\. Most check-ins/)
+  expect(activitySummary(0, 2, 'this month', [{ period: '2026-11-05', admissions: 0, discharges: 2 }])).toBe('0 check-ins and 2 check-outs this month.')
 })

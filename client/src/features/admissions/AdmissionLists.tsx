@@ -16,39 +16,38 @@ type Props = {
   onSelectPatient: (patientId: string) => void; onView: (admission: AdmissionSummary) => void
   onOpenRecord?: (admission: AdmissionSummary) => void; onDischarge?: (admission: AdmissionSummary) => void; onRetry: () => void
 }
-// "Currently admitted" and "Discharged" views of the Patients workspace. Discharged stays never
-// appear in the current list.
+// "Currently at Infirmary" and "Completed Visits" views of the Patients workspace.
 export function AdmissionList({ status, role, search, page, revision, onPage, onSelectPatient, onView, onOpenRecord, onDischarge, onRetry }: Props) {
   const { data, loading, error } = useAdmissions({ status, search, page, limit: 10 }, revision)
   const current = status === 'ADMITTED'
-  const label = current ? 'Currently admitted patients' : 'Discharged admissions'
-  if (loading) return <LoadingRows label={current ? 'Loading current admissions…' : 'Loading discharged admissions…'} />
+  const label = current ? 'Patients currently at the infirmary' : 'Completed patient visits'
+  if (loading) return <LoadingRows label={current ? 'Loading active visits…' : 'Loading completed visits…'} />
   if (error !== undefined) return <div role="alert" className="patients-state patients-state-error"><p>{admissionError(error)}</p>
     {error instanceof ApiError && error.requestId && <small>Support reference: {error.requestId}</small>}
     <button type="button" className="button button-ghost" onClick={onRetry}>Try again</button></div>
   if (!data) return null
   if (!data.items.length) return <div className="patients-state">{current ? <BedDouble size={22} aria-hidden="true" /> : <History size={22} aria-hidden="true" />}
-    <strong>{data.pagination.total > 0 ? 'No admissions on this page.' : search.trim() ? 'No admissions match your search.' : current ? 'No patients are currently admitted.' : 'No discharged admissions yet.'}</strong>
-    <p>{search.trim() ? 'Try a patient name, patient number, admission number or room.' : current ? 'Admit a patient from their record, or use Register & admit for a new patient.' : 'Discharged stays appear here, with their full history.'}</p>
+    <strong>{data.pagination.total > 0 ? 'No visits on this page.' : search.trim() ? 'No patient visits match your search.' : current ? 'No patients are currently at the infirmary.' : 'No completed visits yet.'}</strong>
+    <p>{search.trim() ? 'Try a patient name, patient number, visit number or room.' : current ? 'Check in a patient from their record, or use Register & check in for a new patient.' : 'Completed visits appear here with their full history.'}</p>
     {data.pagination.total > 0 && <button type="button" className="button button-ghost" onClick={() => onPage(1)}>Return to first page</button>}</div>
   return <>
     <table className="patient-table patients-table admission-table" aria-label={label}>
-      <thead><tr><th scope="col">Patient</th><th scope="col">Room</th><th scope="col">Admitted</th>
-        {!current && <th scope="col">Discharged</th>}<th scope="col">Admission</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr></thead>
+      <thead><tr><th scope="col">Patient</th><th scope="col">Room</th><th scope="col">Checked in</th>
+        {!current && <th scope="col">Checked out</th>}<th scope="col">Visit number</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr></thead>
       <tbody>{data.items.map((admission) => <tr key={admission.id}>
         <td><div className="patients-name-copy"><button type="button" className="patient-name-button" onClick={() => onSelectPatient(admission.patient.id)}>{personName(admission.patient)}</button>
           <PatientNumber value={admission.patient.patientNumber} /></div></td>
         <td data-label="Room">{admission.roomNumber}</td>
-        <td data-label="Admitted">{displayTime(admission.admittedAt)}<small className="admission-by">by {staffName(admission.admittedBy)}</small></td>
-        {!current && <td data-label="Discharged">{admission.dischargedAt ? displayTime(admission.dischargedAt) : 'Not recorded'}<small className="admission-by">by {staffName(admission.dischargedBy)}</small></td>}
-        <td data-label="Admission"><span className="record-id">{admission.admissionNumber}</span></td>
+        <td data-label="Checked in">{displayTime(admission.admittedAt)}<small className="admission-by">by {staffName(admission.admittedBy)}</small></td>
+        {!current && <td data-label="Checked out">{admission.dischargedAt ? displayTime(admission.dischargedAt) : 'Not recorded'}<small className="admission-by">by {staffName(admission.dischargedBy)}</small></td>}
+        <td data-label="Visit number"><span className="record-id">{admission.admissionNumber}</span></td>
         <td className="admission-row-actions">
           {current && canOpenMedicalRecord(role) && onOpenRecord && <button type="button" className="button button-ghost" onClick={() => onOpenRecord(admission)}>Medical record<span className="visually-hidden"> for {personName(admission.patient)}</span></button>}
-          {current && canDischarge(role) && onDischarge && <button type="button" className="button button-danger-quiet" onClick={() => onDischarge(admission)}>Discharge<span className="visually-hidden"> {personName(admission.patient)}</span></button>}
-          {!current && <button type="button" className="button button-ghost" onClick={() => onView(admission)}>View record<span className="visually-hidden"> {admission.admissionNumber}</span></button>}
+          {current && canDischarge(role) && onDischarge && <button type="button" className="button button-danger-quiet" onClick={() => onDischarge(admission)}>Check out<span className="visually-hidden"> {personName(admission.patient)}</span></button>}
+          {!current && <button type="button" className="button button-ghost" onClick={() => onView(admission)}>View visit<span className="visually-hidden"> {admission.admissionNumber}</span></button>}
         </td>
       </tr>)}</tbody>
     </table>
-    <Pagination label={current ? 'Current admission pages' : 'Discharged admission pages'} pagination={data.pagination} onPage={onPage} />
+    <Pagination label={current ? 'Active visit pages' : 'Completed visit pages'} pagination={data.pagination} onPage={onPage} />
   </>
 }

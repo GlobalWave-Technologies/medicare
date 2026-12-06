@@ -62,7 +62,7 @@ export async function clinicalRecordReport(db: Database, id: string, now: Date) 
 // Every finalized record of one admission, with the admission's details.
 export async function clinicalAdmissionReport(db: Database, id: string, now: Date) {
   const admission = await db.admission.findUnique({ where: { id }, select: { ...admissionSelect, patientId: true } })
-  if (!admission) throw new AppError(404, 'ADMISSION_NOT_FOUND', 'Admission not found')
+  if (!admission) throw new AppError(404, 'ADMISSION_NOT_FOUND', 'Patient visit not found')
   const records = await db.encounter.findMany({ where: { admissionId: id, ...finalized }, select: recordSelect, orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }] })
   return { kind: 'admission' as const, patient: patientView(await storedPatient(db, admission.patientId), now),
     groups: records.length ? grouped(records) : [{ admission: admissionView(admission), records: [] }], reference: admission.admissionNumber }

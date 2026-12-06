@@ -8,8 +8,8 @@ removes access.
 | Report | Administrator | Records Officer | Medical Officer | Contents |
 | --- | --- | --- | --- | --- |
 | Management report | Yes | Yes | No | Aggregate counts only |
-| Patient register | Yes | Yes | No | Patient identity and admission status |
-| Admissions and discharges | Yes | Yes | No | One row per admission, no clinical content |
+| Patient register | Yes | Yes | No | Patient identity and visit status |
+| Patient Visit Report | Yes | Yes | No | One row per patient visit, no clinical content |
 | Clinical report | No | No | Yes | Finalized clinical records |
 
 Administrators never gain clinical access through a report. Medical Officers export only finalized
@@ -19,15 +19,15 @@ drafts and voided records are never exported).
 ## Where staff find them
 
 - **Administrators and Records Officers:** **Reports** has three tabs: **Patient register**,
-  **Admissions and discharges** and **Management report**. The first two keep the earlier summary
+  **Patient Visit Report** and **Management report**. The first two keep the earlier summary
   figures and charts at the top and add the detailed register below, with its own filters, pages and
   downloads.
 - **Medical Officers:** **Reports** shows **Clinical activity** (the **Finalized clinical records**
   list, a summary of finalized records with a CSV download). Individual clinical PDFs are exported from
-  the patient's medical record: **Export PDF** on a finalized record, **Export admission report** on an
-  admission's record, and **Export clinical history** (a chosen period) on the patient's clinical history.
+  the patient's medical record: **Export PDF** on a finalized record, **Export patient visit report** on a
+  visit's record, and **Export clinical history** (a chosen period) on the patient's clinical history.
 - **Narrow screens:** register tables scroll sideways inside their own focusable region (the page
-  never does). Names wrap only between words; patient, admission and record numbers wrap only after a
+  never does). Names wrap only between words; patient, visit and record numbers wrap only after a
   hyphen and copy as one unbroken number.
 
 ## Periods, time and dates
@@ -46,55 +46,55 @@ Unchanged in meaning from Phase 19H, now with draft and finalized records counte
 "How these figures are counted" section.
 
 - **PDF:** masthead (OsagyefoCare Infirmary Records, Kwame Nkrumah Hall Infirmary logo, title, period,
-  generation time), the aggregate-data notice, patient activity (patients registered, admissions,
-  discharges, clinical records written with finalized and draft counts, currently admitted), patient
-  sex (registrations and admissions, Male, Female, Not recorded, shares), the ten most common
-  complaints (then other listed complaints, older free-text complaints and the total), the admissions
-  and discharges chart (up to 31 periods) and table, and how each figure is counted.
+  generation time), the aggregate-data notice, patient activity (patients registered, check-ins,
+  check-outs, clinical records written with finalized and draft counts, patients currently at the
+  infirmary), patient sex (registrations and visits, Male, Female, Not recorded, shares), the ten most
+  common complaints (then other listed complaints, older free-text complaints and the total), the
+  Patient Visit Activity chart (up to 31 periods) and table, and how each figure is counted.
 - **CSV:** one table, columns **Section, Item, Value, Percentage**. Sections: Report (title, system,
   period start and end as Ghana dates, grouping, generation time, contents, and a note when the
   period is empty), Patient activity (including "Clinical records written - finalized" and
-  "- drafts"), Patient sex - patients registered, Patient sex - admissions, Complaints, the three Trend
+  "- drafts"), Patient sex - patients registered, Patient sex - visits, Complaints, the three Trend
   sections, and Definitions.
 
 ### Patient register
 
-- **PDF (portrait):** summary tiles (patients listed, Male, Female, Sex not recorded, currently
-  admitted) and a table of **Patient number, Full name, Sex, Date of birth, Age, Registered,
-  Admission status** (Currently admitted, Not admitted or Archived).
+- **PDF (portrait):** summary tiles (patients listed, Male, Female, Sex not recorded, currently at
+  the infirmary) and a table of **Patient number, Full name, Sex, Date of birth, Age, Registered,
+  Visit status** (At infirmary, Not currently at infirmary or Archived).
 - **CSV:** opening rows (the confidentiality notice, the report name, the registration period, the
   filters, the generation time and the number of patients), a blank row, then one table with
   **Patient number, Full name, Sex, Date of birth, Age (on the generation date), Registered (Ghana
-  date), Admission status**.
-- **Filters:** registration period, sex (including Not recorded), admission status, and a name or
+  date), Visit status**.
+- **Filters:** registration period, sex (including Not recorded), visit status, and a name or
   patient-number search. Complaints, diagnoses, clinical notes and medicines are never included.
 
-### Admissions and discharges
+### Patient Visit Report
 
-- **Shows:** admissions in the period, discharges in the period (whenever the patient was admitted),
-  or every patient currently admitted (the period does not apply). Filters: status (for admissions in
-  the period), sex, room and a name, patient-number or admission-number search.
-- **PDF (landscape):** tiles (admissions in the period, discharges in the period, currently admitted
-  when generated, admissions listed, patients listed) and a table of **Admission number, Patient
-  number, Patient name, Sex, Room, Admitted (GMT), Discharged (GMT), Length of stay, Status**.
+- **Shows:** check-ins in the period, check-outs in the period (whenever the patient checked in),
+  or every patient currently at the infirmary (the period does not apply). Filters: visit status (for
+  check-ins in the period), sex, room and a name, patient-number or visit-number search.
+- **PDF (landscape):** tiles (check-ins in the period, check-outs in the period, currently at the
+  infirmary when generated, visits listed, patients listed) and a table of **Visit number, Patient
+  number, Patient name, Sex, Room, Checked in (GMT), Checked out (GMT), Visit duration, Status**.
 - **CSV:** opening rows (notice, report, what is shown, filters, generation time and the same counts)
-  then **Admission number, Patient number, Patient name, Sex, Room, Admitted (GMT), Discharged (GMT),
-  Length of stay, Length of stay (hours), Status**.
-- Each admission is its own row: a readmission is a new admission of the same patient, never a new
-  registration, and "patients listed" counts each patient once. Length of stay runs from admission to
-  discharge (or to the generation time, marked "so far") to the minute: "45 min", "6 h 20 min",
-  "3 days 4 h"; the CSV also gives hours to one decimal. Room is the room at discharge or the current
-  room. **Discharge notes are clinical and are never included.**
+  then **Visit number, Patient number, Patient name, Sex, Room, Checked in (GMT), Checked out (GMT),
+  Visit duration, Visit duration (hours), Status**.
+- Each visit is its own row: a return visit is a new visit for the same patient, never a new
+  registration, and "patients listed" counts each patient once. Visit duration runs from check-in to
+  check-out (or to the generation time, marked "so far") to the minute: "45 min", "6 h 20 min",
+  "3 days 4 h"; the CSV also gives hours to one decimal. Room is the room at check-out or the current
+  room. **Visit summaries are clinical and are never included.**
 
 ### Clinical report (Medical Officers, PDF)
 
-One finalized record, all finalized records of one admission, or a patient's finalized records written
+One finalized record, all finalized records of one visit, or a patient's finalized records written
 in a chosen period (at most one year and 100 records). The PDF is portrait, with the clinical notice
 at the top and the patient number in every page footer. It contains, exactly as stored:
 
 - **Patient:** full name, patient number, sex, date of birth, age.
-- **Admission** (each admission separated): admission number, admitted, room, status, discharged and
-  by whom, discharge notes.
+- **Visit** (each visit separated): visit number, check-in time, room, status, check-out time and
+  by whom, visit summary.
 - **Each record:** reference, time written, Medical Officer, time finalized, room; presenting
   complaints (including complaints typed before the complaint list, as written); history summary;
   clinical notes; diagnoses (description, code and notes); treatment plan; medications (**medicine,
@@ -109,9 +109,9 @@ Finalized records written in the period, everyone's or the Medical Officer's own
 patient or record search. Opening rows: the confidentiality and clinical notices, the report, the
 period, whose records, the search (if any), the generation time, the number of records and what the
 file contains. Then **Record reference, Written (GMT), Finalized (GMT), Patient number, Patient name,
-Sex, Age at record, Admission number, Medical Officer, Presenting complaints, Diagnoses, Medicines
+Sex, Age at record, Visit number, Medical Officer, Presenting complaints, Diagnoses, Medicines
 prescribed, Amendments** (a count). Clinical notes, history, treatment plans, medication instructions
-and discharge notes are never in this file.
+and visit summaries are never in this file.
 
 ## File names
 
@@ -119,10 +119,10 @@ and discharge notes are never in this file.
 | --- | --- |
 | Management report | `osagyefocare-management-report-2026-11.pdf` (a whole calendar month) or `…-2026-11-03-to-2026-11-09.csv` |
 | Patient register | `osagyefocare-patient-register-<period>.pdf/.csv` |
-| Admissions and discharges | `osagyefocare-admissions-<period>.pdf/.csv` |
+| Patient Visit Report | `osagyefocare-patient-visits-<period>.pdf/.csv` |
 | Clinical activity | `osagyefocare-clinical-activity-<period>.csv` |
 | One clinical record | `osagyefocare-clinical-record-<record reference>.pdf` |
-| An admission's records | `osagyefocare-clinical-admission-<admission number>.pdf` |
+| A visit's records | `osagyefocare-clinical-visit-<visit number>.pdf` |
 | A patient's history | `osagyefocare-clinical-history-<period>.pdf` |
 
 Clinical file names never contain a patient's name or a diagnosis.
@@ -138,7 +138,7 @@ Clinical file names never contain a patient's name or a diagnosis.
 
 ## PDF design and fonts
 
-A4 portrait (landscape for the admissions register), the OsagyefoCare identity and the Kwame Nkrumah
+A4 portrait (landscape for the patient visit register), the OsagyefoCare identity and the Kwame Nkrumah
 Hall Infirmary logo (the client's own logo, `server/assets/report-logo.png`), the report title,
 period and generation time, summary tiles, orange section headings, tables whose header repeats on
 every page (a long cell continues on the next page rather than being cut), page numbers ("Page X of
@@ -162,8 +162,8 @@ with `'`. Nothing is truncated.
 
 | Download | Most rows |
 | --- | --- |
-| Patient register, admissions (CSV) | 5,000 |
-| Patient register, admissions (PDF) | 2,000 (about 45 pages) |
+| Patient register, patient visits (CSV) | 5,000 |
+| Patient register, patient visits (PDF) | 2,000 (about 45 pages) |
 | Clinical activity (CSV) | 2,000 |
 | Clinical history (PDF) | 100 records |
 
@@ -185,7 +185,7 @@ already does. A refused export by a signed-in staff member is recorded as `REPOR
 the report type and format only. Viewing reports on screen is not audited (as before).
 
 Staff Activity (category **Reports**) shows plain sentences: "Exported a management report",
-"Exported a patient register report", "Exported an admissions report", "Exported a clinical report",
+"Exported a patient register report", "Exported a patient visit report", "Exported a clinical report",
 "Exported a clinical activity summary" and "Was refused a report export". It never shows the period,
 filters, patients or contents. "Exported" means the server produced the file for that person, not
 that it was opened or saved.

@@ -17,7 +17,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <div className="login-visual-copy">
           <p className="eyebrow">Staff workspace</p>
           <p className="login-headline">Secure records.<br /><em>Clearer care.</em></p>
-          <p>A protected workspace for managing patient admissions, clinical records and infirmary operations.</p>
+          <p>A protected workspace for managing patient visits, clinical records and infirmary operations.</p>
           <p className="login-trust"><ShieldCheck size={17} aria-hidden="true" /><span>Access for authorized infirmary staff</span></p>
         </div>
       </div>

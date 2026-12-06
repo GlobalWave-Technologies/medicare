@@ -1,6 +1,6 @@
 # Customer release acceptance checklist
 
-Release candidate: Step 14, prepared 4 November 2026; updated for admissions and discharge (Phase 19A). Infirmary/customer: __________
+Release candidate: Step 14, prepared 4 November 2026; terminology aligned for patient visits (Phase 19L). Infirmary/customer: __________
 
 Representative and role: __________  Demonstration date: __________
 
@@ -26,35 +26,35 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 |---|:---:|:---:|:---:|
 | Search by name or patient number; register (names and date of birth, no phone), edit, archive and reactivate a patient | [ ] | [ ] | [ ] |
 | Staff search before registering; the duplicate warning needs a phone number and so rarely appears | [ ] | [ ] | [ ] |
-| Archiving keeps the record; archived patients are found with the archived filter; a currently admitted patient cannot be archived | [ ] | [ ] | [ ] |
-| Patients shows All patients, Currently admitted and Discharged views | [ ] | [ ] | [ ] |
+| Archiving keeps the record; archived patients are found with the archived filter; a patient currently at the infirmary cannot be archived | [ ] | [ ] | [ ] |
+| Patients shows All patients, Currently at Infirmary and Completed Visits views | [ ] | [ ] | [ ] |
 | Two staff editing different details of the same patient do not overwrite each other | [ ] | [ ] | [ ] |
 
-## Admissions and discharge
+## Patient visits
 
 | Acceptance statement | Accepted | Needs change | Not applicable |
 |---|:---:|:---:|:---:|
-| Register & admit continues straight into the admission; the stay gets an AD- number, room and time in the workstation's local time | [ ] | [ ] | [ ] |
-| Admin, Records Officer and Medical Officer can admit and change rooms; only the Medical Officer can discharge | [ ] | [ ] | [ ] |
-| A second admission of an admitted patient is refused with "This patient is already admitted." and offers the current admission | [ ] | [ ] | [ ] |
+| Register & check in continues straight into check-in; the visit gets a Visit Number, room and time in the workstation's local time | [ ] | [ ] | [ ] |
+| Admin, Records Officer and Medical Officer can check in and change rooms; only the Medical Officer can check out | [ ] | [ ] | [ ] |
+| A second check-in for a patient already at the infirmary is refused and offers the current visit | [ ] | [ ] | [ ] |
 | A room change keeps the earlier rooms in the room history, with the transfer note | [ ] | [ ] | [ ] |
-| Discharge shows its consequence, is refused while a clinical record is a draft, and keeps the draft | [ ] | [ ] | [ ] |
-| After discharge the patient shows "Not currently admitted", the stay is under Previous admissions, and nothing is deleted or archived | [ ] | [ ] | [ ] |
-| Re-admission creates a new stay on the same patient record | [ ] | [ ] | [ ] |
+| Check-out shows its consequence, is refused while a clinical record is a draft, and keeps the draft | [ ] | [ ] | [ ] |
+| After check-out the patient shows "Not currently at infirmary", the visit is under Visit History, and nothing is deleted or archived | [ ] | [ ] | [ ] |
+| A return visit starts a new visit on the same patient record | [ ] | [ ] | [ ] |
 | Appointments no longer appear anywhere; the infirmary has handled the appointments that were still scheduled at upgrade | [ ] | [ ] | [ ] |
 
 ## Clinical records
 
 | Acceptance statement | Accepted | Needs change | Not applicable |
 |---|:---:|:---:|:---:|
-| Medical Records lists currently admitted patients; a Medical Officer opens one, writes a record on the admission, saves a draft, reloads and continues it | [ ] | [ ] | [ ] |
+| Medical Records lists patients currently at the infirmary; a Medical Officer opens one, writes a record for the visit, saves a draft, reloads and continues it | [ ] | [ ] | [ ] |
 | New patients cannot be registered without Sex (Male or Female); existing patients show Not recorded and Records staff can record it | [ ] | [ ] | [ ] |
 | A Medical Officer chooses several complaints from the list, removes one, and adds a missing complaint without losing anything typed in the record | [ ] | [ ] | [ ] |
 | The initial complaint list (22 complaints, Lightheadedness spelled out) has been reviewed | [ ] | [ ] | [ ] |
 | Only administrators deactivate or reactivate complaints (Complaint Catalog); Records Officers have no complaint access | [ ] | [ ] | [ ] |
-| The patient register lists the patients registered in a known period with the right sex, age (babies in days or months) and admission status, and its filters, PDF and CSV match the screen | [ ] | [ ] | [ ] |
-| The admissions register shows each stay separately (a returning patient is not a new registration), exact lengths of stay (including stays under a day) and no discharge notes | [ ] | [ ] | [ ] |
-| A Medical Officer exports a finalized record, an admission report and a clinical history as PDFs, and a clinical activity CSV; drafts are never exported | [ ] | [ ] | [ ] |
+| The patient register lists patients registered in a known period with the right sex, age (babies in days or months) and visit status, and its filters, PDF and CSV match the screen | [ ] | [ ] | [ ] |
+| The Patient Visit Report shows each visit separately (a return visit is not a new registration), exact visit durations (including visits under a day) and no visit summaries | [ ] | [ ] | [ ] |
+| A Medical Officer exports a finalized record, a patient visit report and a clinical history as PDFs, and a clinical activity CSV; drafts are never exported | [ ] | [ ] | [ ] |
 | Administrators and Records Officers cannot reach clinical reports, and Medical Officers cannot reach the operational registers, even by editing addresses | [ ] | [ ] | [ ] |
 | Report PDFs show the infirmary logo, Ghana time, page numbers and the confidentiality notice, and print names with Ghanaian letters (Ɛ, Ɔ, Ŋ) correctly | [ ] | [ ] | [ ] |
 | Staff Activity lists report downloads as plain sentences, with no patient details | [ ] | [ ] | [ ] |
@@ -62,13 +62,13 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 | Medicines are chosen from a searchable list (typing, keyboard and touch), with strength, dose, route, frequency, duration and instructions; orders are locked on finalizing | [ ] | [ ] | [ ] |
 | The initial medication list (the previous system's sixteen medicines, two spellings standardised) has been reviewed and the infirmary's other medicines added | [ ] | [ ] | [ ] |
 | Draft orders can be edited and removed; the same medicine twice gives a warning; a deactivated medicine is no longer offered but stays in history | [ ] | [ ] | [ ] |
-| Medication history shows the current admission first and previous admissions separately, with prescriber and date, after discharge too | [ ] | [ ] | [ ] |
+| Medication history shows the current visit first and previous visits separately, with prescriber and date, after check-out too | [ ] | [ ] | [ ] |
 | Only administrators manage the Medication Catalog (add, deactivate, reactivate; no delete); this gives them no access to prescriptions | [ ] | [ ] | [ ] |
 | A Medical Officer whose search finds nothing selects Add “…” to catalog, saves the name and continues the order with the new medicine chosen; complaints, notes, diagnoses and earlier orders on the draft are unchanged | [ ] | [ ] | [ ] |
 | Adding a name already in the list (any capitals) says "This medication already exists in the catalog." and offers the existing entry; an inactive one says to contact an Administrator and is not reactivated | [ ] | [ ] | [ ] |
 | Medical Officers cannot deactivate or reactivate medicines or open the Medication Catalog page; Records Officers cannot add medicines | [ ] | [ ] | [ ] |
 | The add-medicine dialog fits and works by keyboard at 320 px, 375 px, tablet and desktop (focus in the name field, Escape returns to the order form) | [ ] | [ ] | [ ] |
-| No new record can be started for a patient who is not admitted; older records remain readable | [ ] | [ ] | [ ] |
+| No new record can be started unless the patient is currently at the infirmary; older records remain readable | [ ] | [ ] | [ ] |
 | Multiple complaints, diagnoses and medications are kept in the order entered | [ ] | [ ] | [ ] |
 | Finalizing makes the original record read-only; it cannot be changed from any screen or a second tab | [ ] | [ ] | [ ] |
 | Corrections are separate, permanent amendments shown alongside the unchanged original | [ ] | [ ] | [ ] |
@@ -78,7 +78,7 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 
 | Acceptance statement | Accepted | Needs change | Not applicable |
 |---|:---:|:---:|:---:|
-| Administrators and Records Officers cannot see clinical content, medications or discharge notes | [ ] | [ ] | [ ] |
+| Administrators and Records Officers cannot see clinical content, medications or visit summaries | [ ] | [ ] | [ ] |
 | No patient or clinical information, password or session token is stored in the browser | [ ] | [ ] | [ ] |
 | Unsaved clinical text is discarded on session loss rather than kept on the workstation | [ ] | [ ] | [ ] |
 | Shared-workstation practice agreed (sign out, own account only) | [ ] | [ ] | [ ] |
@@ -93,7 +93,7 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 | Staff who use assistive technology have tried the workflows on deployment devices | [ ] | [ ] | [ ] |
 | Named browser versions used by the infirmary have been tried (list below) | [ ] | [ ] | [ ] |
 | Screens look and behave as one product: the same OsagyefoCare wordmark, buttons, badges, dialogs and messages in every module | [ ] | [ ] | [ ] |
-| Admission, clinical, patient, staff and notification statuses read the same way wherever they appear | [ ] | [ ] | [ ] |
+| Visit, clinical, patient, staff and notification statuses read the same way wherever they appear | [ ] | [ ] | [ ] |
 | After an unconfirmed save, staff follow the on-screen instruction: resubmit the unchanged form where it says that is safe, otherwise check first | [ ] | [ ] | [ ] |
 | Light, Dark and System themes are readable on infirmary devices, including saved-password autofill on the sign-in screen in Dark | [ ] | [ ] | [ ] |
 | Phone menu lists every workspace for the role and has Sign out; segment controls and report tabs stay on one row; no screen scrolls sideways at 320 px | [ ] | [ ] | [ ] |
@@ -108,7 +108,7 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 |---|:---:|:---:|:---:|
 | Each staff member sees only their own notifications, with an unread count that matches the inbox | [ ] | [ ] | [ ] |
 | Opening a notice marks it read; mark all as read keeps every notice in the inbox | [ ] | [ ] | [ ] |
-| Admissions, room changes and discharges send no notices; older appointment notices show as Past appointment and open nothing | [ ] | [ ] | [ ] |
+| Check-ins, room changes and check-outs send no notices; older appointment notices show as Past appointment and open nothing | [ ] | [ ] | [ ] |
 | Only administrators can send broadcasts, to all active staff or one role, with the recipient count shown | [ ] | [ ] | [ ] |
 | New notices appear on refresh or navigation; there is no automatic live update | [ ] | [ ] | [ ] |
 
@@ -143,14 +143,14 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 
 | Acceptance statement | Accepted | Needs change | Not applicable |
 |---|:---:|:---:|:---:|
-| Each role's Overview shows four cards for today: Currently admitted, Admissions today and Discharges today for all; Total patients for Admin and Records; My unfinished records for Medical Officers | [ ] | [ ] | [ ] |
-| The admissions and discharges chart matches the Patients lists for a known week (Last 7 days, Last 30 days and This month checked) | [ ] | [ ] | [ ] |
-| The chart and cards update by themselves within a minute of an admission or discharge (or at once with Refresh), and contain counts only | [ ] | [ ] | [ ] |
-| The chart can be read without colour (solid line with dots for admissions, dashed line with squares for discharges), with the keyboard and as a data table | [ ] | [ ] | [ ] |
+| Each role's Overview shows the correct cards: Currently at Infirmary, Check-ins today and Check-outs today; Total patients for Admin and Records; My unfinished records for Medical Officers | [ ] | [ ] | [ ] |
+| Patient Visit Activity matches the Patients lists for a known week (Last 7 days, Last 30 days and This month checked) | [ ] | [ ] | [ ] |
+| The chart and cards update by themselves within a minute of a check-in or check-out (or at once with Refresh), and contain counts only | [ ] | [ ] | [ ] |
+| Patient Visit Activity can be read without colour (solid line with dots for check-ins, dashed line with squares for check-outs), with the keyboard and as a data table | [ ] | [ ] | [ ] |
 | Patient search finds a patient by full name (for example first and last name together) and by patient number, so staff check before registering | [ ] | [ ] | [ ] |
-| The patient record shows name, number, Admitted/Not admitted and the room at the top, with Open medical record, Change room and Discharge patient right below | [ ] | [ ] | [ ] |
-| Patient registration and admissions report figures were checked against the Patients views for a known period | [ ] | [ ] | [ ] |
-| Admissions count by admission time and discharges by discharge time, so one stay can fall in two periods | [ ] | [ ] | [ ] |
+| The patient record shows name, number, At infirmary/Not currently at infirmary and the room at the top, with Open medical record, Change room and Check Out Patient right below | [ ] | [ ] | [ ] |
+| Patient registration and Patient Visit Report figures were checked against the Patients views for a known period | [ ] | [ ] | [ ] |
+| Check-ins count by check-in time and check-outs by check-out time, so one visit can fall in two periods | [ ] | [ ] | [ ] |
 | Reporting periods use UTC calendar dates, with Monday-start weeks; this suits the infirmary's reporting | [ ] | [ ] | [ ] |
 | The Medical Officer has no Reports menu; their unfinished records count is on their Overview | [ ] | [ ] | [ ] |
 | Report exports, printing and downloads are understood to be not delivered | [ ] | [ ] | [ ] |

@@ -17,10 +17,10 @@ export function periodQuery(period: ChartPeriod, now: number): DashboardQuery {
 const day = (period: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', ...options }).format(utcDate(period) ?? 0)
 export const shortDay = (period: string, many: boolean) => many ? day(period, { day: 'numeric', month: 'short' }) : day(period, { weekday: 'short', day: 'numeric' })
 export const longDay = (period: string) => day(period, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-export const pointSummary = (point: ActivityPoint) => `${longDay(point.period)}: ${plural(point.admissions, 'admission')}, ${plural(point.discharges, 'discharge')}`
+export const pointSummary = (point: ActivityPoint) => `${longDay(point.period)}: ${plural(point.admissions, 'check-in')}, ${plural(point.discharges, 'check-out')}`
 export function activitySummary(admissions: number, discharges: number, phrase: string, series: ActivityPoint[]) {
   const busiest = series.reduce<ActivityPoint | undefined>((best, point) => point.admissions > (best?.admissions ?? 0) ? point : best, undefined)
-  return `${plural(admissions, 'admission')} and ${plural(discharges, 'discharge')} ${phrase}.${busiest ? ` Most admissions: ${longDay(busiest.period)} (${busiest.admissions}).` : ''}`
+  return `${plural(admissions, 'check-in')} and ${plural(discharges, 'check-out')} ${phrase}.${busiest ? ` Most check-ins: ${longDay(busiest.period)} (${busiest.admissions}).` : ''}`
 }
 
 // Refreshes one interval after the last load (automatic or requested) while the page is visible.

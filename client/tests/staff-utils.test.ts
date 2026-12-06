@@ -18,9 +18,9 @@ it('maps every backend role and status to a readable label without raw enums', (
   for (const text of [...Object.values(roleAccess), ...Object.values(statusMeaning)]) expect(text).not.toMatch(/[A-Z]{2,}_[A-Z]/)
 })
 it('describes role access from the server permission matrix', () => {
-  expect(roleAccess.ADMIN).toMatch(/Staff accounts.*admission.*No access to clinical records/)
-  expect(roleAccess.RECORDS_OFFICER).toMatch(/admission.*No access to clinical records or staff administration/)
-  expect(roleAccess.DOCTOR_IN_CHARGE).toMatch(/admission.*medical records, medications and discharge\. No staff administration/)
+  expect(roleAccess.ADMIN).toMatch(/Staff accounts.*check-in.*No access to clinical records/)
+  expect(roleAccess.RECORDS_OFFICER).toMatch(/check-in.*No access to clinical records or staff administration/)
+  expect(roleAccess.DOCTOR_IN_CHARGE).toMatch(/check-in.*medical records, medications and check-out\. No staff administration/)
   for (const text of Object.values(roleAccess)) expect(text).not.toMatch(/appointment/i)
 })
 it('offers exactly the status transitions the server allows', () => {

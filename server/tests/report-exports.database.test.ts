@@ -11,7 +11,7 @@ import { isolatedTestEnvironment, testDatabase } from './helpers/database.js'
 import { pdfPages, pdfText } from './helpers/pdf-text.js'
 import type { PatientSex, StaffRole } from '../src/generated/prisma/client.js'
 
-// Phase 19I: the patient register, the admissions and discharges register and the clinical reports
+// Phase 19I: the patient register, the patient visit register and the clinical reports
 // (individual PDFs and the clinical activity summary): permissions for every role, exact contents,
 // finalized-only clinical data, row limits, caching, audit and Staff Activity. Fixtures are in March
 // 2022, a period no other fixture uses, with synthetic names only.
@@ -173,7 +173,7 @@ describe('patient register', () => {
     expect(byName.Yaw).toMatchObject({ status: 'ADMITTED' })
     expect(JSON.stringify(data)).not.toMatch(/Synthetic\w*Note|Diagnosis|Paracetamol|Fever/)
   })
-  it('filters by sex (including Not recorded), admission status and name or number, and pages the list', async () => {
+  it('filters by sex (including Not recorded), visit status and name or number, and pages the list', async () => {
     expect(await numbers({ sex: 'FEMALE' })).toEqual([`Ama Returning${tag}`])
     expect(await numbers({ sex: 'NOT_RECORDED' })).toEqual([`Ɖzidzɔ Registertest${tag}`])
     expect(await numbers({ status: 'ADMITTED' })).toEqual([`Yaw Registertest${tag}`])
@@ -218,9 +218,9 @@ describe('patient register', () => {
   })
 })
 
-describe('admissions and discharges register', () => {
+describe('patient visit register', () => {
   const admissions = async (extra: Record<string, string> = {}) => (await read(`${api}/admission-register?${period({ limit: '100', ...extra })}`)).body.data
-  it('lists each admission in the period separately, counts a returning patient once, and measures stays exactly', async () => {
+  it('lists each visit in the period separately, counts a returning patient once, and measures duration exactly', async () => {
     const data = await admissions()
     expect(data.rows.map((row: { room: string }) => row.room)).toEqual(['Ward B 2', 'Ward A 1', 'Ward B 2', 'Ward C 3'])
     expect([data.total, data.patients]).toEqual([4, 3])
@@ -232,14 +232,14 @@ describe('admissions and discharges register', () => {
     expect(Object.keys(short).sort()).toEqual(['admissionNumber', 'admittedAt', 'dischargedAt', 'lengthOfStay', 'name', 'patientNumber', 'room', 'sex', 'status'])
     expect(JSON.stringify(data)).not.toMatch(/SyntheticDischargeNote|dischargeNotes|Synthetic\w*Note|Fever/)
   })
-  it('shows discharges in the period (whenever admitted) or everyone currently admitted', async () => {
+  it('shows check-outs in the period (whenever checked in) or everyone currently at the infirmary', async () => {
     const discharged = await admissions({ basis: 'discharged' })
     expect(discharged.rows.map((row: { room: string }) => row.room)).toEqual(['Ward B 2', 'Ward C 9', 'Ward B 2'])
     const current = await admissions({ basis: 'current' })
     expect(current.rows.every((row: { status: string }) => row.status === 'ADMITTED')).toBe(true)
     expect(current.rows.map((row: { room: string }) => row.room)).toEqual(expect.arrayContaining(['Ward A 1', 'Ward C 3']))
   })
-  it('filters by status, sex, room and name or admission number', async () => {
+  it('filters by status, sex, room and name or visit number', async () => {
     const rooms = async (extra: Record<string, string>) => (await admissions(extra)).rows.map((row: { room: string }) => row.room)
     expect(await rooms({ status: 'ADMITTED' })).toEqual(['Ward A 1', 'Ward C 3'])
     expect(await rooms({ sex: 'FEMALE' })).toEqual(['Ward B 2', 'Ward B 2'])
@@ -250,12 +250,12 @@ describe('admissions and discharges register', () => {
   })
   it('exports landscape PDF and CSV without discharge notes or any clinical content', async () => {
     const pdf = await binary(`${api}/admission-register/export?${period({ format: 'pdf' })}`)
-    expect(pdf.headers['content-disposition']).toBe('attachment; filename="osagyefocare-admissions-2022-03.pdf"')
+    expect(pdf.headers['content-disposition']).toBe('attachment; filename="osagyefocare-patient-visits-2022-03.pdf"')
     const [first] = pdfPages(pdf.body as Buffer), text = pdfText(pdf.body as Buffer)
     expect(first!.width).toBeGreaterThan(first!.height)
-    for (const phrase of ['Admissions and discharges', '6 h 20 min', '3 days', 'so far', `Ama Returning${tag}`]) expect(text).toContain(phrase)
+    for (const phrase of ['Patient Visit Report', '6 h 20 min', '3 days', 'so far', `Ama Returning${tag}`]) expect(text).toContain(phrase)
     const csv = (await binary(`${api}/admission-register/export?${period({ format: 'csv' })}`)).body.toString('utf8')
-    expect(csv).toContain(',Ward B 2,2022-03-02 08:00,2022-03-02 14:20,6 h 20 min,6.3,Discharged')
+    expect(csv).toContain(',Ward B 2,2022-03-02 08:00,2022-03-02 14:20,6 h 20 min,6.3,Completed')
     for (const body of [text, csv]) expect(body).not.toMatch(/SyntheticDischargeNote|Synthetic\w*Note|Diagnosis|Paracetamol/)
   })
 })
@@ -338,7 +338,7 @@ describe('export audit and privacy', () => {
     await read(`${api}/clinical/records/${ids.records.final}/export`, actor('RECORDS_OFFICER'))
     const items = (await read('/api/v1/staff-activity/events?limit=50&category=reports')).body.data.items as Array<{ text: string; subject: unknown }>
     const texts = new Set(items.map((item) => item.text))
-    for (const sentence of ['Exported a patient register report', 'Exported a clinical activity summary', 'Exported a clinical report', 'Exported an admissions report', 'Was refused a report export'])
+    for (const sentence of ['Exported a patient register report', 'Exported a clinical activity summary', 'Exported a clinical report', 'Exported a patient visit report', 'Was refused a report export'])
       expect(texts.has(sentence), sentence).toBe(true)
     expect(JSON.stringify(items)).not.toMatch(/Returning|Registertest|Synthetic\w*Note|2022-03|CSV|PDF/)
   })

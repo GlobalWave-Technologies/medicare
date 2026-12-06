@@ -10,5 +10,5 @@ export const reportDate = (value: string) => date.format(new Date(value))
 export const reportDateTime = (value: string) => `${date.format(new Date(value))}, ${time.format(new Date(value))}`
 export const birthDate = (value: string | null) => value ? birth.format(new Date(`${value}T00:00:00Z`)) : 'Not recorded'
 export const sexText = (value: Sex) => value === 'MALE' ? 'Male' : value === 'FEMALE' ? 'Female' : 'Not recorded'
-export const patientStatusText = { ADMITTED: 'Currently admitted', NOT_ADMITTED: 'Not admitted', ARCHIVED: 'Archived' } as const
+export const patientStatusText = { ADMITTED: 'At infirmary', NOT_ADMITTED: 'Not currently at infirmary', ARCHIVED: 'Archived' } as const
 export const sexOptions: [string, string][] = [['', 'All'], ['MALE', 'Male'], ['FEMALE', 'Female'], ['NOT_RECORDED', 'Not recorded']]

@@ -6,7 +6,7 @@ export type ReportKind = 'management' | 'patients' | 'admissions' | 'clinical'
 // reports (management report, patient register, admissions and discharges); Medical Officers read
 // clinical activity only. The server enforces this for every report and download.
 export const reportKinds = (role: BackendRole): ReportKind[] => role === 'DOCTOR_IN_CHARGE' ? ['clinical'] : ['patients', 'admissions', 'management']
-export const reportTitles: Record<ReportKind, string> = { patients: 'Patient register', admissions: 'Admissions and discharges', management: 'Management report', clinical: 'Clinical activity' }
+export const reportTitles: Record<ReportKind, string> = { patients: 'Patient register', admissions: 'Patient Visit Report', management: 'Management report', clinical: 'Clinical activity' }
 
 export const formatCount = (value: number) => value.toLocaleString()
 export const plural = (value: number, one: string, many = `${one}s`) => `${formatCount(value)} ${value === 1 ? one : many}`

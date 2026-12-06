@@ -48,7 +48,7 @@ describe('CSV export', () => {
   it('names files by report and period: a whole month by its month, any other period by its dates', () => {
     expect(reportFileName('management-report', month, 'pdf')).toBe('osagyefocare-management-report-2026-11.pdf')
     expect(reportFileName('patient-register', month, 'csv')).toBe('osagyefocare-patient-register-2026-11.csv')
-    expect(reportFileName('admissions', { from: new Date('2026-11-03T00:00:00Z'), to: new Date('2026-11-10T00:00:00Z') }, 'pdf')).toBe('osagyefocare-admissions-2026-11-03-to-2026-11-09.pdf')
+    expect(reportFileName('patient-visits', { from: new Date('2026-11-03T00:00:00Z'), to: new Date('2026-11-10T00:00:00Z') }, 'pdf')).toBe('osagyefocare-patient-visits-2026-11-03-to-2026-11-09.pdf')
     expect(filePeriod({ from: new Date('2026-11-24T00:00:00Z'), to: new Date('2026-11-25T00:00:00Z') })).toBe('2026-11-24')
     expect(filePeriod({ from: new Date('2026-11-01T00:00:00Z'), to: new Date('2026-11-25T00:00:00Z') })).toBe('2026-11-01-to-2026-11-24')
     expect(filePeriod({ from: new Date('2024-02-01T00:00:00Z'), to: new Date('2024-03-01T00:00:00Z') })).toBe('2024-02')
@@ -59,13 +59,13 @@ describe('CSV export', () => {
   it('keeps the management CSV aggregate, with finalized and draft records and how each figure is counted', () => {
     const text = csv(renderManagementCsv(report()))
     for (const line of ['Patient activity,Clinical records written,11,', 'Patient activity,Clinical records written - finalized,9,', 'Patient activity,Clinical records written - drafts,2,',
-      'Report,"Generated (Ghana time, GMT)",2026-11-24 09:30,', 'Definitions,Currently admitted,']) expect(text).toContain(line)
+      'Report,"Generated (Ghana time, GMT)",2026-11-24 09:30,', 'Definitions,Currently at Infirmary,']) expect(text).toContain(line)
     expect(text).toContain('Aggregate counts only'); expect(text).not.toContain('CONFIDENTIAL')
   })
   it('opens detailed CSVs with the confidentiality notice and keeps one table of exactly the listed fields', () => {
     const lines = csv(renderPatientRegisterCsv(patients(2), month, { sex: 'FEMALE', search: 'Patient' }, now)).replace(/^﻿/, '').split('\r\n')
     expect(lines[0]).toBe('CONFIDENTIAL — AUTHORIZED HOSPITAL STAFF ONLY')
-    expect(lines).toContain('Patient number,Full name,Sex,Date of birth,Age (on 2026-11-25),Registered (Ghana date),Admission status')
+    expect(lines).toContain('Patient number,Full name,Sex,Date of birth,Age (on 2026-11-25),Registered (Ghana date),Visit status')
     expect(lines).toContain('Patients,2'); expect(lines.some((line) => line.startsWith('Filters,Sex: Female'))).toBe(true)
     const activity = csv(renderClinicalActivityCsv([{ reference: 'MR-1', occurredAt: '2026-11-02T09:00:00.000Z', finalizedAt: '2026-11-02T10:00:00.000Z', patientNumber: 'PT-1',
       patientName: '=cmd|calc', sex: 'MALE', age: '7 months', admissionNumber: 'AD-1', clinician: 'Esi Appiah', complaints: ['Fever', 'Coughs'], diagnoses: ['Malaria'],
@@ -74,15 +74,15 @@ describe('CSV export', () => {
       'Contains confidential patient medical information. Handle in accordance with infirmary confidentiality and data protection policies.'])
     expect(activity).toContain("MR-1,2026-11-02 09:00,2026-11-02 10:00,PT-1,'=cmd|calc,Male,7 months,AD-1,Esi Appiah,Fever; Coughs,Malaria,Paracetamol,1")
     const header = activity.find((line) => line.startsWith('Record reference,'))!
-    expect(header).toBe('Record reference,Written (GMT),Finalized (GMT),Patient number,Patient name,Sex,Age at record,Admission number,Medical Officer,Presenting complaints,Diagnoses,Medicines prescribed,Amendments')
+    expect(header).toBe('Record reference,Written (GMT),Finalized (GMT),Patient number,Patient name,Sex,Age at record,Visit number,Medical Officer,Presenting complaints,Diagnoses,Medicines prescribed,Amendments')
     expect(header).not.toMatch(/notes|history|plan|instruction/i)
   })
-  it('gives admission spreadsheets an exact length of stay in hours as well as words', () => {
+  it('gives patient visit spreadsheets an exact duration in hours as well as words', () => {
     const admittedAt = new Date('2026-11-02T08:00:00Z'), stay = lengthOfStay(admittedAt, new Date('2026-11-02T14:20:00Z'))
     const text = csv(renderAdmissionRegisterCsv({ total: 1, patients: 1, summary: { admittedInPeriod: 1, dischargedInPeriod: 1, currentlyAdmitted: 0 }, rows: [{ admissionNumber: 'AD-1',
       patientNumber: 'PT-1', name: 'Synthetic Patient', sex: null, room: 'Ward A', admittedAt: admittedAt.toISOString(), dischargedAt: '2026-11-02T14:20:00.000Z', status: 'DISCHARGED',
       lengthOfStay: { ...stay, ongoing: false } }] }, month, { basis: 'admitted' }, now))
-    expect(text).toContain('AD-1,PT-1,Synthetic Patient,Not recorded,Ward A,2026-11-02 08:00,2026-11-02 14:20,6 h 20 min,6.3,Discharged')
+    expect(text).toContain('AD-1,PT-1,Synthetic Patient,Not recorded,Ward A,2026-11-02 08:00,2026-11-02 14:20,6 h 20 min,6.3,Completed')
   })
 })
 
@@ -154,11 +154,11 @@ describe('PDF export', () => {
     // Every patient is listed once, none lost at a page break.
     expect(pages.flatMap((page) => page.runs).filter((run) => /^PT-\d{8}-$/.test(run) || /^PT-\d{8}-AAAA/.test(run)).length).toBe(150)
   })
-  it('uses landscape pages for the admissions register and portrait for the others', () => {
+  it('uses landscape pages for the patient visit register and portrait for the others', () => {
     const admissions = renderAdmissionRegisterPdf({ total: 0, patients: 0, summary: { admittedInPeriod: 0, dischargedInPeriod: 0, currentlyAdmitted: 3 }, rows: [] }, month, { basis: 'admitted' }, now)
     const [landscape] = pdfPages(admissions), [portrait] = pdfPages(renderPatientRegisterPdf([], month, {}, now))
     expect(landscape!.width).toBeGreaterThan(landscape!.height); expect(portrait!.width).toBeLessThan(portrait!.height)
-    expect(landscape!.text).toContain('No admissions match this period and these filters.'); expect(portrait!.text).toContain('No patients match this period and these filters.')
+    expect(landscape!.text).toContain('No visits match this period and these filters.'); expect(portrait!.text).toContain('No patients match this period and these filters.')
   })
   it('shows the OsagyefoCare identity, the infirmary logo, the title, period and generation time', () => {
     const pdf = renderManagementPdf(report({}, 30)), [first] = pdfPages(pdf)
@@ -181,8 +181,8 @@ describe('PDF export', () => {
   })
   it('labels the chart scale with whole numbers only, never the same number twice', () => {
     const scale = (value: ManagementReport) => {
-      const page = pdfPages(renderManagementPdf(value)).find((candidate) => candidate.runs.includes('Admissions and discharges by day'))!
-      const at = page.runs.indexOf('Discharges')
+      const page = pdfPages(renderManagementPdf(value)).find((candidate) => candidate.runs.includes('Patient Visit Activity by day'))!
+      const at = page.runs.indexOf('Check-outs')
       return page.items.slice(at + 1).filter((item) => item.size === 8 && /^\d+$/.test(item.text)).map((item) => item.text)
     }
     const ones = report().series.map((row, index) => ({ ...row, admissions: index % 2, discharges: 0 }))
@@ -199,8 +199,8 @@ describe('PDF export', () => {
         const content = page.items.filter((item) => !footerOrHeader(item.text) && item.text !== 'Management report')
         expect(content.at(-1)?.size, `page ending with a heading (${complaints} complaints)`).not.toBe(13)
       }
-      const trend = pages.find((page) => page.runs.includes('Admissions and discharges by day'))!
-      expect(trend.runs, `${complaints} complaints`).toContain('Discharges')
+      const trend = pages.find((page) => page.runs.includes('Patient Visit Activity by day'))!
+      expect(trend.runs, `${complaints} complaints`).toContain('Check-outs')
     }
   })
   it('leaves the chart out for more than 31 periods and keeps the table', () => {
@@ -214,7 +214,7 @@ describe('PDF export', () => {
       sex: { registrations: { male: 0, female: 0, notRecorded: 0 }, admissions: { male: 0, female: 0, notRecorded: 0 } },
       complaints: { ranked: [], freeText: 0, total: 0, recordsWithComplaints: 0 } })
     const text = pdfText(renderManagementPdf(empty))
-    for (const phrase of ['No activity was recorded for this reporting period.', 'No complaints were recorded on clinical records in this period.', 'No admissions, discharges or registrations were recorded in this period.'])
+    for (const phrase of ['No activity was recorded for this reporting period.', 'No complaints were recorded on clinical records in this period.', 'No patient visits were checked in or out and no patients were registered during this period.'])
       expect(text).toContain(phrase)
   })
   it('makes its date and number formatters once, so long reports render quickly', () => {
@@ -230,18 +230,18 @@ describe('PDF export', () => {
 })
 
 describe('clinical PDF', () => {
-  it('shows the patient, admission, each record in sections, medications and amendments after the original, exactly as stored', () => {
+  it('shows the patient, visit, each record in sections, medications and amendments after the original, exactly as stored', () => {
     const text = pdfText(renderClinicalPdf(clinical(), now))
-    const order = ['Patient', 'Admission AD-2026-00001', 'Discharge notes', 'Clinical record MR-AAAA', 'Presenting complaints', 'Fever; Headache', 'History summary', 'Clinical notes',
+    const order = ['Patient', 'Visit AD-2026-00001', 'Visit summary', 'Clinical record MR-AAAA', 'Presenting complaints', 'Fever; Headache', 'History summary', 'Clinical notes',
       'Diagnoses', '1. Malaria (code B54)', 'Treatment plan', 'Medications', 'Artemether/', 'Amendments (added after finalization)', 'Reason: Result received']
     let at = 0
     for (const marker of order) { const next = text.indexOf(marker, at); expect(next, marker).toBeGreaterThanOrEqual(at); at = next }
     expect(text).toContain('Ɛfua Kɔfiwaa Mensah'); expect(text).toContain('Patient PT-CLINICAL-1')
     expect(text).not.toMatch(/\bDraft\b(?! records are not included)/)
   })
-  it('says when an admission has no finalized records rather than printing drafts', () => {
+  it('says when a visit has no finalized records rather than printing drafts', () => {
     const empty: ClinicalReport = { ...clinical(), kind: 'admission', reference: 'AD-2026-00001', groups: [{ ...clinical().groups[0]!, records: [] }] }
-    expect(pdfText(renderClinicalPdf(empty, now))).toContain('There are no finalized clinical records for this admission. Draft records are not included in clinical reports.')
+    expect(pdfText(renderClinicalPdf(empty, now))).toContain('There are no finalized clinical records for this visit. Draft records are not included in clinical reports.')
   })
 })
 

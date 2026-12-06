@@ -28,9 +28,9 @@ async function patientExists(tx: Prisma.TransactionClient, id: string, active: b
 async function currentAdmission(tx: Prisma.TransactionClient, id: string) {
   await tx.$queryRaw`SELECT id FROM "Admission" WHERE id = ${id}::uuid FOR SHARE`
   const admission = await tx.admission.findUnique({ where: { id }, select: { id: true, patientId: true, status: true, roomNumber: true } })
-  if (!admission) throw new AppError(404, 'ADMISSION_NOT_FOUND', 'Admission not found')
+  if (!admission) throw new AppError(404, 'ADMISSION_NOT_FOUND', 'Patient visit not found')
   if (admission.status !== 'ADMITTED') {
-    throw new AppError(409, 'ADMISSION_NOT_CURRENT', 'Clinical records can only be opened on a current admission')
+    throw new AppError(409, 'ADMISSION_NOT_CURRENT', 'Clinical records can only be opened during a current patient visit')
   }
   return admission
 }

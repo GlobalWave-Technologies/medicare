@@ -17,7 +17,7 @@ const active: ActiveStaff = { generatedAt: now, thresholds: { activeNowMinutes: 
 ] }
 const event = (id: string, actor: typeof ama, text: string, category: ActivityItem['category'], minutes: number): ActivityItem => ({ id, occurredAt: at(minutes), event: 'X', category, text, actor, subject: null })
 const page = (items: ActivityItem[], total = items.length): ActivityPage => ({ generatedAt: now, items, pagination: { page: 1, limit: 25, total, totalPages: Math.ceil(total / 25) } })
-const events = page([event('e1', ama, 'Finalized a clinical record', 'clinical', 3), event('e2', kofi, 'Admitted a patient', 'admissions', 15), event('e3', ama, 'Signed in', 'authentication', 120)], 60)
+const events = page([event('e1', ama, 'Finalized a clinical record', 'clinical', 3), event('e2', kofi, 'Checked in a patient', 'admissions', 15), event('e3', ama, 'Signed in', 'authentication', 120)], 60)
 const detail: StaffActivityDetail = { generatedAt: now, staff: { ...ama, status: 'ACTIVE', lastLoginAt: at(120), lastActivityAt: at(2) },
   sessions: [{ id: 'sess-1', signedInAt: at(120), lastActivityAt: at(2), expiresAt: at(-360), status: 'ACTIVE_NOW', current: false },
     { id: 'sess-2', signedInAt: at(30), lastActivityAt: at(20), expiresAt: at(-450), status: 'RECENTLY_ACTIVE', current: false }],
@@ -68,7 +68,7 @@ it('lists signed-in staff with status in words, sessions and the thresholds expl
 it('lists recent actions in plain words with who, role and when, and pages through them', async () => {
   await render()
   const items = Array.from(host.querySelectorAll('.activity-list li')).map((item) => [item.querySelector('.activity-who strong')?.textContent, item.querySelector('.activity-what')?.textContent, item.querySelector('.activity-category')?.textContent])
-  expect(items).toEqual([['Synthetic Mensah', 'Finalized a clinical record', 'Clinical records'], ['Synthetic Asante', 'Admitted a patient', 'Admissions'], ['Synthetic Mensah', 'Signed in', 'Sign-in and sign-out']])
+  expect(items).toEqual([['Synthetic Mensah', 'Finalized a clinical record', 'Clinical records'], ['Synthetic Asante', 'Checked in a patient', 'Patient visits'], ['Synthetic Mensah', 'Signed in', 'Sign-in and sign-out']])
   expect(vi.mocked(staffActivityApi.events).mock.calls[0]![0]).toEqual({ page: 1, period: 'today', category: 'all', search: '', role: undefined })
   await click('Next'); expect(vi.mocked(staffActivityApi.events).mock.calls.at(-1)![0]).toMatchObject({ page: 2 })
 })
@@ -76,7 +76,7 @@ it('filters by period, kind of activity, staff name or number and role', async (
   await render()
   await click('Last 7 days'); expect(vi.mocked(staffActivityApi.events).mock.calls.at(-1)![0]).toMatchObject({ period: 'last7', page: 1 })
   expect(Array.from(host.querySelectorAll('select[name="activityCategory"] option')).map((option) => option.textContent)).toEqual(['All activity', 'Sign-in and sign-out',
-    'Patients', 'Admissions', 'Clinical records', 'Staff administration', 'Catalogs', 'Reports'])
+    'Patients', 'Patient visits', 'Clinical records', 'Staff administration', 'Catalogs', 'Reports'])
   await type(host.querySelector<HTMLSelectElement>('select[name="activityCategory"]')!, 'clinical'); await tick()
   expect(vi.mocked(staffActivityApi.events).mock.calls.at(-1)![0]).toMatchObject({ category: 'clinical' })
   await type(host.querySelector<HTMLInputElement>('input[aria-label="Search staff by name or staff number"]')!, 'mensah'); await tick(300)

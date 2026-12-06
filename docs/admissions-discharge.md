@@ -1,9 +1,9 @@
-# Admissions and discharge
+# Patient visits
 
-OsagyefoCare records infirmary stays. A patient is a permanent identity; each time they are admitted
-they get a new admission (a stay) with its own number, room history and clinical records, and the
-stay ends with a discharge. Discharge closes the stay only: the patient record, the stay and every
-clinical record stay available.
+OsagyefoCare records routine patient visits to the infirmary. A patient is a permanent identity;
+each check-in starts a new visit with its own number, room history and clinical records, and
+check-out completes that visit. The patient record, visit and every clinical record stay available.
+The application retains its existing admission data model and API for compatibility.
 
 ```text
 Patient (permanent identity)
@@ -22,12 +22,12 @@ Appointments are no longer part of the product. See [Appointments retired](#appo
 
 | Action | Admin | Records Officer | Medical Officer |
 | --- | --- | --- | --- |
-| Register a patient, "Register & admit" | Yes | Yes | Yes |
-| Admit or re-admit | Yes | Yes | Yes |
+| Register a patient, "Register & check in" | Yes | Yes | Yes |
+| Check in or record a return visit | Yes | Yes | Yes |
 | Change room | Yes | Yes | Yes |
-| Discharge | No | No | Yes |
-| View stays and room history | Yes | Yes | Yes |
-| Read the discharge note | No | No | Yes |
+| Check out | No | No | Yes |
+| View visits and room history | Yes | Yes | Yes |
+| Read the visit summary | No | No | Yes |
 | Clinical records, diagnoses, medications | No | No | Yes |
 | Manage the medication catalog ([Phase 19B](medication-catalog-prescribing.md)) | Yes | No | No |
 | Edit or archive demographics | Yes | Yes | No |
@@ -45,32 +45,32 @@ Navigation by role:
 
 ## Rules
 
-- **One current stay.** A patient has at most one `ADMITTED` admission. A second admission is
-  refused with `409 PATIENT_ALREADY_ADMITTED` ("This patient is already admitted."); the admit
-  dialog then offers **Open current admission**.
+- **One current visit.** A patient has at most one `ADMITTED` admission. A second check-in is
+  refused with `409 PATIENT_ALREADY_ADMITTED`; staff are told that the patient is already at the
+  infirmary and can open the current visit.
 - **No overlap.** A re-admission cannot start before the previous discharge
   (`409 ADMISSION_OVERLAPS_PREVIOUS`). Admission time defaults to now and may be back-dated, but
   not set more than a minute in the future (`400 INVALID_ADMISSION_TIME`).
-- **Archived patients** must be reactivated before admission (`409 PATIENT_ARCHIVED`), and a
-  patient who is currently admitted cannot be archived (`409 PATIENT_CURRENTLY_ADMITTED`).
+- **Archived patients** must be reactivated before check-in (`409 PATIENT_ARCHIVED`), and a
+  patient currently at the infirmary cannot be archived (`409 PATIENT_CURRENTLY_ADMITTED`).
 - **Rooms** are short free-text labels ("Room 4", "Ward A – Bed 6"), 1–100 printable characters;
   no ward structure is imposed. A room change closes the open room entry and opens a new one with
   an optional transfer note (up to 500 characters). Changing to the same room is refused
   (`409 ROOM_UNCHANGED`); a discharged stay cannot change room (`409 ADMISSION_DISCHARGED`).
-- **Clinical records belong to a current stay.** A new clinical record must name an `ADMITTED`
+- **Clinical records belong to a current visit.** A new clinical record must name an `ADMITTED`
   admission (`409 ADMISSION_NOT_CURRENT` otherwise) and starts in the stay's current room. Records
   created before this release have no admission; they remain readable, existing drafts can still
   be completed, and finalized ones can still be amended. There are no new walk-in records.
-- **Discharge is blocked by drafts.** While any clinical record on the stay is a draft, discharge
-  is refused with `409 ADMISSION_HAS_DRAFT_RECORDS` ("This admission has an unfinished clinical
-  record."). Nothing is discarded; finalize the draft and discharge again.
-- **Discharge is atomic and one way.** One transaction sets the status, discharge time, the staff
+- **Check-out is blocked by drafts.** While any clinical record on the visit is a draft, check-out
+  is refused with `409 ADMISSION_HAS_DRAFT_RECORDS` ("This visit has an unfinished clinical
+  record."). Nothing is discarded; finalize the draft and check out again.
+- **Check-out is atomic and one way.** One transaction sets the status, check-out time, the staff
   member and the optional discharge note (up to 5,000 characters), and closes the open room at the
   discharge time. The discharge time defaults to now; it must follow the admission and the latest
   room change and cannot be in the future (`400 INVALID_DISCHARGE_TIME`). A second discharge is
   refused (`409 ADMISSION_ALREADY_DISCHARGED`).
-- **Nothing is deleted.** Discharge never archives the patient or removes a record. A discharged
-  stay is read-only; clinical corrections are added as amendments. Re-admission creates a new stay.
+- **Nothing is deleted.** Check-out never archives the patient or removes a record. A completed
+  visit is read-only; clinical corrections are added as amendments. A return visit starts a new visit.
 
 ## API
 
@@ -168,32 +168,33 @@ There are no automatic notifications for admissions, room changes or discharges.
 
 ## Screens
 
-- **Patients** has three views: **All patients**, **Currently admitted** and **Discharged**.
+- **Patients** has three views: **All patients**, **Currently at Infirmary** and **Completed Visits**.
   Every role can **Register patient**. The registration form asks for names and date of birth (the
-  phone number is no longer collected), and **Register & admit** continues straight into the
-  admission form.
-- **Patient record** shows the identity, then either the current admission (room, admitted time
-  and staff, with **Open medical record**, **Change room** and **Discharge patient** as the role
-  allows) or "Not currently admitted" with **Admit patient**, then **Previous admissions** with
-  **View record**.
-- **Admission record** is the read-only view of a stay: room history, staff and times; for the
-  Medical Officer also the discharge note, the stay's clinical records and its medication orders.
-- **Medical Records** (Medical Officer) opens on the currently admitted patients. A patient's
-  medical record is scoped to their admission, with **New clinical record**, the record list,
-  medication orders and **Discharge patient**.
-- **Discharge** asks for confirmation: "Discharging this patient will close the current admission.
-  Their medical history will remain available." If a draft exists the dialog explains why and
-  offers to open the medical record.
+  phone number is no longer collected), and **Register & check in** continues straight into the
+  check-in form.
+- **Patient record** shows the identity, then either the current visit (room, check-in time and
+  staff, with **Open medical record**, **Change room** and **Check Out Patient** as the role
+  allows) or "Not currently at infirmary" with **Check In Patient**, then **Visit History** with
+  **View visit**.
+- **Visit record** is the read-only view of a completed visit: room history, staff and times; for
+  the Medical Officer also the visit summary, clinical records and medication orders.
+- **Medical Records** (Medical Officer) opens on patients currently at the infirmary. A patient's
+  medical record is scoped to their visit, with **New clinical record**, the record list,
+  medication orders and **Check Out Patient**.
+- **Check-out confirmation** explains that the active visit will be completed, the patient will
+  leave the current infirmary list, and their visit history, room history, clinical records and
+  medications will remain available. If a draft exists, the dialog explains why and offers to
+  open the medical record.
 
 ## Dashboards and reports
 
-The Overview shows current admissions and, for the selected period, admissions and discharges.
-The Medical Officer's Overview adds their own drafts and clinical activity; Admin and Records
+The Overview shows patients currently at the infirmary and, for the selected period, check-ins and
+check-outs under **Patient Visit Activity**. The Medical Officer's Overview adds their own drafts and clinical activity; Admin and Records
 Officer add patient counts and registrations; Admin also sees active staff.
 
-Reports (Admin and Records Officer) has **Patient registrations** and **Admissions and
-discharges** (`GET /api/v1/reports/admissions`): the live count of current admissions, admissions
-by admission time and discharges by discharge time for the period, charted together. See
+Reports (Admin and Records Officer) has **Patient register**, **Patient Visit Report** and
+**Management report**. The Patient Visit Report (`GET /api/v1/reports/admissions`) shows check-ins
+and check-outs by their existing recorded dates, charted together. See
 [dashboard and reports API](dashboard-reports-api.md).
 
 ## Appointments retired
@@ -223,4 +224,4 @@ See [release operations](release-operations.md).
   rarely fires now that phone is not collected.
 - There is no ward, bed or capacity model; a room is a label.
 - There is no "patients under my care" assignment: every Medical Officer sees every current stay.
-- A discharge cannot be undone; a patient discharged by mistake is re-admitted as a new stay.
+- Check-out cannot be undone; if it was recorded by mistake, the patient can be checked in for a return visit.

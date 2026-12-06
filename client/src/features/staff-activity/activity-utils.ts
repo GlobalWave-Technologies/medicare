@@ -3,7 +3,7 @@ import type { ActivityCategory, ActivityPeriod, Presence } from '../../api/staff
 export const presenceLabels: Record<Presence, string> = { ACTIVE_NOW: 'Active now', RECENTLY_ACTIVE: 'Recently active', IDLE: 'Idle' }
 export const presenceTones: Record<Presence, string> = { ACTIVE_NOW: 'tone-success', RECENTLY_ACTIVE: 'tone-info', IDLE: 'tone-neutral' }
 export const categoryLabels: Record<ActivityCategory | 'all', string> = {
-  all: 'All activity', authentication: 'Sign-in and sign-out', patients: 'Patients', admissions: 'Admissions',
+  all: 'All activity', authentication: 'Sign-in and sign-out', patients: 'Patients', admissions: 'Patient visits',
   clinical: 'Clinical records', staff: 'Staff administration', catalog: 'Catalogs', reports: 'Reports',
 }
 export const activityPeriods: [ActivityPeriod, string][] = [['today', 'Today'], ['last7', 'Last 7 days'], ['last30', 'Last 30 days']]

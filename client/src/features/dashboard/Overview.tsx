@@ -20,18 +20,18 @@ type Go = (view: View, patientView?: PatientView) => void
 const timeOnly = (value: string) => new Intl.DateTimeFormat(undefined, { timeStyle: 'short', timeZone: 'UTC' }).format(new Date(value))
 const displayTime = (value: string) => `${new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(value))} GMT`
 
-// Each card answers one operational question. Admissions and discharges are infirmary-wide
-// aggregate counts for every role; a Medical Officer also sees their own unfinished records.
+// Each card answers one operational question. Patient visit counts are infirmary-wide
+// aggregates for every role; a Medical Officer also sees their own unfinished records.
 function cards(data: Dashboard, go: Go) {
-  const admitted = <KpiCard key="admitted" label="Currently admitted" value={formatCount(data.snapshot.currentAdmissions)} detail="Patients in the infirmary now"
-    action={{ label: 'View admitted patients', onClick: () => go('Patients', 'admitted') }} />
+  const admitted = <KpiCard key="admitted" label="Currently at Infirmary" value={formatCount(data.snapshot.currentAdmissions)} detail="Patients at the infirmary now"
+    action={{ label: 'View patients currently at the infirmary', onClick: () => go('Patients', 'admitted') }} />
   const today = [
-    <KpiCard key="admissions" label="Admissions today" value={formatCount(data.today.admissions)} detail="Since midnight (GMT)" />,
-    <KpiCard key="discharges" label="Discharges today" value={formatCount(data.today.discharges)} detail="Since midnight (GMT)"
-      action={{ label: 'View discharged patients', onClick: () => go('Patients', 'discharged') }} />,
+    <KpiCard key="admissions" label="Check-ins today" value={formatCount(data.today.admissions)} detail="Since midnight (GMT)" />,
+    <KpiCard key="discharges" label="Check-outs today" value={formatCount(data.today.discharges)} detail="Since midnight (GMT)"
+      action={{ label: 'View completed visits', onClick: () => go('Patients', 'discharged') }} />,
   ]
   if (data.role === 'DOCTOR_IN_CHARGE') return [admitted, ...today, <KpiCard key="drafts" label="My unfinished records" value={formatCount(data.snapshot.currentAuthoredDrafts)}
-    detail="Drafts to finalize before discharge" action={{ label: 'Open medical records', onClick: () => go('Medical records') }} />]
+    detail="Drafts to finalize before check-out" action={{ label: 'Open medical records', onClick: () => go('Medical records') }} />]
   const patients = <KpiCard key="patients" label="Total patients" value={formatCount(data.snapshot.activePatients)}
     detail={data.snapshot.archivedPatients ? `Active records (${plural(data.snapshot.archivedPatients, 'archived record')} kept separately)` : 'Active patient records'}
     action={{ label: 'View patients', onClick: () => go('Patients') }} />
@@ -40,19 +40,19 @@ function cards(data: Dashboard, go: Go) {
     detail={`${plural(data.snapshot.staffSignedInToday, 'person', 'people')} signed in today`} action={{ label: 'Open Staff Activity', onClick: () => go('Activity') }} />]
 }
 
-// The latest stays; the full lists are in Patients.
+// The latest visits; the full lists are in Patients.
 function RecentStays({ status, revision, automatic, onOpen }: { status: AdmissionStatus; revision: number; automatic: boolean; onOpen: () => void }) {
   const { data, error, loading } = useLiveRead(status, revision, (signal) => admissionsApi.list({ status, limit: 5 }, signal, automatic))
   const current = status === 'ADMITTED', id = `recent-${status.toLowerCase()}`
   return <section className="panel recent-stays" aria-labelledby={id} aria-busy={loading}>
-    <div className="recent-stays-head"><h2 id={id}>{current ? 'Recent admissions' : 'Recent discharges'}</h2>
-      <button type="button" className="kpi-action" onClick={onOpen}>View all<span className="visually-hidden"> {current ? 'admitted' : 'discharged'} patients</span><ArrowRight size={16} aria-hidden="true" /></button></div>
+    <div className="recent-stays-head"><h2 id={id}>{current ? 'Recent Visits' : 'Recent Check-outs'}</h2>
+      <button type="button" className="kpi-action" onClick={onOpen}>View all<span className="visually-hidden"> {current ? 'patients currently at the infirmary' : 'completed visits'}</span><ArrowRight size={16} aria-hidden="true" /></button></div>
     {loading && <div className="recent-skeleton" aria-hidden="true">{[0, 1, 2].map((n) => <span key={n} />)}</div>}
     {error !== undefined && !data && <ReportFeedback error={error} subject="dashboard" />}
     {data && (data.items.length ? <ul className="recent-stays-list">{data.items.map((item) => <li key={item.id}>
       <div><strong>{personName(item.patient)}</strong><PatientNumber className="recent-number" value={item.patient.patientNumber} /></div>
-      <div className="recent-meta"><span>{item.roomNumber}</span><span>{current ? `Admitted ${displayTime(item.admittedAt)}` : `Discharged ${item.dischargedAt ? displayTime(item.dischargedAt) : ''}`}</span></div>
-    </li>)}</ul> : <p className="report-empty-note">{current ? 'No patients are currently admitted.' : 'No discharges yet.'}</p>)}
+      <div className="recent-meta"><span>{item.roomNumber}</span><span>{current ? `Checked in ${displayTime(item.admittedAt)}` : `Checked out ${item.dischargedAt ? displayTime(item.dischargedAt) : ''}`}</span></div>
+    </li>)}</ul> : <p className="report-empty-note">{current ? 'No patients are currently at the infirmary.' : 'No completed visits yet.'}</p>)}
   </section>
 }
 
@@ -66,7 +66,7 @@ export function Overview({ role, onView, onRegister }: { role: BackendRole; onVi
   const [tick, refresh, automatic] = useAutoRefresh()
   const { data, error, loading, updating, sameKey } = useLiveRead(custom ? `${custom.from}/${custom.to}` : period, tick, (signal) => dashboardApi.get(custom ?? periodQuery(period, Date.now()), signal, automatic))
   const phrase = custom ? 'in the selected period' : chartPeriods.find(([value]) => value === period)![2]
-  const title = view === 'complaints' ? 'Presenting Complaints' : 'Admissions and discharges'
+  const title = view === 'complaints' ? 'Presenting Complaints' : 'Patient Visit Activity'
   return <div className="dashboard" aria-busy={loading}>
     <div className="dashboard-toolbar">
       <p className="dashboard-updated" role="status">{data ? <>Updated <time dateTime={data.generatedAt}>{timeOnly(data.generatedAt)}</time>{updating && ' · updating…'}</> : loading ? 'Loading current figures…' : 'Figures unavailable'}</p>
@@ -83,7 +83,7 @@ export function Overview({ role, onView, onRegister }: { role: BackendRole; onVi
     <section className="panel dashboard-chart" aria-labelledby="activity-title" aria-busy={updating}>
       <div role="group" aria-label="Dashboard visualization" className="report-segments">
         <button type="button" aria-pressed={view === 'complaints'} onClick={() => setView('complaints')}>Presenting Complaints</button>
-        <button type="button" aria-pressed={view === 'admissions'} onClick={() => setView('admissions')}>Admissions &amp; Discharges</button>
+        <button type="button" aria-pressed={view === 'admissions'} onClick={() => setView('admissions')}>Patient Visit Activity</button>
       </div>
       <div className="dashboard-chart-head">
         <div><h2 id="activity-title">{title}</h2>
@@ -107,9 +107,9 @@ export function Overview({ role, onView, onRegister }: { role: BackendRole; onVi
       {loading || (!sameKey && updating) ? <div className="chart-placeholder" role="status">Loading reporting period…</div>
         : data && sameKey && (view === 'complaints' ? <ComplaintChart complaints={data.complaints} />
           : <>{data.activity.admissions + data.activity.discharges === 0
-            ? <p className="chart-empty">No admission activity recorded for this period.</p>
+            ? <p className="chart-empty">No patient visit activity recorded for this period.</p>
             : <ActivityChart series={data.activity.series} title={`${title} per day, ${phrase}`} busy={updating} />}
-            <p className="chart-note">Counted per Ghana calendar day (GMT) across the infirmary: admissions by admission time, discharges by discharge time.</p></>)}
+            <p className="chart-note">Visits are counted per Ghana calendar day (GMT): check-ins by check-in time and check-outs by check-out time.</p></>)}
       <p className="chart-note">Updates every minute while this page is open.</p>
     </section>
     <div className="recent-stays-grid">

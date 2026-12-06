@@ -170,9 +170,9 @@ it('separates the current admission’s medications from earlier stays, grouped 
   expect(encountersApi.medications).toHaveBeenCalledWith(patient.id, { admissionId: admission.id, limit: 100, page: 1 }, expect.any(AbortSignal))
   expect(encountersApi.medications).toHaveBeenCalledWith(patient.id, { excludeAdmissionId: admission.id, page: 1, limit: 20 }, expect.any(AbortSignal))
   const sections = Array.from(host.querySelectorAll('.medication-history-section > h3')).map((heading) => heading.textContent)
-  expect(sections).toEqual([`Current admission · ${admission.admissionNumber}`, 'Previous admissions'])
+  expect(sections).toEqual([`Current visit · ${admission.admissionNumber}`, 'Previous visits'])
   const groups = Array.from(host.querySelectorAll('.medication-stay > h4')).map((heading) => heading.textContent)
-  expect(groups[0]).toMatch(/^Admission AD-000007 · admitted .+, discharged .+$/); expect(groups[1]).toBe('Recorded before admissions')
+  expect(groups[0]).toMatch(/^Visit AD-000007 · checked in .+, checked out .+$/); expect(groups[1]).toBe('Recorded before visit tracking')
   const earlierGroup = host.querySelectorAll('.medication-stay')[0]!
   expect(earlierGroup.querySelectorAll('.medication-record')).toHaveLength(1); expect(earlierGroup.textContent).toContain('Paracetamol'); expect(earlierGroup.textContent).toContain('Ibuprofen')
   expect(earlierGroup.querySelector('.clinical-history-meta')?.textContent).toMatch(/^Prescribed .+ by Grace Doctor · Finalized · Open record$/)
@@ -182,7 +182,7 @@ it('shows only one stay’s medications in a read-only stay view', async () => {
   vi.spyOn(encountersApi, 'medications').mockResolvedValue({ items: [order('o2', 'Paracetamol', { id: 'r2', reference: 'MR-EARLIER', status: 'REVIEWED' }, earlier)], pagination: { page: 1, limit: 100, total: 1, totalPages: 1 } })
   await render(<MedicationHistory patient={patient} admission={{ id: earlier.id, admissionNumber: earlier.admissionNumber, status: 'DISCHARGED' }} stayOnly revision={0} />)
   expect(encountersApi.medications).toHaveBeenCalledOnce()
-  expect(Array.from(host.querySelectorAll('.medication-history-section > h3')).map((heading) => heading.textContent)).toEqual(['Admission AD-000007'])
+  expect(Array.from(host.querySelectorAll('.medication-history-section > h3')).map((heading) => heading.textContent)).toEqual(['Visit AD-000007'])
   expect(host.textContent).toContain('Paracetamol'); expect(host.querySelectorAll('button')).toHaveLength(0)
 })
 

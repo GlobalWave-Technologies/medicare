@@ -32,11 +32,11 @@ beforeEach(() => {
   vi.spyOn(registersApi, 'patientRegister').mockResolvedValue(patientRegister)
   vi.spyOn(registersApi, 'admissionRegister').mockResolvedValue(admissionRegister)
   vi.spyOn(registersApi, 'exportPatientRegister').mockImplementation(file('osagyefocare-patient-register-2026-10-07-to-2026-11-05.pdf'))
-  vi.spyOn(registersApi, 'exportAdmissionRegister').mockImplementation(file('osagyefocare-admissions-2026-10-07-to-2026-11-05.csv'))
+  vi.spyOn(registersApi, 'exportAdmissionRegister').mockImplementation(file('osagyefocare-patient-visits-2026-10-07-to-2026-11-05.csv'))
   vi.spyOn(clinicalReportsApi, 'activity').mockResolvedValue(clinicalActivity)
   vi.spyOn(clinicalReportsApi, 'exportActivity').mockImplementation(file('osagyefocare-clinical-activity-2026-10-07-to-2026-11-05.csv'))
   vi.spyOn(clinicalReportsApi, 'exportRecord').mockImplementation(file('osagyefocare-clinical-record-MR-1.pdf'))
-  vi.spyOn(clinicalReportsApi, 'exportAdmission').mockImplementation(file('osagyefocare-clinical-admission-AD-1.pdf'))
+  vi.spyOn(clinicalReportsApi, 'exportAdmission').mockImplementation(file('osagyefocare-clinical-visit-AD-1.pdf'))
   vi.spyOn(clinicalReportsApi, 'exportHistory').mockImplementation(file('osagyefocare-clinical-history-2026-08-08-to-2026-11-05.pdf'))
   vi.spyOn(encountersApi, 'list').mockResolvedValue(clinicalPage); vi.spyOn(encountersApi, 'history').mockResolvedValue(clinicalPage)
   vi.spyOn(encountersApi, 'medications').mockResolvedValue({ items: [], pagination: { ...clinicalPage.pagination, total: 0, totalPages: 0 } })
@@ -67,7 +67,7 @@ describe('patient register', () => {
     expect(registersApi.patientRegister).toHaveBeenCalledWith({ ...period, page: 1, limit: 25 }, expect.any(AbortSignal))
     expect(host.querySelector('.register-count')?.textContent).toBe('2 patients match this period.')
     expect(cells()).toEqual([
-      ['PT-AAAA1111-2222-4333-8444-555566667777', 'Ɛfua Synthetic Mensah', 'Female', '20 Oct 2026', '16 days', '21 Oct 2026', 'Currently admitted'],
+      ['PT-AAAA1111-2222-4333-8444-555566667777', 'Ɛfua Synthetic Mensah', 'Female', '20 Oct 2026', '16 days', '21 Oct 2026', 'At infirmary'],
       ['PT-BBBB1111-2222-4333-8444-555566667777', 'Kofi Synthetic', 'Not recorded', 'Not recorded', 'Not recorded', '22 Oct 2026', 'Archived']])
     expect(host.querySelector('[role="region"][aria-label="Patient register table"]')?.getAttribute('tabindex')).toBe('0')
     expect(host.textContent).not.toMatch(/diagnos|complaint|medicine|note/i)
@@ -120,12 +120,12 @@ describe('patient register', () => {
   })
 })
 
-describe('admissions register', () => {
-  it('lists each admission with exact length of stay, and counts the period and the patients separately', async () => {
+describe('patient visit register', () => {
+  it('lists each visit with exact duration, and counts visits and patients separately', async () => {
     await render(<AdmissionRegisterSection period={period} />)
     expect(registersApi.admissionRegister).toHaveBeenCalledWith({ ...period, basis: 'admitted', page: 1, limit: 25 }, expect.any(AbortSignal))
-    expect(host.querySelector('.register-count')?.textContent).toBe('2 admissions of 1 patient. In this period: 2 admissions and 1 discharge; 9 in the infirmary now.')
-    expect(cells().map((row) => [row[0], row[4], row[7], row[8]])).toEqual([['AD-2026-00001', 'Ward B 2', '6 h 20 min', 'Discharged'], ['AD-2026-00002', 'Ward B 2', '4 days 9 h so far', 'Admitted']])
+    expect(host.querySelector('.register-count')?.textContent).toBe('2 visits for 1 patient. In this period: 2 check-ins and 1 check-out; 9 patients currently at the infirmary.')
+    expect(cells().map((row) => [row[0], row[4], row[7], row[8]])).toEqual([['AD-2026-00001', 'Ward B 2', '6 h 20 min', 'Completed'], ['AD-2026-00002', 'Ward B 2', '4 days 9 h so far', 'Active']])
     expect(cells()[0]![5]).toBe('22 Oct 2026, 08:00'); expect(cells()[1]![6]).toBe('—')
     expect(host.querySelector('.register-table')?.textContent).not.toMatch(/notes|diagnos|SyntheticDischargeNote/i)
   })
@@ -134,9 +134,9 @@ describe('admissions register', () => {
     expect(document.querySelector('[name="registerStatus"]')).not.toBeNull()
     await fill('registerBasis', 'current'); await tick()
     expect(document.querySelector('[name="registerStatus"]')).toBeNull()
-    await fill('registerRoom', 'Ward B'); await fill('registerSearch', 'AD-2026'); await submit('Admissions register filters')
+    await fill('registerRoom', 'Ward B'); await fill('registerSearch', 'AD-2026');     await submit('Patient visit register filters')
     expect(vi.mocked(registersApi.admissionRegister).mock.calls.at(-1)![0]).toEqual({ ...period, basis: 'current', room: 'Ward B', search: 'AD-2026', page: 1, limit: 25 })
-    expect(host.querySelector('.report-hint')?.textContent).toBe('Patients in the infirmary now: the reporting period doesn’t apply to this list.')
+    expect(host.querySelector('.report-hint')?.textContent).toBe('Active visits for patients at the infirmary now: the reporting period doesn’t apply to this list.')
     await click('Download CSV')
     expect(registersApi.exportAdmissionRegister).toHaveBeenCalledWith({ ...period, basis: 'current', room: 'Ward B', search: 'AD-2026' }, 'csv')
   })
@@ -174,7 +174,7 @@ describe('individual clinical exports', () => {
   })
   it('exports an admission’s report from its medical record', async () => {
     await render(<Records user={doctor} context={{ kind: 'admission', admission }} onBack={vi.fn()} onOpenPatient={vi.fn()} />)
-    await click('Export admission report')
+    await click('Export patient visit report')
     expect(clinicalReportsApi.exportAdmission).toHaveBeenCalledWith(admission.id)
   })
   it('exports a patient’s clinical history for a chosen period, validating custom dates', async () => {

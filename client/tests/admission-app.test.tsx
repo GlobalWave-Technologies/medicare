@@ -53,7 +53,7 @@ beforeEach(() => {
     && (!query.patientId || stay.patient.id === query.patientId)).map(view).reverse()))
   vi.spyOn(admissionsApi, 'get').mockImplementation(async (id) => ({ admission: view(stays.find((stay) => stay.id === id)!) }))
   vi.spyOn(admissionsApi, 'admit').mockImplementation(async (input) => {
-    if (stays.some((stay) => stay.patient.id === input.patientId && stay.status === 'ADMITTED')) throw new ApiError(409, 'This patient is already admitted.', 'PATIENT_ALREADY_ADMITTED')
+    if (stays.some((stay) => stay.patient.id === input.patientId && stay.status === 'ADMITTED')) throw new ApiError(409, 'This patient is already at the infirmary.', 'PATIENT_ALREADY_ADMITTED')
     const patient = patients.find((item) => item.id === input.patientId)!, at = input.admittedAt ?? now(), number = stays.length + 1
     const stay: Admission = { id: `stay-${number}`, admissionNumber: `AD-00000${number}`, status: 'ADMITTED', roomNumber: input.roomNumber, admittedAt: at, dischargedAt: null,
       patient: { id: patient.id, patientNumber: patient.patientNumber, firstName: patient.firstName, middleName: patient.middleName, lastName: patient.lastName },
@@ -67,7 +67,7 @@ beforeEach(() => {
   })
   vi.spyOn(admissionsApi, 'discharge').mockImplementation(async (id, input) => {
     const stay = stays.find((item) => item.id === id)!
-    if (records.some((record) => record.admission?.id === id && record.status === 'DRAFT')) throw new ApiError(409, 'This admission has an unfinished clinical record.', 'ADMISSION_HAS_DRAFT_RECORDS')
+    if (records.some((record) => record.admission?.id === id && record.status === 'DRAFT')) throw new ApiError(409, 'This patient visit has an unfinished clinical record.', 'ADMISSION_HAS_DRAFT_RECORDS')
     const at = input?.dischargedAt ?? now()
     Object.assign(stay, { status: 'DISCHARGED', dischargedAt: at, dischargedBy: staff(), dischargeNotes: input?.dischargeNotes ?? null, rooms: stay.rooms.map((room) => room.endedAt ? room : { ...room, endedAt: at }) })
     return { admission: view(stay) }
@@ -127,8 +127,8 @@ const dialog = () => host.querySelector('[role="dialog"]')
 const text = () => host.textContent ?? ''
 const start = async () => { await act(async () => root.render(<App />)); await tick() }
 async function registerAndAdmit(last = 'Cycle', room = 'Ward A - Bed 6') {
-  await click('Patients'); await click('Register patient'); await fill('firstName', 'Synthetic'); await fill('lastName', last); await act(async () => { host.querySelector<HTMLInputElement>('#patient-sex-female')!.click() }); await click('Register & admit')
-  expect(dialog()?.querySelector('h2')?.textContent).toBe('Admit patient'); expect(dialog()?.textContent).toContain('Patient registered. Now record the admission.')
+  await click('Patients'); await click('Register patient'); await fill('firstName', 'Synthetic'); await fill('lastName', last); await act(async () => { host.querySelector<HTMLInputElement>('#patient-sex-female')!.click() }); await click('Register & check in')
+  expect(dialog()?.querySelector('h2')?.textContent).toBe('Check In Patient'); expect(dialog()?.textContent).toContain('Patient registered. Now record the check-in.')
   await fill('roomNumber', room); await submit()
 }
 
@@ -141,12 +141,12 @@ it.each(['ADMIN', 'RECORDS_OFFICER', 'DOCTOR_IN_CHARGE'] as const)('%s navigatio
   expect(host.querySelector('.desktop-sidebar')?.textContent).toContain(role === 'DOCTOR_IN_CHARGE' ? 'Medical Officer' : role === 'ADMIN' ? 'Administrator' : 'Records Officer')
 })
 
-it('a Medical Officer registers & admits, changes room, treats, is stopped by a draft, discharges, reviews history and re-admits', async () => {
+it('a Medical Officer registers and checks in, changes room, treats, is stopped by a draft, checks out, reviews history and handles a return visit', async () => {
   identity.role = 'DOCTOR_IN_CHARGE'; await start()
   await registerAndAdmit()
   expect(admissionsApi.admit).toHaveBeenCalledWith({ patientId: 'patient-1', roomNumber: 'Ward A - Bed 6' }, expect.stringMatching(/^[0-9a-f-]{32,36}$/))
   const detail = () => host.querySelector('.patient-detail')?.textContent ?? ''
-  expect(detail()).toContain('Patient admitted to Ward A - Bed 6.'); expect(detail()).toContain('AD-000001'); expect(detail()).toContain('Admitted')
+  expect(detail()).toContain('Patient checked in to Ward A - Bed 6.'); expect(detail()).toContain('AD-000001'); expect(detail()).toContain('At infirmary')
   // Room transfer keeps history.
   await click('Change room'); await fill('roomNumber', 'Male Ward 2'); await fill('note', 'Synthetic transfer'); await submit()
   expect(admissionsApi.changeRoom).toHaveBeenCalledWith('stay-1', { roomNumber: 'Male Ward 2', note: 'Synthetic transfer' }); expect(detail()).toContain('Room changed to Male Ward 2.')
@@ -164,65 +164,65 @@ it('a Medical Officer registers & admits, changes room, treats, is stopped by a 
   await click('Back to AD-000001')
   expect(host.querySelector('.medication-history')?.textContent).toContain('Paracetamol 500 mg')
   // Discharge refuses an unfinished record and keeps it.
-  await click('Discharge patient'); expect(dialog()?.textContent).toContain('Discharging this patient will close the current admission and remove them from Currently admitted. Their admission, room history, clinical records and medications stay in their history.')
-  await submit(); expect(dialog()?.textContent).toContain('This admission has an unfinished clinical record. Finalize or complete the draft record before discharging the patient.'); expect(records[0]!.status).toBe('DRAFT')
+  await click('Check Out Patient'); expect(dialog()?.textContent).toContain('Checking out this patient will complete the active visit and remove them from Currently at Infirmary. Their visit history, room history, clinical records and medications remain available.')
+  await submit(); expect(dialog()?.textContent).toContain('This visit has an unfinished clinical record. Finalize or complete the draft record before checking out the patient.'); expect(records[0]!.status).toBe('DRAFT')
   await click('Cancel')
   await act(async () => Array.from(host.querySelectorAll<HTMLButtonElement>('.clinical-open')).find((item) => item.textContent?.includes('MR-SYNTHETIC-1'))!.click()); await tick()
   await click('Finalize record'); await submit(); await click('Back to AD-000001')
-  await click('Discharge patient'); await fill('dischargeNotes', 'Synthetic discharge summary'); await submit()
+  await click('Check Out Patient'); await fill('dischargeNotes', 'Synthetic discharge summary'); await submit()
   expect(admissionsApi.discharge).toHaveBeenLastCalledWith('stay-1', { dischargeNotes: 'Synthetic discharge summary' })
-  expect(text()).toContain('Patient discharged. Their medical history remains available.'); expect(host.querySelector('.admission-banner')?.textContent).toContain('Discharged')
-  expect(find('New clinical record')).toBeUndefined(); expect(find('Discharge patient')).toBeUndefined()
+  expect(text()).toContain('Patient checked out. Their visit history and clinical records remain available.'); expect(host.querySelector('.admission-banner')?.textContent).toContain('Completed')
+  expect(find('New clinical record')).toBeUndefined(); expect(find('Check Out Patient')).toBeUndefined()
   // Patient record: active, not admitted, with the past stay and its full history.
   await click('Back to patient')
-  expect(detail()).toContain('Not currently admitted'); expect(host.querySelector('.detail-title .status')?.textContent).toBe('Not admitted'); expect(host.querySelector('[aria-label="Previous admissions"]')?.textContent).toContain('AD-000001')
-  await click('View record AD-000001')
+  expect(detail()).toContain('Not currently at infirmary'); expect(host.querySelector('.detail-title .status')?.textContent).toBe('Not currently at infirmary'); expect(host.querySelector('[aria-label="Visit history"]')?.textContent).toContain('AD-000001')
+  await click('View visit AD-000001')
   const record = host.querySelector('.admission-record')?.textContent ?? ''
   for (const value of ['Ward A - Bed 6', 'Male Ward 2', 'Synthetic transfer', 'Synthetic discharge summary', 'MR-SYNTHETIC-1', 'Paracetamol 500 mg', 'read-only']) expect(record).toContain(value)
   await click('Back to patient')
   // Patients workspace: the stay is off the current list and on the discharged list.
-  await click('Back to Patients'); await click('Currently admitted'); expect(text()).toContain('No patients are currently admitted.')
-  await click('Discharged'); expect(host.querySelector('[aria-label="Discharged admissions"]')?.textContent).toContain('AD-000001')
-  // Re-admission of the same permanent record.
-  await click('All patients'); await click('Synthetic Cycle'); await click('Admit patient'); await fill('roomNumber', 'Private Room 3'); await submit()
+  await click('Back to Patients'); await click('Currently at Infirmary'); expect(text()).toContain('No patients are currently at the infirmary.')
+  await click('Completed Visits'); expect(host.querySelector('[aria-label="Completed patient visits"]')?.textContent).toContain('AD-000001')
+  // A return visit on the same permanent record.
+  await click('All patients'); await click('Synthetic Cycle'); await click('Check In Patient'); await fill('roomNumber', 'Private Room 3'); await submit()
   expect(detail()).toContain('AD-000002'); expect(detail()).toContain('Private Room 3'); expect(patients).toHaveLength(1)
   expect(Storage.prototype.setItem).not.toHaveBeenCalled()
 })
 
-it.each(['ADMIN', 'RECORDS_OFFICER'] as const)('%s registers, admits and changes rooms, but cannot discharge or reach clinical records', async (role) => {
+it.each(['ADMIN', 'RECORDS_OFFICER'] as const)('%s registers, checks in and changes rooms, but cannot check out or reach clinical records', async (role) => {
   identity.role = role; await start()
   await registerAndAdmit('Operational', 'Room 4')
   const detail = host.querySelector('.patient-detail')?.textContent ?? ''
   expect(detail).toContain('AD-000001'); expect(detail).toContain('Clinical records are kept by Medical Officers')
-  expect(find('Discharge patient')).toBeUndefined(); expect(find('Open medical record')).toBeUndefined(); expect(find('View clinical history')).toBeUndefined()
+  expect(find('Check Out Patient')).toBeUndefined(); expect(find('Open medical record')).toBeUndefined(); expect(find('View clinical history')).toBeUndefined()
   await click('Change room'); await fill('roomNumber', 'Room 5'); await submit(); expect(admissionsApi.changeRoom).toHaveBeenCalledOnce()
-  await click('Back to Patients'); await click('Currently admitted')
-  expect(host.querySelector('[aria-label="Currently admitted patients"]')?.textContent).toContain('Room 5')
+  await click('Back to Patients'); await click('Currently at Infirmary')
+  expect(host.querySelector('[aria-label="Patients currently at the infirmary"]')?.textContent).toContain('Room 5')
   expect(visible().some((button) => /^(Medical record|Discharge) /.test(button.textContent ?? ''))).toBe(false)
-  await click('Synthetic Operational'); await click('View admission')
-  expect(host.querySelector('.admission-record')?.textContent).not.toContain('Discharge note')
+  await click('Synthetic Operational'); await click('View visit')
+  expect(host.querySelector('.admission-record')?.textContent).not.toContain('Visit summary')
   expect(encountersApi.list).not.toHaveBeenCalled(); expect(encountersApi.history).not.toHaveBeenCalled(); expect(encountersApi.medications).not.toHaveBeenCalled()
 })
 
-it('says "This patient is already admitted." and offers the current admission instead of a second stay', async () => {
+it('explains that a patient already has an active visit and offers it instead of creating another', async () => {
   identity.role = 'RECORDS_OFFICER'; await start()
   await registerAndAdmit('Twice')
   await click('Back to Patients')
-  // A stale stay list still offers Admit patient; the server refuses the second stay.
+  // A stale visit list still offers check-in; the server refuses the second active visit.
   vi.mocked(admissionsApi.list).mockResolvedValueOnce(page([]))
-  await click('Synthetic Twice'); await click('Admit patient'); await fill('roomNumber', 'Room 9'); await submit()
-  expect(dialog()?.textContent).toContain('This patient is already admitted.')
-  await click('Open current admission')
+  await click('Synthetic Twice'); await click('Check In Patient'); await fill('roomNumber', 'Room 9'); await submit()
+  expect(dialog()?.textContent).toContain('This patient already has an active visit.')
+  await click('Open current visit')
   expect(dialog()).toBeNull(); expect(stays).toHaveLength(1); expect(host.querySelector('.patient-detail')?.textContent).toContain('AD-000001')
 })
 
-it('a Medical Officer can discharge from the Currently admitted list, and the list refreshes', async () => {
+it('a Medical Officer can check out from the Currently at Infirmary list, and the list refreshes', async () => {
   identity.role = 'DOCTOR_IN_CHARGE'; await start()
   await registerAndAdmit('Listed')
-  await click('Back to Patients'); await click('Currently admitted')
-  await click('Discharge Synthetic Listed')
+  await click('Back to Patients'); await click('Currently at Infirmary')
+  await click('Check out Synthetic Listed')
   await submit()
-  expect(admissionsApi.discharge).toHaveBeenCalledWith('stay-1', {}); expect(text()).toContain('No patients are currently admitted.')
+  expect(admissionsApi.discharge).toHaveBeenCalledWith('stay-1', {}); expect(text()).toContain('No patients are currently at the infirmary.')
 })
 
 it('keeps other clinicians’ records readable without edit controls', async () => {

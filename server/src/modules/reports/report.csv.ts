@@ -16,14 +16,14 @@ export function renderManagementCsv(report: ManagementReport) {
 
   const { activity } = report
   add('Patient activity', 'Patients registered', activity.registrations)
-  add('Patient activity', 'Admissions', activity.admissions)
-  add('Patient activity', 'Discharges', activity.discharges)
+  add('Patient activity', 'Check-ins', activity.admissions)
+  add('Patient activity', 'Check-outs', activity.discharges)
   add('Patient activity', 'Clinical records written', activity.clinicalRecords)
   add('Patient activity', 'Clinical records written - finalized', activity.finalizedRecords)
   add('Patient activity', 'Clinical records written - drafts', activity.draftRecords)
-  add('Patient activity', 'Currently admitted (when generated)', activity.currentAdmissions)
+  add('Patient activity', 'Currently at Infirmary (when generated)', activity.currentAdmissions)
 
-  for (const [section, counts] of [['Patient sex - patients registered', report.sex.registrations], ['Patient sex - admissions', report.sex.admissions]] as const) {
+  for (const [section, counts] of [['Patient sex - patients registered', report.sex.registrations], ['Patient sex - visits', report.sex.admissions]] as const) {
     const total = counts.male + counts.female + counts.notRecorded
     add(section, 'Male', counts.male, percent(counts.male, total)); add(section, 'Female', counts.female, percent(counts.female, total))
     add(section, 'Not recorded', counts.notRecorded, percent(counts.notRecorded, total)); add(section, 'Total', total, total ? 100 : null)
@@ -37,8 +37,8 @@ export function renderManagementCsv(report: ManagementReport) {
 
   for (const row of report.series) {
     add('Trend - patients registered', row.period, row.registrations)
-    add('Trend - admissions', row.period, row.admissions)
-    add('Trend - discharges', row.period, row.discharges)
+    add('Trend - check-ins', row.period, row.admissions)
+    add('Trend - check-outs', row.period, row.discharges)
   }
   for (const [measure, method] of MANAGEMENT_DEFINITIONS) add('Definitions', measure, method)
   return csvFile(rows)

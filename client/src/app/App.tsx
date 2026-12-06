@@ -38,21 +38,21 @@ import '../styles/App.css'
 
 const descriptions: Record<View, string> = {
   Overview: 'Monitor infirmary operations and current workload.',
-  Patients: 'Register patients, admit them, change rooms and see who is in the infirmary.',
-  'Medical records': 'Document care for admitted patients: clinical records, diagnoses and medications.',
+  Patients: 'Register patients, check them in, change rooms and see who is at the infirmary.',
+  'Medical records': 'Document care during patient visits: clinical records, diagnoses and medications.',
   Staff: 'Manage staff accounts, roles and system access.',
   Activity: 'See who is signed in, when staff last used the system, and recent actions.',
   Medicines: 'Keep the list of medicines Medical Officers prescribe from.',
   Complaints: 'Keep the list of complaints Medical Officers record on clinical records.',
-  Reports: 'The management report, the patient register and admissions and discharges for a reporting period, with PDF and CSV downloads.',
+  Reports: 'The management report, the patient register and patient visits for a reporting period, with PDF and CSV downloads.',
   Notifications: 'Stay up to date with infirmary operations.',
 }
 
 // Overview and Reports describe the dashboard and reports the server provides for each role.
 const roleDescriptions: Partial<Record<StaffUser['role'], Partial<Record<View, string>>>> = {
-  RECORDS_OFFICER: { Overview: 'Track admissions, discharges and who is in the infirmary.' },
+  RECORDS_OFFICER: { Overview: 'Track patient check-ins, check-outs and who is at the infirmary.' },
   DOCTOR_IN_CHARGE: {
-    Overview: 'See who is admitted and your clinical workload.', Patients: 'Register and admit patients, change rooms and open their medical records.',
+    Overview: 'See who is at the infirmary and your clinical workload.', Patients: 'Register and check in patients, change rooms and open their medical records.',
     Reports: 'Clinical activity from finalized records, with a CSV summary. Individual clinical reports are exported from a patient’s medical record.',
   },
 }
@@ -93,7 +93,7 @@ function AuthenticatedApp({ user }: { user: StaffUser }) {
     finally { logoutPending.current = false; setSigningOut(false) }
   }
   const name = `${user.firstName} ${user.lastName}`
-  const detail = view === 'Patients' && patientSelection ? 'Patient record' : view === 'Patients' && admissionSelection ? 'Admission record' : undefined
+  const detail = view === 'Patients' && patientSelection ? 'Patient record' : view === 'Patients' && admissionSelection ? 'Visit record' : undefined
   const navigation = <nav aria-label="Workspace navigation">{navItems.map(({ label, icon: Icon }) => <button key={label} className={view === label ? 'active' : ''} aria-current={view === label ? 'page' : undefined} onClick={() => navigate(label)}>
     <Icon size={20} aria-hidden="true" /><span>{viewLabels[label]}</span>
     {label === 'Notifications' && unreadCount > 0 && <><span className="nav-badge" aria-hidden="true">{compactCount(unreadCount)}</span><span className="visually-hidden">{unreadLabel(unreadCount)}</span></>}

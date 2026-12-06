@@ -44,7 +44,7 @@ export function ClinicalActivitySection({ period }: { period: Period }) {
       {data.rows.length ? <div className="report-table-wrap" role="region" aria-label="Clinical activity table" tabIndex={0}><table className="report-table register-table">
         <caption className="visually-hidden">Clinical activity</caption>
         <thead><tr><th scope="col">Record</th><th scope="col">Written (GMT)</th><th scope="col">Patient</th><th scope="col">Sex</th><th scope="col">Age at record</th>
-          <th scope="col">Admission</th><th scope="col">Medical Officer</th><th scope="col">Complaints</th><th scope="col">Diagnoses</th><th scope="col">Medicines</th></tr></thead>
+          <th scope="col">Visit number</th><th scope="col">Medical Officer</th><th scope="col">Complaints</th><th scope="col">Diagnoses</th><th scope="col">Medicines</th></tr></thead>
         <tbody>{data.rows.map((row) => <tr key={row.reference}>
           <td className="register-id"><ReportId value={row.reference} />{row.amendments > 0 && <small> ({plural(row.amendments, 'amendment')})</small>}</td><td>{reportDateTime(row.occurredAt)}</td>
           <th scope="row">{row.patientName}<small className="register-id"><ReportId value={row.patientNumber} /></small></th><td>{sexText(row.sex)}</td><td>{row.age}</td>

@@ -149,7 +149,7 @@ it('admits with the room only, sending a time just when staff change it', async 
   await render(<AdmitDialog patient={patient} onClose={vi.fn()} onAdmitted={vi.fn()} />)
   await act(async () => { host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })) }); await tick()
   expect(host.querySelector('[role="alert"]')?.textContent).toContain('Enter the room'); expect(admit).not.toHaveBeenCalled()
-  await fill('roomNumber', '  Ward A – Bed 6 '); await click('Save admission')
+  await fill('roomNumber', '  Ward A – Bed 6 '); await click('Save check-in')
   expect(admit).toHaveBeenCalledExactlyOnceWith({ patientId: patient.id, roomNumber: 'Ward A – Bed 6' }, expect.any(String))
 })
 it('clears clinical filters using a fresh bounded server query', async () => {

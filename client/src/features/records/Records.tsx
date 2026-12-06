@@ -46,13 +46,13 @@ function Workspace({ user, context: initialContext, onBack, onOpenPatient, onAdm
       {/* Clinical reports (Phase 19I): this admission's finalized records, or the patient's for a period. */}
       {stay && <AdmissionExportButton admissionId={stay.id} />}
       {context?.kind === 'patient' && <button type="button" className="button button-ghost" onClick={() => setExportingHistory(true)}>Export clinical history</button>}
-      {stay?.status === 'ADMITTED' && canDischarge(user.role) && <button className="button button-danger-quiet clinical-actions-end" onClick={() => setDischarging(true)}>Discharge patient</button>}
+      {stay?.status === 'ADMITTED' && canDischarge(user.role) && <button className="button button-danger-quiet clinical-actions-end" onClick={() => setDischarging(true)}>Check Out Patient</button>}
     </div>
     {notice && <p role="status" className="notice">{notice}</p>}
     {!context && <section className="panel clinical-workspace" aria-labelledby="records-admitted-title">
-      <h2 id="records-admitted-title">Currently admitted patients</h2>
-      <p>Open a patient’s medical record to write clinical records, prescribe and review history. Find patients who are not admitted in Patients.</p>
-      <label className="patients-search records-search"><Search size={17} aria-hidden="true" /><input aria-label="Search admitted patients" maxLength={100} value={search}
+      <h2 id="records-admitted-title">Patients currently at the infirmary</h2>
+      <p>Open a patient’s medical record to write clinical records, prescribe and review history. Find patients who are not currently at the infirmary in Patients.</p>
+      <label className="patients-search records-search"><Search size={17} aria-hidden="true" /><input aria-label="Search patients currently at the infirmary" maxLength={100} value={search}
         placeholder="Search name, number or room…" onChange={(event) => { setSearch(event.target.value); setPage(1) }} /></label>
       <AdmissionList status="ADMITTED" role={user.role} search={search} page={page} revision={revision} onPage={setPage} onRetry={() => setRevision((n) => n + 1)}
         onSelectPatient={onOpenPatient} onView={openAdmission} onOpenRecord={openAdmission} />
@@ -60,16 +60,16 @@ function Workspace({ user, context: initialContext, onBack, onOpenPatient, onAdm
     {stay && <section className="panel admission-banner" aria-labelledby="record-admission-title">
       <div><p className="eyebrow">Medical record</p>
         <h2 id="record-admission-title">{personName(stay.patient)}</h2>
-        <p className="detail-meta"><PatientNumber className="record-id" value={stay.patient.patientNumber} /><span className="record-id">{stay.admissionNumber}</span>
+        <p className="detail-meta"><PatientNumber className="record-id" value={stay.patient.patientNumber} /><span className="record-id"><span className="visually-hidden">Visit number </span>{stay.admissionNumber}</span>
           <span className={`status ${stay.status === 'ADMITTED' ? 'admission-admitted' : 'admission-discharged'}`}>{admissionStatusLabels[stay.status]}</span></p></div>
       <dl className="admission-banner-facts"><div><dt>Sex</dt><dd>{sexLabel(stay.patient.sex)}</dd></div><div><dt>Room</dt><dd><BedDouble size={16} aria-hidden="true" />{stay.roomNumber}</dd></div>
-        <div><dt>Admitted</dt><dd>{displayTime(stay.admittedAt)}<small>by {staffName(stay.admittedBy)}</small></dd></div>
-        {stay.dischargedAt && <div><dt>Discharged</dt><dd>{displayTime(stay.dischargedAt)}<small>by {staffName(stay.dischargedBy)}</small></dd></div>}</dl>
-      {stay.status === 'DISCHARGED' && <p className="callout tone-neutral">This admission is closed. Its records are read-only; corrections are added as amendments.</p>}
+        <div><dt>Checked in</dt><dd>{displayTime(stay.admittedAt)}<small>by {staffName(stay.admittedBy)}</small></dd></div>
+        {stay.dischargedAt && <div><dt>Checked out</dt><dd>{displayTime(stay.dischargedAt)}<small>by {staffName(stay.dischargedBy)}</small></dd></div>}</dl>
+      {stay.status === 'DISCHARGED' && <p className="callout tone-neutral">This visit is complete. Its records are read-only; corrections are added as amendments.</p>}
     </section>}
     {context && <>
       <EncounterList user={user} patient={stay ? undefined : patient} admission={stay} revision={revision} onSelect={(id) => setSelection({ id })}
-        emptyHint={target ? 'Select New clinical record to document care for this admission.' : undefined} />
+        emptyHint={target ? 'Select New clinical record to document care for this visit.' : undefined} />
       <MedicationHistory patient={patient!} admission={stay ?? (context.kind === 'patient' ? context.patient.currentAdmission : null)} revision={revision}
         onOpenRecord={(id) => setSelection({ id })} />
     </>}
@@ -77,6 +77,6 @@ function Workspace({ user, context: initialContext, onBack, onOpenPatient, onAdm
       onSaved={(encounter) => { setSelection({ id: encounter.id, initial: encounter }); setRevision((n) => n + 1) }} />}
     {exportingHistory && context?.kind === 'patient' && <HistoryExportDialog patientId={context.patient.id} onClose={() => setExportingHistory(false)} />}
     {discharging && stay && <DischargeDialog admission={stay} onClose={() => setDischarging(false)}
-      onSaved={(admission) => { setContext({ kind: 'admission', admission }); setNotice('Patient discharged. Their medical history remains available.'); setRevision((n) => n + 1); onAdmissionsChanged?.() }} />}
+      onSaved={(admission) => { setContext({ kind: 'admission', admission }); setNotice('Patient checked out. Their visit history and clinical records remain available.'); setRevision((n) => n + 1); onAdmissionsChanged?.() }} />}
   </div>
 }

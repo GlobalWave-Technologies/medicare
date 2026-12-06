@@ -38,8 +38,8 @@ const click = async (text: string) => { await act(async () => Array.from(host.qu
 
 it.each([
   ['ADMIN', ['Overview', 'Patients', 'Staff & Access', 'Staff Activity', 'Medication Catalog', 'Complaint Catalog', 'Notifications', 'Reports'], 'Monitor infirmary operations and current workload.'],
-  ['RECORDS_OFFICER', ['Overview', 'Patients', 'Notifications', 'Reports'], 'Track admissions, discharges and who is in the infirmary.'],
-  ['DOCTOR_IN_CHARGE', ['Overview', 'Patients', 'Medical Records', 'Notifications', 'Reports'], 'See who is admitted and your clinical workload.'],
+  ['RECORDS_OFFICER', ['Overview', 'Patients', 'Notifications', 'Reports'], 'Track patient check-ins, check-outs and who is at the infirmary.'],
+  ['DOCTOR_IN_CHARGE', ['Overview', 'Patients', 'Medical Records', 'Notifications', 'Reports'], 'See who is at the infirmary and your clinical workload.'],
 ] as const)('%s lands on its own Overview with the revised navigation', async (role, labels, description) => {
   await start(role)
   expect(navLabels()).toEqual(labels)
@@ -50,15 +50,15 @@ it.each([
   await act(async () => host.querySelector<HTMLButtonElement>('.dashboard-register')!.click()); await tick()
   expect(host.querySelector('[role="dialog"] h2')?.textContent).toBe('Register patient')
 })
-it.each(['ADMIN', 'RECORDS_OFFICER'] as const)('%s opens the registration and admission reports', async (role) => {
+it.each(['ADMIN', 'RECORDS_OFFICER'] as const)('%s opens the patient and visit reports', async (role) => {
   await start(role); await nav('Reports')
-  expect(host.querySelector('h1')?.textContent).toBe('Reports'); expect(host.querySelector('.subheading')?.textContent).toBe('The management report, the patient register and admissions and discharges for a reporting period, with PDF and CSV downloads.')
+  expect(host.querySelector('h1')?.textContent).toBe('Reports'); expect(host.querySelector('.subheading')?.textContent).toBe('The management report, the patient register and patient visits for a reporting period, with PDF and CSV downloads.')
   expect(reportsApi.patients).toHaveBeenCalledOnce(); expect(reportsApi.admissions).not.toHaveBeenCalled()
-  await click('Admissions and discharges'); expect(reportsApi.admissions).toHaveBeenCalledOnce()
+  await click('Patient Visit Report'); expect(reportsApi.admissions).toHaveBeenCalledOnce()
 })
-it('opens Patients from the current admissions card', async () => {
+it('opens Patients from the current visits card', async () => {
   await start('RECORDS_OFFICER')
-  await act(async () => Array.from(host.querySelectorAll('.kpi-card')).find((card) => card.querySelector('h3')?.textContent === 'Currently admitted')!.querySelector<HTMLButtonElement>('.kpi-action')!.click()); await tick()
+  await act(async () => Array.from(host.querySelectorAll('.kpi-card')).find((card) => card.querySelector('h3')?.textContent === 'Currently at Infirmary')!.querySelector<HTMLButtonElement>('.kpi-action')!.click()); await tick()
   expect(host.querySelector('h1')?.textContent).toBe('Patients'); expect(host.querySelector('[aria-current="page"]')?.textContent).toBe('Patients')
 })
 it('opens medical records from a Medical Officer’s unfinished records card', async () => {
