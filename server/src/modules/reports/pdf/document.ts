@@ -25,7 +25,7 @@ const SIZES: Record<Orientation, readonly [number, number]> = { portrait: [595.2
 export const MARGIN = 42
 const FOOTER_TOP = 70
 export const CONFIDENTIAL = 'CONFIDENTIAL — AUTHORIZED HOSPITAL STAFF ONLY'
-export const CLINICAL_NOTICE = 'Contains confidential patient medical information. Handle in accordance with hospital confidentiality and data protection policies.'
+export const CLINICAL_NOTICE = 'Contains confidential patient medical information. Handle in accordance with infirmary confidentiality and data protection policies.'
 export type Confidentiality = 'aggregate' | 'confidential' | 'clinical'
 
 // Fonts and the logo are read once per process.
@@ -182,7 +182,7 @@ export class ReportDocument {
   private masthead() {
     const { title, meta, confidentiality } = this.options, top = this.y, right = this.page.width - MARGIN
     const logoWidth = this.logo(MARGIN, top - 50, 50)
-    this.text(MARGIN + logoWidth + 12, top - 21, 'OsagyefoCare Hospital Records', 13.5, 'bold', palette.ink)
+    this.text(MARGIN + logoWidth + 12, top - 21, 'OsagyefoCare Infirmary Records', 13.5, 'bold', palette.ink)
     this.text(MARGIN + logoWidth + 12, top - 36, 'Kwame Nkrumah Hall Infirmary', 9.5, 'regular', palette.muted)
     const badge = confidentiality === 'aggregate' ? 'AGGREGATE DATA' : 'CONFIDENTIAL'
     const badgeWidth = this.measure(badge, 7.5, 'bold') + 16
@@ -213,8 +213,8 @@ export class ReportDocument {
   }
   private runningHeader() {
     const top = this.y, right = this.page.width - MARGIN
-    this.text(MARGIN, top - 9, 'OsagyefoCare Hospital Records', 8.5, 'bold', palette.brandDark)
-    this.text(MARGIN + this.measure('OsagyefoCare Hospital Records', 8.5, 'bold') + 8, top - 9, this.options.title, 8.5, 'regular', palette.muted)
+    this.text(MARGIN, top - 9, 'OsagyefoCare Infirmary Records', 8.5, 'bold', palette.brandDark)
+    this.text(MARGIN + this.measure('OsagyefoCare Infirmary Records', 8.5, 'bold') + 8, top - 9, this.options.title, 8.5, 'regular', palette.muted)
     if (this.options.confidentiality !== 'aggregate') this.textRight(right, top - 9, 'CONFIDENTIAL', 8, 'bold', palette.brand)
     this.line(MARGIN, top - 16, right, top - 16, palette.lineStrong, 0.6)
     this.y = top - 32
@@ -459,7 +459,7 @@ function serialize(pages: Page[], fonts: FontObject[], logo: ReturnType<typeof d
   set(pagesId, `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>`)
   set(catalog, `<< /Type /Catalog /Pages ${pagesId} 0 R /Lang (en-GB) /ViewerPreferences << /DisplayDocTitle true >> >>`)
   const stamp = created.toISOString().replace(/[-:T]/g, '').slice(0, 14)
-  set(info, `<< /Title ${pdfString(title)} /Producer (OsagyefoCare Hospital Records) /Creator (OsagyefoCare Hospital Records) /CreationDate (D:${stamp}Z) >>`)
+  set(info, `<< /Title ${pdfString(title)} /Producer (OsagyefoCare Infirmary Records) /Creator (OsagyefoCare Infirmary Records) /CreationDate (D:${stamp}Z) >>`)
   const parts: Buffer[] = [Buffer.from('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n', 'latin1')], offsets: number[] = []
   let length = parts[0]!.length
   objects.forEach((body, index) => {

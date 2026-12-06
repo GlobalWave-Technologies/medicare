@@ -53,7 +53,7 @@ function AdmissionView({ report }: { report: AdmissionReport }) {
   return <>
     <section className="report-section" aria-labelledby="admissions-now">
       <SectionHead id="admissions-now" title="Current status"><p>Right now, regardless of the reporting period.</p></SectionHead>
-      <div className="kpi-grid"><KpiCard label="Currently admitted" value={formatCount(report.snapshot.currentAdmissions)} detail="Patients in hospital now." /></div>
+      <div className="kpi-grid"><KpiCard label="Currently admitted" value={formatCount(report.snapshot.currentAdmissions)} detail="Patients in the infirmary now." /></div>
     </section>
     <section className="report-section" aria-labelledby="admissions-period">
       <SectionHead id="admissions-period" title="In this reporting period"><p>Admissions are counted by admission time and discharges by discharge time, each in its own period. A readmission counts as a new admission.</p></SectionHead>

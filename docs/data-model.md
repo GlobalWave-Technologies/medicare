@@ -1,4 +1,4 @@
-# Hospital data model and staff identity foundation
+# Infirmary data model and staff identity foundation
 
 Step 2 established storage, reviewed migrations, a first-administrator CLI and
 tests. Step 3 adds StaffSession and staff authentication/administration; see
@@ -85,7 +85,7 @@ AuditEvent -- optional actor StaffUser; typed entity UUID reference
 | `StaffUser` | Staff identity, one authorization role, account status, password hash and lifecycle timestamps |
 | `StaffSession` | Hashed opaque session credential, independent CSRF token, absolute expiry and revocation |
 | `Patient` | Demographics: names, optional date of birth and phone, creator, archival timestamp |
-| `Admission` | One hospital stay: `AD-` number, patient, current room, status, admission time and staff, discharge time, staff and note |
+| `Admission` | One infirmary stay: `AD-` number, patient, current room, status, admission time and staff, discharge time, staff and note |
 | `AdmissionRoomHistory` | Each room assignment on a stay: room, optional transfer note, assigned time and staff, end time |
 | `Appointment` | Retired, read-only history: patient, optional assigned clinician, creator, start/end, type, status, reason/notes and cancellation attribution |
 | `Encounter` | One clinical record: patient, admission (or a legacy appointment or none), clinician, creator and receiver, room, history summary, notes, plan and follow-up |

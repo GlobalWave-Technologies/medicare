@@ -71,7 +71,7 @@ it('names each workspace the same way in navigation, breadcrumb and heading, and
   expect(host.querySelector('[aria-current="page"]')?.textContent).toBe('Staff & Access')
   expect(host.querySelector('h1')?.textContent).toBe('Staff & Access'); expect(host.querySelector('.breadcrumbs')).toBeNull()
   expect(host.querySelector('.desktop-sidebar .sidebar-identity')?.textContent).toBe('PPSigned in as Pat PolishAdministrator')
-  expect(host.querySelector('.desktop-sidebar .brand-copy')?.textContent).toBe('OsagyefoCareHospital Records'); expect(host.querySelector('.topbar-brand .brand-copy strong')?.textContent).toBe('OsagyefoCare')
+  expect(host.querySelector('.desktop-sidebar .brand-copy')?.textContent).toBe('OsagyefoCareInfirmary Records'); expect(host.querySelector('.topbar-brand .brand-copy strong')?.textContent).toBe('OsagyefoCare')
   // The client's logo, named for screen readers, in the sidebar and the mobile header; the old brand square is gone.
   const logos = Array.from(host.querySelectorAll<HTMLImageElement>('.desktop-sidebar .brand-logo, .topbar-brand .brand-logo'))
   expect(logos.map((logo) => [logo.getAttribute('src'), logo.alt, logo.width, logo.height])).toEqual([['/logo.png', 'Kwame Nkrumah Hall Infirmary', 437, 324], ['/logo.png', 'Kwame Nkrumah Hall Infirmary', 437, 324]])
@@ -104,7 +104,7 @@ it('uses the role’s own wording for the Medical Records and Patients headers',
 it('gives the sign-in screen one page heading, the product wordmark and a plain sign-in action', async () => {
   await render(<Login onLogin={vi.fn()} />)
   expect(Array.from(host.querySelectorAll('h1')).map((item) => item.textContent)).toEqual(['Sign in to OsagyefoCare'])
-  expect(host.querySelector('.brand-copy strong')?.textContent).toBe('OsagyefoCare'); expect(host.textContent).toContain('© 2026 OsagyefoCare Hospital Records')
+  expect(host.querySelector('.brand-copy strong')?.textContent).toBe('OsagyefoCare'); expect(host.textContent).toContain('© 2026 OsagyefoCare Infirmary Records')
   expect(host.querySelector<HTMLImageElement>('.login-visual .brand-logo')?.getAttribute('src')).toBe('/logo.png')
   const action = host.querySelector<HTMLButtonElement>('button[type="submit"]')!
   expect(action.textContent).toBe('Sign in'); expect(action.querySelector('svg')).toBeNull()
@@ -255,7 +255,7 @@ it('ships no template assets, placeholder components or third-party sign-in mark
   // The client's logo and favicon: real PNGs with transparency (colour type 6), not template images.
   const png = (file: string) => { const data = readFileSync(resolve(file)); return [data.subarray(1, 4).toString(), data.readUInt32BE(16), data.readUInt32BE(20), data[25]] }
   expect(png('public/logo.png')).toEqual(['PNG', 437, 324, 6]); expect(png('public/favicon.png')).toEqual(['PNG', 64, 64, 6])
-  expect(readFileSync(resolve('index.html'), 'utf8')).toContain('<title>OsagyefoCare – Hospital Records</title>')
+  expect(readFileSync(resolve('index.html'), 'utf8')).toContain('<title>OsagyefoCare – Infirmary Records</title>')
   for (const file of ['src/components/ui/Unavailable.tsx', 'src/features/appointments/AppointmentPagination.tsx', 'src/features/patients/PatientPagination.tsx']) expect(existsSync(resolve(file))).toBe(false)
   expect(readFileSync(resolve('src/components/branding/BrandMarks.tsx'), 'utf8')).not.toMatch(/Google|Apple/)
 })

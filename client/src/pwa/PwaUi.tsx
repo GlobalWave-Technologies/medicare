@@ -11,7 +11,7 @@ const useInstall = () => useSyncExternalStore(installStore.subscribe, installSto
 const OFFLINE_RECHECK_MS = 15000
 
 // ---------------------------------------------------------------- connection required
-// Shown instead of any hospital data when the server cannot be reached. Nothing is ever served
+// Shown instead of any infirmary data when the server cannot be reached. Nothing is ever served
 // from an offline copy, so there is no stale record to show.
 export function OfflineState({ onRetry, overlay = false }: { onRetry: () => Promise<boolean> | void; overlay?: boolean }) {
   const [checking, setChecking] = useState(false), [failed, setFailed] = useState(false), heading = useRef<HTMLHeadingElement>(null), id = useId()
@@ -36,7 +36,7 @@ export function OfflineState({ onRetry, overlay = false }: { onRetry: () => Prom
     <Brand />
     <section className="panel recovery-panel">
       <WifiOff size={28} aria-hidden="true" className="offline-icon" />
-      <h1 id={`${id}-title`} tabIndex={-1} ref={heading}>OsagyefoCare needs a network connection to access hospital records.</h1>
+      <h1 id={`${id}-title`} tabIndex={-1} ref={heading}>OsagyefoCare needs a network connection to access infirmary records.</h1>
       <p id={`${id}-text`}>Reconnect to continue.</p>
       {failed && <p role="status" className="offline-still">Still offline. Check the network connection and try again.</p>}
       <div className="recovery-actions"><button type="button" className="button button-primary" disabled={checking} onClick={() => void retry()}>
@@ -102,7 +102,7 @@ export function InstallOnboarding() {
   }
   return <Dialog title="Welcome to OsagyefoCare" busy={busy} onClose={notNow} size="compact" closeLabel="Close install offer" describedBy={`${id}-text`}>
     <p id={`${id}-text`} className="install-text">Add OsagyefoCare to this device for faster access.</p>
-    {install.ios && !install.promptAvailable ? <IosSteps /> : <p className="field-helper">It opens in its own window. Hospital records are never stored on the device for offline use.</p>}
+    {install.ios && !install.promptAvailable ? <IosSteps /> : <p className="field-helper">It opens in its own window. Infirmary records are never stored on the device for offline use.</p>}
     <div className="modal-footer">
       <button type="button" className="button button-ghost" disabled={busy} onClick={notNow}>Not now</button>
       {install.ios && !install.promptAvailable

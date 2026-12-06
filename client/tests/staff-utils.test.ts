@@ -58,7 +58,7 @@ it.each([
   ['lastName', { lastName: 'x'.repeat(101) }, 'The last name allows up to 100 characters.'],
   ['firstName', { firstName: 'Bad\u0007Name' }, 'Remove unsupported control characters.'],
   ['email', { email: '' }, 'Enter the work email address.'],
-  ['email', { email: 'not-an-email' }, 'Enter a valid email address, for example name@hospital.org.'],
+  ['email', { email: 'not-an-email' }, 'Enter a valid email address, for example name@infirmary.org.'],
   ['staffNumber', { staffNumber: '' }, 'Enter the staff number.'],
   ['staffNumber', { staffNumber: 'EMP-123456' }, 'Use STF- followed by 6 to 32 letters or digits, for example STF-A1B2C3.'],
   ['staffNumber', { staffNumber: 'STF-12345' }, 'Use STF- followed by 6 to 32 letters or digits, for example STF-A1B2C3.'],

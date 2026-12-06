@@ -1,6 +1,6 @@
 # First-login security: temporary passwords
 
-Audience: the product owner, administrators and the hospital's IT and security reviewers.
+Audience: the product owner, administrators and the infirmary's IT and security reviewers.
 
 A password chosen by an administrator is **temporary**. The staff member can sign in with it, but
 until they replace it with a password of their own, OsagyefoCare shows only a "Change your temporary
@@ -104,7 +104,7 @@ orange-and-white branding and theme control.
 - **Form:** "Temporary password", "New password" and "Confirm new password". The confirmation is
   checked in the browser and never sent.
 - **Actions:** **Change password** and **Sign out** only. There is no Skip, Later or Continue.
-- **Nothing else:** no navigation, workspace, install offer or hospital data is rendered. A deep
+- **Nothing else:** no navigation, workspace, install offer or infirmary data is rendered. A deep
   link such as `/patients` still shows only this screen.
 - **Mid-session:** if any request is refused with `PASSWORD_CHANGE_REQUIRED`, the browser re-reads
   the identity and switches to this screen.
@@ -121,10 +121,10 @@ if you have forgotten your password or cannot access your account." and nothing 
 **Administrator-assisted recovery:**
 
 1. The staff member reports the forgotten password.
-2. The hospital verifies their identity with its approved internal procedure.
+2. The infirmary verifies their identity with its approved internal procedure.
 3. An administrator opens the person in **Staff & Access** and selects **Reset password**. This signs
    them out everywhere.
-4. The administrator gives the temporary password through the hospital's approved secure channel.
+4. The administrator gives the temporary password through the infirmary's approved secure channel.
    OsagyefoCare never shows it again.
 5. The staff member signs in with it.
 6. OsagyefoCare requires a new password before anything else.

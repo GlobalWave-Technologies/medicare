@@ -1,6 +1,6 @@
 # Customer release acceptance checklist
 
-Release candidate: Step 14, prepared 4 November 2026; updated for admissions and discharge (Phase 19A). Hospital/customer: __________
+Release candidate: Step 14, prepared 4 November 2026; updated for admissions and discharge (Phase 19A). Infirmary/customer: __________
 
 Representative and role: __________  Demonstration date: __________
 
@@ -16,8 +16,8 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 | Sign-in explains an ended session ("Your session has ended. Sign in again to continue."); a wrong password gives plain guidance without codes or references | [ ] | [ ] | [ ] |
 | The temporary-password screen matches the sign-in page and cannot be skipped; Need help signing in? tells staff to contact the system administrator | [ ] | [ ] | [ ] |
 | Sign-in reads "Sign in to OsagyefoCare" with an empty email field; a wrong password says "The email address or password is incorrect."; an ended session says "Your session has ended. Sign in again to continue." | [ ] | [ ] | [ ] |
-| On the hospital's phones the sign-in form appears straight under the OsagyefoCare bar, and the theme choice (Light, Dark, System) sits quietly below the form | [ ] | [ ] | [ ] |
-| Saved passwords from the hospital's browsers fill the email and password fields, readably in Light and Dark | [ ] | [ ] | [ ] |
+| On the infirmary's phones the sign-in form appears straight under the OsagyefoCare bar, and the theme choice (Light, Dark, System) sits quietly below the form | [ ] | [ ] | [ ] |
+| Saved passwords from the infirmary's browsers fill the email and password fields, readably in Light and Dark | [ ] | [ ] | [ ] |
 | Repeated failed sign-ins are temporarily limited; correct sign-ins by many staff at shift change are not blocked | [ ] | [ ] | [ ] |
 
 ## Patient management
@@ -41,7 +41,7 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 | Discharge shows its consequence, is refused while a clinical record is a draft, and keeps the draft | [ ] | [ ] | [ ] |
 | After discharge the patient shows "Not currently admitted", the stay is under Previous admissions, and nothing is deleted or archived | [ ] | [ ] | [ ] |
 | Re-admission creates a new stay on the same patient record | [ ] | [ ] | [ ] |
-| Appointments no longer appear anywhere; the hospital has handled the appointments that were still scheduled at upgrade | [ ] | [ ] | [ ] |
+| Appointments no longer appear anywhere; the infirmary has handled the appointments that were still scheduled at upgrade | [ ] | [ ] | [ ] |
 
 ## Clinical records
 
@@ -58,9 +58,9 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 | Administrators and Records Officers cannot reach clinical reports, and Medical Officers cannot reach the operational registers, even by editing addresses | [ ] | [ ] | [ ] |
 | Report PDFs show the infirmary logo, Ghana time, page numbers and the confidentiality notice, and print names with Ghanaian letters (Ɛ, Ɔ, Ŋ) correctly | [ ] | [ ] | [ ] |
 | Staff Activity lists report downloads as plain sentences, with no patient details | [ ] | [ ] | [ ] |
-| The management report's figures match the hospital's own counts for a known period, and its PDF and CSV open correctly (Excel shows names and dates correctly) | [ ] | [ ] | [ ] |
+| The management report's figures match the infirmary's own counts for a known period, and its PDF and CSV open correctly (Excel shows names and dates correctly) | [ ] | [ ] | [ ] |
 | Medicines are chosen from a searchable list (typing, keyboard and touch), with strength, dose, route, frequency, duration and instructions; orders are locked on finalizing | [ ] | [ ] | [ ] |
-| The initial medication list (the previous system's sixteen medicines, two spellings standardised) has been reviewed and the hospital's other medicines added | [ ] | [ ] | [ ] |
+| The initial medication list (the previous system's sixteen medicines, two spellings standardised) has been reviewed and the infirmary's other medicines added | [ ] | [ ] | [ ] |
 | Draft orders can be edited and removed; the same medicine twice gives a warning; a deactivated medicine is no longer offered but stays in history | [ ] | [ ] | [ ] |
 | Medication history shows the current admission first and previous admissions separately, with prescriber and date, after discharge too | [ ] | [ ] | [ ] |
 | Only administrators manage the Medication Catalog (add, deactivate, reactivate; no delete); this gives them no access to prescriptions | [ ] | [ ] | [ ] |
@@ -88,14 +88,14 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 
 | Acceptance statement | Accepted | Needs change | Not applicable |
 |---|:---:|:---:|:---:|
-| Workflows are usable on the hospital's actual phones, tablets and desktops | [ ] | [ ] | [ ] |
+| Workflows are usable on the infirmary's actual phones, tablets and desktops | [ ] | [ ] | [ ] |
 | Keyboard-only use works for sign-in, forms, dialogs and the clinical editor | [ ] | [ ] | [ ] |
 | Staff who use assistive technology have tried the workflows on deployment devices | [ ] | [ ] | [ ] |
-| Named browser versions used by the hospital have been tried (list below) | [ ] | [ ] | [ ] |
+| Named browser versions used by the infirmary have been tried (list below) | [ ] | [ ] | [ ] |
 | Screens look and behave as one product: the same OsagyefoCare wordmark, buttons, badges, dialogs and messages in every module | [ ] | [ ] | [ ] |
 | Admission, clinical, patient, staff and notification statuses read the same way wherever they appear | [ ] | [ ] | [ ] |
 | After an unconfirmed save, staff follow the on-screen instruction: resubmit the unchanged form where it says that is safe, otherwise check first | [ ] | [ ] | [ ] |
-| Light, Dark and System themes are readable on hospital devices, including saved-password autofill on the sign-in screen in Dark | [ ] | [ ] | [ ] |
+| Light, Dark and System themes are readable on infirmary devices, including saved-password autofill on the sign-in screen in Dark | [ ] | [ ] | [ ] |
 | Phone menu lists every workspace for the role and has Sign out; segment controls and report tabs stay on one row; no screen scrolls sideways at 320 px | [ ] | [ ] | [ ] |
 | Long patient numbers are readable: lists show the first part (full number on hover and to screen readers), the patient record shows it in full with Copy patient number | [ ] | [ ] | [ ] |
 | Dates of birth are written out (for example 8 September 1968) and match the patient's documents | [ ] | [ ] | [ ] |
@@ -126,15 +126,15 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 | Recent staff activity shows actions in plain words and never shows clinical details, medicines, rooms or which patient was involved | [ ] | [ ] | [ ] |
 | An administrator can end one session (that device must sign in again) or sign a person out everywhere, after confirmation | [ ] | [ ] | [ ] |
 | Staff & Access shows Last active and Last signed in, or Never signed in, for each account | [ ] | [ ] | [ ] |
-| The hospital agrees Staff Activity is used for operations and support, in line with its staff privacy policy | [ ] | [ ] | [ ] |
+| The infirmary agrees Staff Activity is used for operations and support, in line with its staff privacy policy | [ ] | [ ] | [ ] |
 | Disabling asks for explicit confirmation, is permanent, and the account cannot sign in again | [ ] | [ ] | [ ] |
 | The last active administrator cannot be demoted, suspended or disabled | [ ] | [ ] | [ ] |
 | An administrator resets a forgotten password and sets a pending account's first password; the person is signed out everywhere and only the new password works | [ ] | [ ] | [ ] |
 | Staff change their own password from the menu with their current password and are asked to sign in again | [ ] | [ ] | [ ] |
 | A new or reset account signs in only to "Create your new password"; no workspace is reachable until a personal password is chosen, then sign-in works normally | [ ] | [ ] | [ ] |
-| "Need help signing in?" on sign-in shows the contact-your-administrator guidance, and the hospital's identity-check procedure for resets is agreed | [ ] | [ ] | [ ] |
+| "Need help signing in?" on sign-in shows the contact-your-administrator guidance, and the infirmary's identity-check procedure for resets is agreed | [ ] | [ ] | [ ] |
 | After the first sign-in with a personal password, OsagyefoCare offers installation once; Not now goes straight to the workspace | [ ] | [ ] | [ ] |
-| OsagyefoCare installs and opens in its own window on the hospital's devices (Chrome/Edge install; iPhone/iPad Add to Home Screen) | [ ] | [ ] | [ ] |
+| OsagyefoCare installs and opens in its own window on the infirmary's devices (Chrome/Edge install; iPhone/iPad Add to Home Screen) | [ ] | [ ] | [ ] |
 | With the network off, OsagyefoCare shows the connection-required screen and no records; Retry works after reconnecting | [ ] | [ ] | [ ] |
 | An update notice appears after a release and never reloads over an open form | [ ] | [ ] | [ ] |
 | Missing name/email edits, staff search and emailed password reset are understood and covered by a local procedure | [ ] | [ ] | [ ] |
@@ -151,7 +151,7 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 | The patient record shows name, number, Admitted/Not admitted and the room at the top, with Open medical record, Change room and Discharge patient right below | [ ] | [ ] | [ ] |
 | Patient registration and admissions report figures were checked against the Patients views for a known period | [ ] | [ ] | [ ] |
 | Admissions count by admission time and discharges by discharge time, so one stay can fall in two periods | [ ] | [ ] | [ ] |
-| Reporting periods use UTC calendar dates, with Monday-start weeks; this suits the hospital's reporting | [ ] | [ ] | [ ] |
+| Reporting periods use UTC calendar dates, with Monday-start weeks; this suits the infirmary's reporting | [ ] | [ ] | [ ] |
 | The Medical Officer has no Reports menu; their unfinished records count is on their Overview | [ ] | [ ] | [ ] |
 | Report exports, printing and downloads are understood to be not delivered | [ ] | [ ] | [ ] |
 
@@ -182,7 +182,7 @@ Demonstrate every row with synthetic (made-up) data, never real patients. Mark o
 | `/sw.js`, `/manifest.webmanifest` and `/icons/*` served with `no-cache` (manifest as `application/manifest+json`); browser storage holds only static `medicare-static-*` caches, never API data | [ ] | [ ] | [ ] |
 | Monitoring and alert recipients in place | [ ] | [ ] | [ ] |
 | Backup owner named and the runbook's backup decisions table completed; a restore from a real backup rehearsed and verified with `restore-check.sql` | [ ] | [ ] | [ ] |
-| Retention, legal hold and disposal decisions assigned to named hospital owners | [ ] | [ ] | [ ] |
+| Retention, legal hold and disposal decisions assigned to named infirmary owners | [ ] | [ ] | [ ] |
 
 ## Customer acceptance
 

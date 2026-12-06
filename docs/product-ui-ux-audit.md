@@ -47,7 +47,7 @@ of customer-visible demo screens.
 The integrated patient, appointment and clinical workflows now sit inside a coherent
 staff workspace. They provide real server-backed actions, explicit next steps and
 recovery paths. The product is materially more usable, but it is not a complete
-hospital management release: staff administration, notifications, analytics and
+infirmary management release: staff administration, notifications, analytics and
 reporting still require frontend integration. No backend business rules or security
 boundaries were changed in this stabilization pass.
 
@@ -284,7 +284,7 @@ were stopped; pre-existing development services were left alone.
    explicit about this gap; a frontend management workflow is a separate feature.
 2. Notifications, analytics and report/export interfaces remain unavailable by
    instruction. They must not be advertised as delivered.
-3. Perform hospital-user acceptance and real assistive-technology/cross-browser
+3. Perform infirmary-user acceptance and real assistive-technology/cross-browser
    testing before release. Role walkthroughs and representative responsive checks
    passed here; no full accessibility or cross-browser certification is claimed.
 4. Native date/time input automation did not change the booking time in the observed
@@ -294,10 +294,10 @@ were stopped; pre-existing development services were left alone.
 5. The synthetic API emitted an existing pg concurrent-query deprecation warning.
    It did not fail HTTP/database verification and no warning was suppressed. Track
    dependency compatibility before a future pg major upgrade.
-6. Deployment security, backups/restore, monitoring, support workflows and hospital
+6. Deployment security, backups/restore, monitoring, support workflows and infirmary
    user acceptance remain release responsibilities described in the existing backend
    documentation; this UI audit is not a production deployment approval.
 
-The next step is hospital-user and assistive-technology acceptance, then
+The next step is infirmary-user and assistive-technology acceptance, then
 agree the next feature scope. Notification and dashboard/report integration have
 not begun. This stabilization pass ends here.

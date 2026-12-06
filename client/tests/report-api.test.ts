@@ -64,7 +64,7 @@ it.each(['ADMIN', 'RECORDS_OFFICER', 'DOCTOR_IN_CHARGE'] as const)('keeps only t
     today: { ...base.today, names: ['Leak'] }, activity: { ...base.activity, clinical: { notes: 'Leak' }, series: base.activity.series.map((point) => ({ ...point, patient: 'Leak' })) } }))
   const result = await dashboardApi.get()
   expect(JSON.stringify(result)).not.toMatch(/Leak|emails|diagnoses|patients"|activeStaff|clinical/)
-  expect(Object.keys(result).sort()).toEqual(['activity', 'generatedAt', 'range', 'role', 'snapshot', 'today'])
+  expect(Object.keys(result).sort()).toEqual(['activity', 'complaints', 'generatedAt', 'range', 'role', 'snapshot', 'today'])
   expect(Object.keys(result.snapshot).sort()).toEqual(Object.keys(base.snapshot).sort())
   expect(result.activity).toEqual(base.activity)
 })
@@ -76,7 +76,7 @@ it.each([
   ['a missing chart series', { ...adminDashboard, activity: { admissions: 1, discharges: 1 } }],
   ['a malformed chart day', { ...adminDashboard, activity: { ...adminDashboard.activity, series: [{ period: '5 Nov', admissions: 1, discharges: 0 }] } }],
   ['a negative chart count', { ...adminDashboard, activity: { ...adminDashboard.activity, series: [{ period: '2026-11-05', admissions: -1, discharges: 0 }] } }],
-  ['an oversized chart series', { ...adminDashboard, activity: { ...adminDashboard.activity, series: Array.from({ length: 40 }, () => adminDashboard.activity.series[0]) } }],
+  ['an oversized chart series', { ...adminDashboard, activity: { ...adminDashboard.activity, series: Array.from({ length: 368 }, () => adminDashboard.activity.series[0]) } }],
   ['a weekly chart', { ...adminDashboard, range: { ...adminDashboard.range, bucket: 'week' } }],
   ['a missing current-admissions count', { ...recordsDashboard, snapshot: { unreadNotifications: 0, activePatients: 1, archivedPatients: 0 } }],
   ['a missing patient total', { ...adminDashboard, snapshot: { currentAdmissions: 1, unreadNotifications: 0, archivedPatients: 0 } }],
@@ -140,6 +140,6 @@ it('keeps dashboard and report code read-only and free of storage, logging, mock
   // nothing in report code can carry a record, a patient or a person's identity.
   const complaintUses = source.match(/\.complaints\b/g) ?? []
   expect(complaintUses.length).toBeGreaterThan(0)
-  expect(source.match(/complaints: \{[^}]*\}/)?.[0]).toBe('complaints: { ranked: { name: string; count: number; active: boolean }')
+  expect(reportSource).toContain('ranked: { name: string; count: number; active: boolean }[]')
   expect(source).not.toMatch(/params\.set\('(role|scope|staffId|clinicianId|authorId)'/)
 })

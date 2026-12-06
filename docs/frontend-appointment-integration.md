@@ -70,7 +70,7 @@ rendered, even for large totals. A now-empty page can be navigated backward.
 There are distinct loading, request-error, ordinary-empty and search-empty states,
 with deliberate refresh. No request is sent for an invalid custom range. Today
 and Checked in filters provide supported operational views without invented queue
-positions or hospital-wide counts. The hardcoded sidebar count has been removed.
+positions or infirmary-wide counts. The hardcoded sidebar count has been removed.
 
 Opening a row loads its detail by UUID. The list remains mounted but hidden while
 detail is open, preserving filters and page. Navigation clears selected detail.
@@ -82,8 +82,8 @@ are not optimistic. Refresh allows recovery after a concurrent state change.
 
 | Role | Schedule view | Create/edit/cancel | Status changes |
 | --- | --- | --- | --- |
-| ADMIN | Hospital schedule | Yes | Yes |
-| RECORDS_OFFICER | Hospital schedule | Yes | Yes |
+| ADMIN | Infirmary schedule | Yes | Yes |
+| RECORDS_OFFICER | Infirmary schedule | Yes | Yes |
 | DOCTOR_IN_CHARGE | My appointments | No | Own assignments only |
 
 Identity comes from the existing authenticated backend user. The doctor list

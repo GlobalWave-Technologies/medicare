@@ -112,7 +112,7 @@ directory and details live only in component memory.
   - `autocomplete="new-password"`, with a live code-point count;
   - sent exactly as typed, never trimmed, logged, stored, placed in a URL or shown
     after creation; the success message does not repeat it;
-  - the form tells the administrator to deliver it through the hospital's approved
+  - the form tells the administrator to deliver it through the infirmary's approved
     secure channel.
 - **Success:** the dialog closes and the new account's detail opens from the
   server-returned DTO. The notice shows the server's staff number, for example

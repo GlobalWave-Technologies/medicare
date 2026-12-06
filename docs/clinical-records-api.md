@@ -5,7 +5,7 @@ Encounter, EncounterComplaint and Diagnosis schema, permission vocabulary, sessi
 security, DTO conventions and transactional audits. It adds amendments and database
 immutability protections. Frontend integration is a separate phase.
 
-**Phase 19A.** Clinical records now belong to a hospital stay
+**Phase 19A.** Clinical records now belong to a infirmary stay
 ([admissions and discharge](admissions-discharge.md)). A new record names a current admission
 (`admissionId`) instead of a patient or appointment; the patient comes from the admission and the
 room defaults to the admission's current room. Records carry structured **medication orders**,

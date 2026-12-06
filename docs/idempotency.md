@@ -192,7 +192,7 @@ unchanged, apart from Prisma back-relations that need no SQL.
 ## Retention
 
 A record replays for **24 hours** (`expiresAt = createdAt + 24 h`). This is a
-technical retry window, not a hospital record-retention rule. After expiry, the same
+technical retry window, not a infirmary record-retention rule. After expiry, the same
 key starts a new request: the expired record is deleted in the same transaction and
 a new one is written.
 

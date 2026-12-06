@@ -36,7 +36,7 @@ the application as delivered; it is not a certification. Operating steps are in 
     fields.
 - **Handover:** there is no emailed reset link and no self-service recovery, because the
   deployment has no approved mail service. An administrator hands a new password to the staff
-  member through the hospital's approved secure channel.
+  member through the infirmary's approved secure channel.
 - **Never kept or shown:** passwords and their confirmation are never stored in the browser,
   logged, echoed in errors, written to audit metadata or returned by the API. The confirmation
   field is checked in the browser and never sent.
@@ -118,7 +118,7 @@ HTTPS origin.
   separate instances do not share them.
   - The supported deployment is one API instance. Running several instances multiplies the
     effective limits, so add a shared limiter store before scaling out.
-- **Shared addresses:** staff behind one hospital NAT address share a sign-in budget.
+- **Shared addresses:** staff behind one infirmary NAT address share a sign-in budget.
 - **No account lockout:** guessing against one account from many addresses is slowed only by
   Argon2id cost and per-address limits.
 
@@ -260,7 +260,7 @@ application.
    discharges and status changes rely on conflict checks instead.
 4. **Browsers:** Safari and stock Firefox were not tested; the Firefox and WebKit engines were.
    Saved-password autofill in both themes and Windows high-contrast mode need a manual check on
-   hospital devices.
+   infirmary devices.
 5. **Assistive technology:** no screen-reader test was performed.
 6. **Provider services:** encryption at rest, network isolation, TLS certificates, backups,
    monitoring and alerting are deployment responsibilities. The repository provides commands and

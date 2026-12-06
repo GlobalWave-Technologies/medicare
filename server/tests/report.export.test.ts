@@ -29,7 +29,7 @@ const patients = (count: number, name = (index: number) => `Synthetic Patient${i
   dateOfBirth: index % 4 ? '1990-05-17' : null, age: index % 4 ? '36 years' : 'Not recorded', registeredAt: new Date(start + index * 3600000).toISOString(),
   status: (['ADMITTED', 'NOT_ADMITTED', 'ARCHIVED'] as const)[index % 3]! }))
 const csv = (body: Buffer) => body.toString('utf8')
-const footerOrHeader = (text: string) => /^Page \d+ of \d+$|^OsagyefoCare Hospital Records( ·|$)|^CONFIDENTIAL/.test(text)
+const footerOrHeader = (text: string) => /^Page \d+ of \d+$|^OsagyefoCare Infirmary Records( ·|$)|^CONFIDENTIAL/.test(text)
 
 describe('CSV export', () => {
   it('quotes commas, quotes and line breaks, and guards cells that would run as formulas', () => {
@@ -71,7 +71,7 @@ describe('CSV export', () => {
       patientName: '=cmd|calc', sex: 'MALE', age: '7 months', admissionNumber: 'AD-1', clinician: 'Esi Appiah', complaints: ['Fever', 'Coughs'], diagnoses: ['Malaria'],
       medicines: ['Paracetamol'], amendments: 1 }], month, 'all', undefined, now)).split('\r\n')
     expect(activity.slice(0, 2)).toEqual(['﻿CONFIDENTIAL — AUTHORIZED HOSPITAL STAFF ONLY',
-      'Contains confidential patient medical information. Handle in accordance with hospital confidentiality and data protection policies.'])
+      'Contains confidential patient medical information. Handle in accordance with infirmary confidentiality and data protection policies.'])
     expect(activity).toContain("MR-1,2026-11-02 09:00,2026-11-02 10:00,PT-1,'=cmd|calc,Male,7 months,AD-1,Esi Appiah,Fever; Coughs,Malaria,Paracetamol,1")
     const header = activity.find((line) => line.startsWith('Record reference,'))!
     expect(header).toBe('Record reference,Written (GMT),Finalized (GMT),Patient number,Patient name,Sex,Age at record,Admission number,Medical Officer,Presenting complaints,Diagnoses,Medicines prescribed,Amendments')
@@ -149,7 +149,7 @@ describe('PDF export', () => {
       expect(page.runs).toContain(`Page ${index + 1} of ${total}`)
       expect(page.runs).toContain('CONFIDENTIAL — AUTHORIZED HOSPITAL STAFF ONLY')
       expect(page.runs).toContain('Patient number')
-      if (index) expect(page.runs.slice(0, 3)).toEqual(['OsagyefoCare Hospital Records', 'Patient register', 'CONFIDENTIAL'])
+      if (index) expect(page.runs.slice(0, 3)).toEqual(['OsagyefoCare Infirmary Records', 'Patient register', 'CONFIDENTIAL'])
     })
     // Every patient is listed once, none lost at a page break.
     expect(pages.flatMap((page) => page.runs).filter((run) => /^PT-\d{8}-$/.test(run) || /^PT-\d{8}-AAAA/.test(run)).length).toBe(150)
@@ -162,7 +162,7 @@ describe('PDF export', () => {
   })
   it('shows the OsagyefoCare identity, the infirmary logo, the title, period and generation time', () => {
     const pdf = renderManagementPdf(report({}, 30)), [first] = pdfPages(pdf)
-    expect(first!.runs.slice(0, 4)).toEqual(['OsagyefoCare Hospital Records', 'Kwame Nkrumah Hall Infirmary', 'AGGREGATE DATA', 'Management report'])
+    expect(first!.runs.slice(0, 4)).toEqual(['OsagyefoCare Infirmary Records', 'Kwame Nkrumah Hall Infirmary', 'AGGREGATE DATA', 'Management report'])
     expect(first!.text).toContain('Reporting period: 1 November 2026 – 30 November 2026 (Ghana calendar dates)')
     expect(first!.text).toContain('Generated: 24 November 2026, 09:30 Ghana time (GMT) · grouped by day')
     expect(first!.content).toMatch(/cm \/Logo Do/)
@@ -177,7 +177,7 @@ describe('PDF export', () => {
     expect(register).not.toContain('Contains confidential patient medical information')
     const record = pdfText(renderClinicalPdf(clinical(), now)).replace(/\n/g, ' ')
     expect(record).toContain('CONFIDENTIAL — AUTHORIZED HOSPITAL STAFF ONLY')
-    expect(record).toContain('Contains confidential patient medical information. Handle in accordance with hospital confidentiality and data protection policies.')
+    expect(record).toContain('Contains confidential patient medical information. Handle in accordance with infirmary confidentiality and data protection policies.')
   })
   it('labels the chart scale with whole numbers only, never the same number twice', () => {
     const scale = (value: ManagementReport) => {

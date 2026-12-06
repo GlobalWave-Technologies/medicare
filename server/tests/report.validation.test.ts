@@ -26,18 +26,17 @@ describe('report validation and UTC buckets', () => {
   it.each([true, false])('has bounded UTC defaults dashboard=%s', (dashboard) => {
     const range = resolveReportRange({}, dashboard, new Date('2024-03-01T23:59:59.999Z'))
     expect(range.to.toISOString()).toBe('2024-03-02T00:00:00.000Z')
-    expect(range.to.getTime() - range.from.getTime()).toBe((dashboard ? 7 : 30) * DAY_MS)
+    expect(range.to.getTime() - range.from.getTime()).toBe(30 * DAY_MS)
     expect(range.from.getUTCHours()).toBe(0)
   })
   it.each([{ from, to: from }, { from: to, to: from }, { from }, { to }, { from: 'bad', to },
     { from: '2023-01-01T00:00:00Z', to: '2024-01-03T00:00:00Z' }])('rejects unordered/unbounded service input %j', (query) => {
     expect(() => resolveReportRange(query, false)).toThrow()
   })
-  it('limits the dashboard chart to 31 days and reports to 366 days', () => {
-    const start = Date.parse(from), month = new Date(start + 31 * DAY_MS).toISOString(), over = new Date(start + 31 * DAY_MS + 1).toISOString()
-    expect(buildTimeBuckets(resolveReportRange({ from, to: month }, true))).toHaveLength(32)
-    expect(() => resolveReportRange({ from, to: over }, true)).toThrow('Dashboard range cannot exceed 31 days')
-    expect(resolveReportRange({ from, to: over }, false).bucket).toBe('day')
+  it('supports 90-day and custom dashboard ranges up to 366 days', () => {
+    const start = Date.parse(from)
+    for (const days of [90, 366]) expect(resolveReportRange({ from, to: new Date(start + days * DAY_MS).toISOString() }, true).bucket).toBe('day')
+    expect(() => resolveReportRange({ from, to: new Date(start + 366 * DAY_MS + 1).toISOString() }, true)).toThrow()
   })
   it('allows exactly 366 days and partial edge buckets, rejects one extra millisecond', () => {
     const start = Date.parse(from), end = start + 366 * DAY_MS

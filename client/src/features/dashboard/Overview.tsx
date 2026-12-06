@@ -6,26 +6,28 @@ import { admissionsApi, type AdmissionStatus } from '../../api/admissions'
 import { dashboardApi, type Dashboard } from '../../api/dashboard'
 import type { View } from '../../types/index'
 import { personName } from '../../lib/people'
-import { displayTime } from '../../lib/time'
 import type { PatientView } from '../patients/Patients'
 import { KpiCard, ReportFeedback } from '../reports/ReportParts'
 import { formatCount, plural } from '../reports/report-utils'
+import { ComplaintChart } from './ComplaintChart'
+import { customRange, isRangeProblem, rangeLabel, type UtcRange } from '../reports/report-time'
 import { ActivityChart } from './ActivityChart'
 import { activitySummary, chartPeriods, periodQuery, useAutoRefresh, useLiveRead, type ChartPeriod } from './dashboard-utils'
 import '../reports/reports.css'
 import './dashboard.css'
 
 type Go = (view: View, patientView?: PatientView) => void
-const timeOnly = (value: string) => new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(new Date(value))
+const timeOnly = (value: string) => new Intl.DateTimeFormat(undefined, { timeStyle: 'short', timeZone: 'UTC' }).format(new Date(value))
+const displayTime = (value: string) => `${new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(value))} GMT`
 
-// Each card answers one operational question. Admissions and discharges are hospital-wide
+// Each card answers one operational question. Admissions and discharges are infirmary-wide
 // aggregate counts for every role; a Medical Officer also sees their own unfinished records.
 function cards(data: Dashboard, go: Go) {
-  const admitted = <KpiCard key="admitted" label="Currently admitted" value={formatCount(data.snapshot.currentAdmissions)} detail="Patients in hospital now"
+  const admitted = <KpiCard key="admitted" label="Currently admitted" value={formatCount(data.snapshot.currentAdmissions)} detail="Patients in the infirmary now"
     action={{ label: 'View admitted patients', onClick: () => go('Patients', 'admitted') }} />
   const today = [
-    <KpiCard key="admissions" label="Admissions today" value={formatCount(data.today.admissions)} detail="Since midnight (UTC)" />,
-    <KpiCard key="discharges" label="Discharges today" value={formatCount(data.today.discharges)} detail="Since midnight (UTC)"
+    <KpiCard key="admissions" label="Admissions today" value={formatCount(data.today.admissions)} detail="Since midnight (GMT)" />,
+    <KpiCard key="discharges" label="Discharges today" value={formatCount(data.today.discharges)} detail="Since midnight (GMT)"
       action={{ label: 'View discharged patients', onClick: () => go('Patients', 'discharged') }} />,
   ]
   if (data.role === 'DOCTOR_IN_CHARGE') return [admitted, ...today, <KpiCard key="drafts" label="My unfinished records" value={formatCount(data.snapshot.currentAuthoredDrafts)}
@@ -55,11 +57,16 @@ function RecentStays({ status, revision, automatic, onOpen }: { status: Admissio
 }
 
 export function Overview({ role, onView, onRegister }: { role: BackendRole; onView: Go; onRegister?: () => void }) {
-  const [period, setPeriod] = useState<ChartPeriod>('last7')
+  const [period, setPeriod] = useState<ChartPeriod>('last30')
+  const [view, setView] = useState<'complaints' | 'admissions'>('complaints')
+  const [custom, setCustom] = useState<UtcRange>()
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [rangeError, setRangeError] = useState('')
   const [tick, refresh, automatic] = useAutoRefresh()
-  const { data, error, loading, updating, sameKey } = useLiveRead(period, tick, (signal) => dashboardApi.get(periodQuery(period, Date.now()), signal, automatic))
-  const phrase = chartPeriods.find(([value]) => value === period)![2]
-  const title = 'Admissions and discharges'
+  const { data, error, loading, updating, sameKey } = useLiveRead(custom ? `${custom.from}/${custom.to}` : period, tick, (signal) => dashboardApi.get(custom ?? periodQuery(period, Date.now()), signal, automatic))
+  const phrase = custom ? 'in the selected period' : chartPeriods.find(([value]) => value === period)![2]
+  const title = view === 'complaints' ? 'Presenting Complaints' : 'Admissions and discharges'
   return <div className="dashboard" aria-busy={loading}>
     <div className="dashboard-toolbar">
       <p className="dashboard-updated" role="status">{data ? <>Updated <time dateTime={data.generatedAt}>{timeOnly(data.generatedAt)}</time>{updating && ' · updating…'}</> : loading ? 'Loading current figures…' : 'Figures unavailable'}</p>
@@ -74,18 +81,36 @@ export function Overview({ role, onView, onRegister }: { role: BackendRole; onVi
         : loading && <div className={`kpi-grid dashboard-kpis${role === 'ADMIN' ? ' kpi-five' : ''}`} aria-hidden="true">{(role === 'ADMIN' ? [0, 1, 2, 3, 4] : [0, 1, 2, 3]).map((n) => <div key={n} className="kpi-card skeleton-card"><span /><span /></div>)}</div>}
     </section>
     <section className="panel dashboard-chart" aria-labelledby="activity-title" aria-busy={updating}>
+      <div role="group" aria-label="Dashboard visualization" className="report-segments">
+        <button type="button" aria-pressed={view === 'complaints'} onClick={() => setView('complaints')}>Presenting Complaints</button>
+        <button type="button" aria-pressed={view === 'admissions'} onClick={() => setView('admissions')}>Admissions &amp; Discharges</button>
+      </div>
       <div className="dashboard-chart-head">
         <div><h2 id="activity-title">{title}</h2>
-          <p id="activity-summary">{data && sameKey ? activitySummary(data.activity.admissions, data.activity.discharges, phrase, data.activity.series) : `Hospital-wide, ${phrase}.`}</p></div>
+          <p id="activity-summary">{data && sameKey && view === 'admissions' ? activitySummary(data.activity.admissions, data.activity.discharges, phrase, data.activity.series) : `Infirmary-wide, ${phrase}.`}</p></div>
         <div role="group" aria-label="Chart period" className="report-segments">
-          {chartPeriods.map(([value, label]) => <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)}>{label}</button>)}
+          {chartPeriods.map(([value, label]) => <button key={value} type="button" aria-pressed={!custom && period === value} onClick={() => { setPeriod(value); setCustom(undefined); setRangeError('') }}>{label}</button>)}
         </div>
       </div>
-      {loading ? <div className="chart-placeholder" aria-hidden="true"><span /></div>
-        : data && (data.activity.admissions + data.activity.discharges === 0 && sameKey
-          ? <p className="chart-empty">No admission activity recorded for this period.</p>
-          : <ActivityChart series={data.activity.series} title={`${title} per day, ${phrase}`} busy={!sameKey} />)}
-      <p className="chart-note">Counted per UTC calendar day across the whole hospital: admissions by admission time, discharges by discharge time. Updates every minute while this page is open.</p>
+      <form className="dashboard-custom-range" onSubmit={(event) => {
+        event.preventDefault()
+        const selected = customRange(from, to)
+        if (isRangeProblem(selected)) { setRangeError(selected.message); return }
+        setRangeError(''); setCustom(selected)
+      }}>
+        <label>From <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label>
+        <label>Through <input type="date" value={to} onChange={(event) => setTo(event.target.value)} /></label>
+        <button type="submit" className="button button-ghost">Apply custom range</button>
+        {rangeError && <p role="alert">{rangeError}</p>}
+      </form>
+      {data && sameKey && <p className="chart-note">{rangeLabel(data.range)} · Ghana time (GMT)</p>}
+      {loading || (!sameKey && updating) ? <div className="chart-placeholder" role="status">Loading reporting period…</div>
+        : data && sameKey && (view === 'complaints' ? <ComplaintChart complaints={data.complaints} />
+          : <>{data.activity.admissions + data.activity.discharges === 0
+            ? <p className="chart-empty">No admission activity recorded for this period.</p>
+            : <ActivityChart series={data.activity.series} title={`${title} per day, ${phrase}`} busy={updating} />}
+            <p className="chart-note">Counted per Ghana calendar day (GMT) across the infirmary: admissions by admission time, discharges by discharge time.</p></>)}
+      <p className="chart-note">Updates every minute while this page is open.</p>
     </section>
     <div className="recent-stays-grid">
       <RecentStays status="ADMITTED" revision={tick} automatic={automatic} onOpen={() => onView('Patients', 'admitted')} />

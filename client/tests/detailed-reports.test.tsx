@@ -124,7 +124,7 @@ describe('admissions register', () => {
   it('lists each admission with exact length of stay, and counts the period and the patients separately', async () => {
     await render(<AdmissionRegisterSection period={period} />)
     expect(registersApi.admissionRegister).toHaveBeenCalledWith({ ...period, basis: 'admitted', page: 1, limit: 25 }, expect.any(AbortSignal))
-    expect(host.querySelector('.register-count')?.textContent).toBe('2 admissions of 1 patient. In this period: 2 admissions and 1 discharge; 9 in hospital now.')
+    expect(host.querySelector('.register-count')?.textContent).toBe('2 admissions of 1 patient. In this period: 2 admissions and 1 discharge; 9 in the infirmary now.')
     expect(cells().map((row) => [row[0], row[4], row[7], row[8]])).toEqual([['AD-2026-00001', 'Ward B 2', '6 h 20 min', 'Discharged'], ['AD-2026-00002', 'Ward B 2', '4 days 9 h so far', 'Admitted']])
     expect(cells()[0]![5]).toBe('22 Oct 2026, 08:00'); expect(cells()[1]![6]).toBe('—')
     expect(host.querySelector('.register-table')?.textContent).not.toMatch(/notes|diagnos|SyntheticDischargeNote/i)
@@ -136,7 +136,7 @@ describe('admissions register', () => {
     expect(document.querySelector('[name="registerStatus"]')).toBeNull()
     await fill('registerRoom', 'Ward B'); await fill('registerSearch', 'AD-2026'); await submit('Admissions register filters')
     expect(vi.mocked(registersApi.admissionRegister).mock.calls.at(-1)![0]).toEqual({ ...period, basis: 'current', room: 'Ward B', search: 'AD-2026', page: 1, limit: 25 })
-    expect(host.querySelector('.report-hint')?.textContent).toBe('Patients in hospital now: the reporting period doesn’t apply to this list.')
+    expect(host.querySelector('.report-hint')?.textContent).toBe('Patients in the infirmary now: the reporting period doesn’t apply to this list.')
     await click('Download CSV')
     expect(registersApi.exportAdmissionRegister).toHaveBeenCalledWith({ ...period, basis: 'current', room: 'Ward B', search: 'AD-2026' }, 'csv')
   })

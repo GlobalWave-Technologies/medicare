@@ -1,6 +1,6 @@
 # Release operations runbook
 
-Audience: the deployment operator and the hospital's IT owner.
+Audience: the deployment operator and the infirmary's IT owner.
 
 Every command here is a template. None has been run against a production system. Keep
 credentials in the deployment secret store, never in this document, shell history, screenshots,
@@ -39,7 +39,7 @@ production data size, and review migration duration and locks.
 **Staging rehearsal:** the order was rehearsed twice on 5 November 2026 on a production-like staging
 stack (first deployment, then a redeployment with a backup first). See
 [final release acceptance](final-release-acceptance.md). That stack ran on a test workstation with
-a private certificate authority, so repeat the order on the hospital's real hosting.
+a private certificate authority, so repeat the order on the infirmary's real hosting.
 
 ## Deployment configuration
 
@@ -170,7 +170,7 @@ Rehearse on the target PostgreSQL version. Never edit an applied migration.
 
 ## Recurring jobs
 
-Schedule these with the hospital's scheduler (cron, a systemd timer, Windows Task Scheduler or the
+Schedule these with the infirmary's scheduler (cron, a systemd timer, Windows Task Scheduler or the
 platform's job runner). Run each with the runtime `DATABASE_URL` and the built server in place.
 
 | Job | Command | Suggested schedule | Notes |
@@ -214,7 +214,7 @@ procedures.
 **Storage and encryption:** encrypt and restrict where backups are stored. Never attach a backup
 to a ticket or e-mail.
 
-**Owner decisions.** The hospital or deployment owner must fill in this table. No values have been
+**Owner decisions.** The infirmary or deployment owner must fill in this table. No values have been
 assumed, and this runbook sets no legal retention period.
 
 | Decision | Owner's value |
@@ -323,7 +323,7 @@ In production the session cookie is
 - **Verified:** the attributes were checked on the server's `Set-Cookie` in Chrome, Edge and the
   Firefox engine. In staging this was repeated over real HTTPS on the staging hostname, through
   nginx: the cookie was stored host-only and could not be read by script. The Windows WebKit build stores the cookie but does not implement `SameSite`, so
-  check Safari on the hospital's Apple devices.
+  check Safari on the infirmary's Apple devices.
 
 ## Static cache policy
 
@@ -419,7 +419,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 ## Monitoring
 
-No monitoring provider is integrated. Configure the following in the hospital's own tooling:
+No monitoring provider is integrated. Configure the following in the infirmary's own tooling:
 
 | Check | Alert condition (suggested; tune locally) |
 | --- | --- |
@@ -473,7 +473,7 @@ instance**, or add a shared limiter store before scaling out.
      the meantime stay in the database but are invisible to that build, and the database still
      refuses archiving a patient who is admitted. This rollback path has not been rehearsed;
      rehearse it on staging before relying on it.
-   - Restoring loses every change made after that backup. Decide with the hospital, and revoke
+   - Restoring loses every change made after that backup. Decide with the infirmary, and revoke
      restored sessions.
 5. Re-run readiness and the smoke test, then record what happened.
 
@@ -482,19 +482,19 @@ data.
 
 ## Manual release checks
 
-Automation could not cover these. Complete them on hospital devices before approval:
+Automation could not cover these. Complete them on infirmary devices before approval:
 
 - **Autofill:** saved-password autofill on the sign-in screen, in Light and in Dark: the filled
   email and password stay readable.
 - **Two notes:** the orange information note and the amber warning stay distinguishable on the
-  hospital's displays.
+  infirmary's displays.
 - **High contrast:** Windows high-contrast mode, if staff use it. OsagyefoCare has no dedicated styling
   for it, so record whether it is usable.
-- **Safari:** the core workflows on the hospital's Apple devices, if any are used.
+- **Safari:** the core workflows on the infirmary's Apple devices, if any are used.
 - **Screen reader:** any screen reader staff rely on, across sign-in, navigation, a patient form,
   the admit and discharge dialogs, a finalized record, a notification, a staff action and a report.
   Include the "Create your new password" (temporary password) screen and the install offer.
-- **Installing:** installing from the browser's own control on the hospital's devices, opening the
+- **Installing:** installing from the browser's own control on the infirmary's devices, opening the
   installed app, signing in, a theme change and signing out. On iPhone and iPad use
   **Add to Home Screen**.
 - **First sign-in:** a new account and a reset account each reach only the change screen until a
@@ -536,12 +536,12 @@ in the catalog and can be deactivated by an administrator. See
 grant changes, API changes or new dependencies: publish the new `client/dist` (the API stays as it
 is). Browsers pick up the new build through the usual update notice. Rolling back means publishing the
 previous `client/dist`. Before client testing, walk through the
-[final product UI/UX review](final-product-ui-ux-review.md) checklist on the hospital's own devices.
+[final product UI/UX review](final-product-ui-ux-review.md) checklist on the infirmary's own devices.
 
 **Upgrading to the staff activity release (Phase 19D):** back up, run the two migrations (no grant
 changes), then publish the new API and `client/dist` together. Existing sessions keep working; their
 last activity starts at their sign-in time. Rolling back to the Phase 19C builds is safe against the
-migrated schema (the new columns are ignored). Confirm with the hospital that Staff Activity is used
+migrated schema (the new columns are ignored). Confirm with the infirmary that Staff Activity is used
 for operations in line with its staff privacy policy. See [Staff Activity](staff-activity-monitoring.md).
 
 **Upgrading to the dashboard and interface release (Phase 19C):** there are no migrations and no
@@ -553,18 +553,18 @@ deploying, open the Overview as each role and check that the chart shows the las
 
 **Upgrading to the medication catalog release (Phase 19B):** back up, run the two migrations, re-run
 the grants script, then ask an administrator to review the initial catalog (sixteen medicines from
-the previous system) and add the hospital's other medicines before Medical Officers prescribe. See
+the previous system) and add the infirmary's other medicines before Medical Officers prescribe. See
 [medication catalog and prescribing](medication-catalog-prescribing.md).
 
 **Upgrading to the admissions release (Phase 19A):**
 
 1. Before the upgrade, list future appointments that are still scheduled (for example with a
    read-only query on `Appointment` where `status` is `SCHEDULED` or `CONFIRMED` and
-   `"scheduledStart"` is in the future) and agree how the hospital will handle them. After the
+   `"scheduledStart"` is in the future) and agree how the infirmary will handle them. After the
    upgrade staff can no longer see or change appointments; the rows stay in the database.
 2. Back up, run `npm run prisma:migrate:deploy` (two migrations), re-run the grants script and run
    `restore-check.sql` once to confirm the new tables appear.
-3. Deploy the API, then the frontend. Patients who are in hospital at the time are not admitted
+3. Deploy the API, then the frontend. Patients who are in the infirmary at the time are not admitted
    automatically: admit each one with their current room after the upgrade.
 4. Train staff with the updated [staff release guide](staff-release-guide.md) and
    [admissions and discharge](admissions-discharge.md). The Medical Officer role is the existing
@@ -578,13 +578,13 @@ password. Only accounts created or reset afterwards are.
 
 Current behaviour:
 
-- **Hospital records:** patients are archived, never deleted. Admissions and their room history
+- **Infirmary records:** patients are archived, never deleted. Admissions and their room history
   are permanent; discharge closes a stay but deletes nothing. Retired appointments are kept
   read-only, including cancellations. Finalized encounters and their medication orders cannot be
   edited; amendments append. Audit events are append-only.
 - **Technical rows that are pruned:** sessions are deleted after they expire, and retry records
-  after 24 hours. Neither is part of the hospital record.
+  after 24 hours. Neither is part of the infirmary record.
 
-The hospital must decide retention, lawful holds, authorized access, backup expiry and eventual
+The infirmary must decide retention, lawful holds, authorized access, backup expiry and eventual
 controlled disposal for each class of record, with policy and legal review. This runbook authorizes
-no deletion of hospital records.
+no deletion of infirmary records.

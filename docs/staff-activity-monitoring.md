@@ -2,7 +2,7 @@
 
 **Staff Activity** lets an administrator answer operational questions: who is signed in now, who
 signed in recently, when each person last used the system, and what major actions they took. It is
-for running the hospital system (for example finding a browser left signed in on a shared
+for running the infirmary system (for example finding a browser left signed in on a shared
 computer, or following up a workflow problem), not for watching individuals. It shows no clinical
 content and no patient identifiers.
 

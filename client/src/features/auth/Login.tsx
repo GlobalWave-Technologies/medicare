@@ -62,7 +62,7 @@ export function Login({ onLogin, notice }: LoginProps) {
       <div className="login-form">
         <p className="eyebrow">Welcome back</p>
         <h1>Sign in to OsagyefoCare</h1>
-        <p className="login-helper">Access your hospital workspace using your assigned staff account.</p>
+        <p className="login-helper">Access your infirmary workspace using your assigned staff account.</p>
 
         {/* An ended session is information, not a success; a changed password is a confirmation. */}
         {notice && <p role="status" className={`notice login-notice${notice === SESSION_ENDED ? ' is-info' : ''}`}>{notice}</p>}
@@ -74,7 +74,7 @@ export function Login({ onLogin, notice }: LoginProps) {
               ref={emailField}
               type="email"
               id="login-email" name="email"
-              placeholder="name@hospital.org"
+              placeholder="name@infirmary.org"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="username"
@@ -148,7 +148,7 @@ export function Login({ onLogin, notice }: LoginProps) {
 
         <p className="login-security">
           <ShieldCheck size={16} aria-hidden="true" />
-          <span><span className="login-security-staff">Authorized hospital staff only. </span>Activity in OsagyefoCare is recorded for security and accountability.</span>
+          <span><span className="login-security-staff">Authorized infirmary staff only. </span>Activity in OsagyefoCare is recorded for security and accountability.</span>
         </p>
       </div>
     </AuthLayout>

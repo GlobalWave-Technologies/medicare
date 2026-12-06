@@ -1,6 +1,6 @@
 import { mutation, request } from './client'
 
-// The current stay, if the patient is in hospital now (at most one).
+// The current stay, if the patient is in the infirmary now (at most one).
 export type CurrentAdmission = { id: string; admissionNumber: string; roomNumber: string; admittedAt: string }
 // Sex as staff record it. null is "Not recorded" (patients registered before Phase 19H); never guessed.
 export type PatientSex = 'MALE' | 'FEMALE'

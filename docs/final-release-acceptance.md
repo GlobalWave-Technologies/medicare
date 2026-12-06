@@ -1,6 +1,6 @@
 # Final release acceptance (staging)
 
-Audience: the product owner, the hospital's IT owner and whoever approves the release.
+Audience: the product owner, the infirmary's IT owner and whoever approves the release.
 
 Date: 5 November 2026. Candidate: `main` at `6e60b6d` with the uncommitted Step 16.1, 17 and 18
 changes. All data was synthetic. No customer system, DNS, credential or production database was
@@ -23,16 +23,16 @@ The release is **not yet a GO**, because operational and customer prerequisites 
 - no backup owner or backup decisions;
 - no monitoring owner or alert recipients;
 - the recurring jobs are not scheduled on the real platform;
-- the deployment has not been rehearsed on the hospital's own hosting;
+- the deployment has not been rehearsed on the infirmary's own hosting;
 - several manual device checks are not done;
-- the hospital has not accepted UTC reporting periods.
+- the infirmary has not accepted UTC reporting periods.
 
 **Production deployment may begin only after those conditions are closed.**
 
 ## 1. Staging architecture
 
 Staging was built as a production-like stack of Linux containers on the release-test workstation.
-It mirrors the runbook's same-origin design. **It is not the hospital's hosting:** the certificate
+It mirrors the runbook's same-origin design. **It is not the infirmary's hosting:** the certificate
 came from a private staging authority and the hostname is a reserved `.test` name.
 
 | Layer | Staging implementation |
@@ -253,7 +253,7 @@ Owner, recipients and escalation are not decided.
 - **What the application sets:** chart positions, report bar widths and the dialog scroll lock.
 - **Effect:** a side-by-side probe showed those styles still applied exactly as in Chrome.
 - **Risk for Safari:** if Safari blocked them, report bars and chart labels would lose their
-  geometry. The figures and data tables would remain. Check it on the hospital's Apple devices.
+  geometry. The figures and data tables would remain. Check it on the infirmary's Apple devices.
 - **Correction:** this replaces the Step 17 statement that the application sets no inline styles.
 
 **Other checks:**
@@ -270,7 +270,7 @@ Owner, recipients and escalation are not decided.
   a visible focus ring. The current navigation item was not visually distinguished, although it is
   still announced as the current page.
 - **Saved-password autofill: unverified.** It cannot be automated. A person must check it on
-  hospital devices in Light and in Dark.
+  infirmary devices in Light and in Dark.
 
 ## 8. Customer scope
 
@@ -299,7 +299,7 @@ Owner, recipients and escalation are not decided.
 - staff search and staff name or email editing.
 
 **Reporting time zone:** dashboards and reports use UTC calendar periods, with Monday-start weeks.
-The documentation and the screens say so. This needs the hospital's acceptance. If it needs
+The documentation and the screens say so. This needs the infirmary's acceptance. If it needs
 Ghana-local or another institutional time zone, record that as a separate backend requirement
 before production. It was not changed here.
 
@@ -311,7 +311,7 @@ before production. It was not changed here.
 | P1 | None | — |
 | P2 | `npm run bootstrap:admin` does not work in a production install without development tools | Runbook now gives `node server/dist/cli/bootstrapAdmin.js` |
 | P2 | The earlier statement that the application sets no inline styles was wrong; the Safari behaviour is unknown | Documents corrected; check Safari |
-| P2 | Safari, stock Firefox, screen readers, Windows high contrast and saved-password autofill are unverified | Open; hospital devices |
+| P2 | Safari, stock Firefox, screen readers, Windows high contrast and saved-password autofill are unverified | Open; infirmary devices |
 | P2 | Sign-in and password-change limits are held per process | Open by design; run a single API instance |
 | P3 | The shutdown log line shows `reason: [REDACTED]` (redaction is too broad), so logs alone cannot tell a planned stop from a crash; the exit status still can | Open |
 | P3 | A database created with `createdb` lets `PUBLIC` connect | Runbook now says to revoke it on restored copies |
@@ -354,14 +354,14 @@ change was made in this step.
 
 1. **Commit:** the owner reviews and commits Steps 16.1–18, including the deleted QA artifacts, then
    reruns the full suite on the committed revision.
-2. **Backup decisions:** the hospital completes the runbook's backup table with named roles: owner,
+2. **Backup decisions:** the infirmary completes the runbook's backup table with named roles: owner,
    schedule and method, recovery objectives, retention, encryption and keys, off-site copy,
    rehearsal frequency and escalation.
-3. **Monitoring:** the hospital names the monitoring owner, alert recipients and escalation process,
+3. **Monitoring:** the infirmary names the monitoring owner, alert recipients and escalation process,
    and configures the runbook's checks.
 4. **Scheduled jobs:** daily `sessions:prune`, `idempotency:prune` and backups are scheduled on the
    real platform, with failure alerts.
-5. **Real infrastructure:** repeat this deploy order and smoke test on the hospital's real hosting:
+5. **Real infrastructure:** repeat this deploy order and smoke test on the infirmary's real hosting:
    - the real hostname and certificate (with renewal);
    - the real proxy, with `TRUSTED_PROXY_CIDRS`;
    - separate owner, runtime and backup database identities;
@@ -369,7 +369,7 @@ change was made in this step.
    - a single API instance.
 6. **Manual device checks:** saved-password autofill in Light and in Dark; Windows high contrast if
    staff use it; Safari on any Apple devices; a screen reader if staff rely on one.
-7. **Time zone:** the hospital accepts UTC reporting periods, or records a time-zone requirement.
+7. **Time zone:** the infirmary accepts UTC reporting periods, or records a time-zone requirement.
 8. **Sign-off:** staff training and the signed [acceptance checklist](release-acceptance-checklist.md).
 
 ## Appendix: tested nginx settings

@@ -3,8 +3,8 @@ import type { ActivityPoint, DashboardQuery } from '../../api/dashboard'
 import { DAY_MS, presetRange, utcDate } from '../reports/report-time'
 import { plural } from '../reports/report-utils'
 
-export type ChartPeriod = 'last7' | 'last30' | 'month'
-export const chartPeriods: [ChartPeriod, string, string][] = [['last7', 'Last 7 days', 'in the last 7 days'], ['last30', 'Last 30 days', 'in the last 30 days'], ['month', 'This month', 'this month']]
+export type ChartPeriod = 'last7' | 'last30' | 'last90' | 'month'
+export const chartPeriods: [ChartPeriod, string, string][] = [['last7', 'Last 7 days', 'in the last 7 days'], ['last30', 'Last 30 days', 'in the last 30 days'], ['last90', 'Last 90 days', 'in the last 90 days']]
 // Chart periods are whole UTC calendar days ending today, recomputed on every load so an open
 // dashboard moves on to the new day by itself.
 export function periodQuery(period: ChartPeriod, now: number): DashboardQuery {
@@ -42,16 +42,16 @@ export function useAutoRefresh(intervalMs = 60000) {
 // Like a keyed read, but a refresh or a new key keeps the last figures on screen until the new
 // ones arrive, so the dashboard never blanks or jumps. A failed refresh keeps them too.
 export function useLiveRead<T>(key: string, revision: number, load: (signal: AbortSignal) => Promise<T>) {
-  const [result, setResult] = useState<{ key: string; revision: number; data?: T; error?: unknown; shown?: T }>()
+  const [result, setResult] = useState<{ key: string; revision: number; data?: T; error?: unknown; shown?: T; shownKey?: string }>()
   const latest = useRef(load)
   useLayoutEffect(() => { latest.current = load })
   useEffect(() => {
     const controller = new AbortController()
-    latest.current(controller.signal).then((data) => { if (!controller.signal.aborted) setResult({ key, revision, data, shown: data }) },
-      (error: unknown) => { if (!controller.signal.aborted) setResult((current) => ({ key, revision, error, shown: current?.shown })) })
+    latest.current(controller.signal).then((data) => { if (!controller.signal.aborted) setResult({ key, revision, data, shown: data, shownKey: key }) },
+      (error: unknown) => { if (!controller.signal.aborted) setResult((current) => ({ key, revision, error, shown: current?.shown, shownKey: current?.shownKey })) })
     return () => controller.abort()
   }, [key, revision])
   const settled = result?.key === key && result.revision === revision
   const data = result?.shown
-  return { data, error: settled ? result.error : undefined, loading: !settled && data === undefined, updating: !settled && data !== undefined, current: settled && result.data !== undefined, sameKey: result?.key === key }
+  return { data, error: settled ? result.error : undefined, loading: !settled && data === undefined, updating: !settled && data !== undefined, current: settled && result.data !== undefined, sameKey: result?.shownKey === key }
 }

@@ -12,7 +12,7 @@ initTheme()
 // Captured before the first render: browsers may offer installation as soon as the page loads.
 initInstall()
 initConnectivity()
-// Production builds only; the service worker caches static application files, never hospital data.
+// Production builds only; the service worker caches static application files, never infirmary data.
 if (import.meta.env.PROD) void registerServiceWorker()
 
 createRoot(document.getElementById('root')!, { onCaughtError: reportRenderFailure }).render(

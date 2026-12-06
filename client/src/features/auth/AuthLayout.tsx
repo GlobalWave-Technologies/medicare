@@ -13,12 +13,12 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <div className="login-orbit orbit-one" aria-hidden="true" />
       <div className="login-orbit orbit-two" aria-hidden="true" />
       <div className="login-visual-inner">
-        <Brand inverse tagline="Hospital Records" />
+        <Brand inverse tagline="Infirmary Records" />
         <div className="login-visual-copy">
           <p className="eyebrow">Staff workspace</p>
           <p className="login-headline">Secure records.<br /><em>Clearer care.</em></p>
-          <p>A protected workspace for managing patient admissions, clinical records and hospital operations.</p>
-          <p className="login-trust"><ShieldCheck size={17} aria-hidden="true" /><span>Access for authorized hospital staff</span></p>
+          <p>A protected workspace for managing patient admissions, clinical records and infirmary operations.</p>
+          <p className="login-trust"><ShieldCheck size={17} aria-hidden="true" /><span>Access for authorized infirmary staff</span></p>
         </div>
       </div>
     </header>
@@ -26,7 +26,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       {children}
       <footer className="login-meta">
         <ThemeControl compact />
-        <p className="login-copyright">© 2026 OsagyefoCare Hospital Records</p>
+        <p className="login-copyright">© 2026 OsagyefoCare Infirmary Records</p>
       </footer>
     </main>
   </div>

@@ -78,7 +78,7 @@ export function AddStaffDialog({ onClose, onCreated }: { onClose: () => void; on
           <div className="staff-password-heading"><KeyRound size={18} aria-hidden="true" /><strong>Initial password</strong>
             <button type="button" className="button button-ghost staff-password-toggle" aria-pressed={showPassword} aria-controls={`${id}-password ${id}-confirm`} onClick={() => setShowPassword((value) => !value)}>
               {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}{showPassword ? 'Hide passwords' : 'Show passwords'}</button></div>
-          <p id={`${id}-password-help`} className="field-helper">{PASSWORD_MIN} to {PASSWORD_MAX} characters; spaces are allowed. Give it to the staff member through your hospital’s approved secure channel. It is not shown again after the account is created.</p>
+          <p id={`${id}-password-help`} className="field-helper">{PASSWORD_MIN} to {PASSWORD_MAX} characters; spaces are allowed. Give it to the staff member through your infirmary’s approved secure channel. It is not shown again after the account is created.</p>
           <div className="staff-form-row">
             <label>Password<input id={`${id}-password`} name="password" type={showPassword ? 'text' : 'password'} value={form.password} autoComplete="new-password" spellCheck={false} aria-invalid={Boolean(problems.password)} aria-describedby={described('password', `${id}-password-help`, `${id}-password-count`)} onChange={(event) => set('password', event.target.value)} />
               <span id={`${id}-password-count`} className="field-helper">{passwordLength(form.password)} of at least {PASSWORD_MIN} characters</span>{problem('password')}</label>

@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "OsagyefoCare – Hospital Records",
+  "name": "OsagyefoCare – Infirmary Records",
   "short_name": "OsagyefoCare",
-  "description": "Secure hospital records workspace for authorized staff.",
+  "description": "Secure infirmary records workspace for authorized staff.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/",

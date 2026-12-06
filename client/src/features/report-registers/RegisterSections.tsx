@@ -49,7 +49,7 @@ export function PatientRegisterSection({ period }: { period: Period }) {
     {data && !loading && <>
       <p className="register-count" role="status">{plural(data.total, 'patient')} {data.total === 1 ? 'matches' : 'match'} this period{filters.sex || filters.status || filters.search ? ' and these filters' : ''}.</p>
       <ExportBar formats={['pdf', 'csv']} rows={data.total} limits={data.exportLimits} run={(format) => registersApi.exportPatientRegister({ ...period, ...filters }, format)}
-        description="Every patient matching this period and these filters (not just this page). Confidential: for authorized hospital staff only." />
+        description="Every patient matching this period and these filters (not just this page). Confidential: for authorized infirmary staff only." />
       {data.rows.length ? <div className="report-table-wrap" role="region" aria-label="Patient register table" tabIndex={0}><table className="report-table register-table">
         <caption className="visually-hidden">Patient register</caption>
         <thead><tr><th scope="col">Patient number</th><th scope="col">Full name</th><th scope="col">Sex</th><th scope="col">Date of birth</th><th scope="col">Age</th>
@@ -93,14 +93,14 @@ export function AdmissionRegisterSection({ period }: { period: Period }) {
         onChange={(event) => setDraft({ ...draft, search: event.target.value })} /></label>
       <div className="register-filter-actions"><button className="button button-ghost">Apply filters</button></div>
     </form>
-    {filters.basis === 'current' && <p className="report-hint">Patients in hospital now: the reporting period doesn’t apply to this list.</p>}
+    {filters.basis === 'current' && <p className="report-hint">Patients in the infirmary now: the reporting period doesn’t apply to this list.</p>}
     {loading && <LoadingRows label="Loading admissions…" />}
     {error !== undefined && <ReportFeedback error={error} onRetry={() => setRevision((n) => n + 1)} />}
     {data && !loading && <>
       <p className="register-count" role="status">{plural(data.total, 'admission')} of {plural(data.patients, 'patient')}{filtered ? ' match these filters' : ''}.
-        {' '}In this period: {plural(data.summary.admittedInPeriod, 'admission')} and {plural(data.summary.dischargedInPeriod, 'discharge')}; {data.summary.currentlyAdmitted.toLocaleString()} in hospital now.</p>
+        {' '}In this period: {plural(data.summary.admittedInPeriod, 'admission')} and {plural(data.summary.dischargedInPeriod, 'discharge')}; {data.summary.currentlyAdmitted.toLocaleString()} in the infirmary now.</p>
       <ExportBar formats={['pdf', 'csv']} rows={data.total} limits={data.exportLimits} run={(format) => registersApi.exportAdmissionRegister({ ...period, ...filters }, format)}
-        description="Every admission in this list (not just this page), with length of stay. Confidential: for authorized hospital staff only." />
+        description="Every admission in this list (not just this page), with length of stay. Confidential: for authorized infirmary staff only." />
       {data.rows.length ? <div className="report-table-wrap" role="region" aria-label="Admissions register table" tabIndex={0}><table className="report-table register-table">
         <caption className="visually-hidden">Admissions register</caption>
         <thead><tr><th scope="col">Admission number</th><th scope="col">Patient number</th><th scope="col">Patient name</th><th scope="col">Sex</th><th scope="col">Room</th>

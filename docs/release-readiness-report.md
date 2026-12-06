@@ -19,9 +19,9 @@ operational and customer conditions are closed:
 
 - the backup and monitoring owner decisions;
 - scheduled jobs on the real platform;
-- a rehearsal on the hospital's real hosting;
+- a rehearsal on the infirmary's real hosting;
 - the manual autofill, high-contrast, Safari and screen-reader checks;
-- the hospital's acceptance of UTC reporting periods.
+- the infirmary's acceptance of UTC reporting periods.
 
 See [final release acceptance](final-release-acceptance.md).
 
@@ -32,7 +32,7 @@ adds two things:
   the API;
 - Medicare can optionally be installed, with a static-only service worker.
 
-No P0 or P1 issue was found. Its device checks join the manual conditions: installing on hospital
+No P0 or P1 issue was found. Its device checks join the manual conditions: installing on infirmary
 devices, iPhone and iPad Add to Home Screen, and the change screen with a screen reader. See the
 addendum.
 
@@ -107,7 +107,7 @@ Stock Firefox is not installed; Gecko results come from the automation build of 
 - Its cookie store reports `SameSite=None`, although the server's `Set-Cookie` header was confirmed to carry `HttpOnly; Secure; SameSite=Strict`.
 - Mouse clicks do not focus buttons there, so closing a mouse-opened dialog returns focus to the page heading. Keyboard-opened dialogs return focus to their trigger.
 
-**Safari must be tested on the hospital's Apple devices before they are supported.**
+**Safari must be tested on the infirmary's Apple devices before they are supported.**
 
 ## E. Accessibility coverage
 
@@ -161,7 +161,7 @@ Forbidden behaviour was refused: editing or re-finalizing a finalized record (40
 | Cookies | `medicare_session`: `HttpOnly; Secure; SameSite=Strict; Path=/`, eight-hour expiry; not readable by JavaScript; cleared on logout (verified in Chrome, Edge and the Firefox engine) |
 | Secrets | None in tracked or untracked project files; `server/.env` is ignored and untracked; no credential appears in git history |
 
-The real hospital hostname, certificate, renewal and proxy were not available and remain prerequisites.
+The real infirmary hostname, certificate, renewal and proxy were not available and remain prerequisites.
 
 ## K. Migration readiness
 
@@ -219,7 +219,7 @@ None found.
 | P1-1 | Complaints and diagnoses written together shared one timestamp, so they were returned in random UUID order. A finalized record could permanently show diagnoses in a different order from the one the doctor entered, and the reopened editor renumbered them | Children now receive distinct, increasing creation timestamps in entry order (no schema change). New database test fails on the old code and passes now; browser re-verified create, edit, display and editor numbering |
 | P1-2 | The patient edit form sent every field, so a form opened before another user's change silently reverted that change (verified: a concurrent phone update was overwritten by an unrelated middle-name edit) | The edit now sends only fields changed in the form; an unchanged form is not sent. Tests updated (the full-body expectation now asserts only the edited field) and added; browser re-verified that the concurrent change survives |
 | P1-3 | A browser transport resend after a dropped response stored the same permanent amendment twice (verified in Chrome) | The server rejects an amendment identical in author, reason and content to an existing one on the same encounter (409 `DUPLICATE_AMENDMENT`, serialized by the existing row lock), and the UI explains that the amendment is already recorded. New database test (sequential and concurrent resends) fails on the old code; browser re-verified exactly one amendment |
-| P1-4 | Login limiting counted successful sign-ins: the 11th valid sign-in from one address within 15 minutes was refused (verified). Behind a proxy without `TRUSTED_PROXY_CIDRS`, or behind a shared hospital NAT address, a shift change would lock staff out | `skipSuccessfulRequests` enabled; failed attempts are still limited. New database test fails on the old code; full auth suite passes; documentation updated |
+| P1-4 | Login limiting counted successful sign-ins: the 11th valid sign-in from one address within 15 minutes was refused (verified). Behind a proxy without `TRUSTED_PROXY_CIDRS`, or behind a shared infirmary NAT address, a shift change would lock staff out | `skipSuccessfulRequests` enabled; failed attempts are still limited. New database test fails on the old code; full auth suite passes; documentation updated |
 
 ### P2: should fix before general release
 
@@ -254,14 +254,14 @@ None found.
 3. Provision separate migration and runtime database identities using the documented grant set; confirm the runtime account is not the table owner.
 4. Name a backup owner, set recovery objectives, and rehearse a restore from the real backup mechanism.
 5. Configure monitoring and alert recipients (readiness, restarts, 5xx/error-level entries, database connectivity).
-6. Test on the hospital's actual browsers and devices, including Safari if Apple devices will be used, and with any assistive technology staff rely on.
-7. Hospital decisions on retention, legal holds, access review and disposal (below).
+6. Test on the infirmary's actual browsers and devices, including Safari if Apple devices will be used, and with any assistive technology staff rely on.
+7. Infirmary decisions on retention, legal holds, access review and disposal (below).
 8. Complete staff training with the [staff release guide](staff-release-guide.md) and sign the [acceptance checklist](release-acceptance-checklist.md).
 9. Accept or schedule the remaining open P2 items; P2-1 is resolved. Schedule the daily idempotency record prune (see the runbook).
 
 ### Data retention: current semantics and customer decisions
 
-Current behaviour: patients are archived, never deleted; appointments keep their history, including cancellations; finalized clinical records are immutable; amendments only append; audit events are append-only; sessions are retained as revoked or expired rows; backups contain all of these. The hospital must define, with appropriate legal and policy review: retention periods for patient, appointment, clinical, amendment and audit records; legal-hold handling; when archived patients may be disposed of and by what controlled process; session-row retention; backup retention, expiry and destruction; log retention and access; and who approves any disposal. No retention period is implied by this release.
+Current behaviour: patients are archived, never deleted; appointments keep their history, including cancellations; finalized clinical records are immutable; amendments only append; audit events are append-only; sessions are retained as revoked or expired rows; backups contain all of these. The infirmary must define, with appropriate legal and policy review: retention periods for patient, appointment, clinical, amendment and audit records; legal-hold handling; when archived patients may be disposed of and by what controlled process; session-row retention; backup retention, expiry and destruction; log retention and access; and who approves any disposal. No retention period is implied by this release.
 
 ## Addendum: changes after this acceptance run
 

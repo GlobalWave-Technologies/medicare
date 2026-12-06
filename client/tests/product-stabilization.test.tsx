@@ -72,7 +72,7 @@ it.each(['ADMIN', 'RECORDS_OFFICER', 'DOCTOR_IN_CHARGE'] as const)('%s sees no f
   if (role !== 'DOCTOR_IN_CHARGE') {
     // The default report has no placeholders, printing or clinical data (no complaints or diagnoses): its
     // downloads (Phase 19I) are the patient register's, with identity and admission status only.
-    await click('Reports'); expect(host.querySelector('.reports-workspace')?.textContent).not.toMatch(/being prepared|not available|Print|Updated today|Top diagnoses|complaint|diagnos/i)
+    await click('Reports'); await vi.dynamicImportSettled(); await tick(); expect(host.querySelector('.reports-workspace')?.textContent).not.toMatch(/being prepared|not available|Print|Updated today|Top diagnoses|complaint|diagnos/i)
     expect(host.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('Patient register')
   }
   expect(encountersApi.list).not.toHaveBeenCalled()

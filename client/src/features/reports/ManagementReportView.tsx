@@ -13,7 +13,7 @@ const managementDefinitions: [string, string][] = [
   ['Admissions', 'Admissions whose admission time is in the period. A readmission is a new admission, never a new registration.'],
   ['Discharges', 'Discharges whose discharge time is in the period, whenever the patient was admitted.'],
   ['Clinical records written', 'Records whose recorded time of care is in the period: finalized and draft are counted separately; voided records are excluded.'],
-  ['Currently admitted', 'Patients in hospital when the report was generated. It does not depend on the period.'],
+  ['Currently admitted', 'Patients in the infirmary when the report was generated. It does not depend on the period.'],
   ['Patient sex', 'Patients registered in the period, and the patient of each admission in the period. “Not recorded” means the patient was registered before sex was recorded; it is never guessed.'],
   ['Most common complaints', 'Complaints on clinical records written in the period (finalized and draft), counted once per record. Reported as recorded: no diagnosis is inferred.'],
 ]
@@ -38,7 +38,7 @@ export function ManagementReportView({ report, query }: { report: ManagementRepo
         <KpiCard label="Admissions" value={formatCount(activity.admissions)} detail="By admission time; readmissions count again." />
         <KpiCard label="Discharges" value={formatCount(activity.discharges)} detail="By discharge time." />
         <KpiCard label="Clinical records written" value={formatCount(activity.clinicalRecords)} detail={`${formatCount(activity.finalizedRecords)} finalized · ${formatCount(activity.draftRecords)} draft; voided excluded.`} />
-        <KpiCard label="Currently admitted" value={formatCount(activity.currentAdmissions)} detail="Patients in hospital now." />
+        <KpiCard label="Currently admitted" value={formatCount(activity.currentAdmissions)} detail="Patients in the infirmary now." />
       </div>
     </section>
     <section className="report-section" aria-labelledby="management-sex">

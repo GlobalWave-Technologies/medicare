@@ -1,24 +1,24 @@
 # Installing OsagyefoCare on a device (progressive web app)
 
-Audience: the product owner, the hospital's IT owner and the deployment operator.
+Audience: the product owner, the infirmary's IT owner and the deployment operator.
 
 OsagyefoCare can be added to a computer, tablet or phone and opened in its own window like an app.
 **Installation is optional:** declining never limits access, and the browser version works exactly
 as before. The installed app is the same website. It uses the same sign-in, session cookie and
-server, and keeps no hospital records on the device.
+server, and keeps no infirmary records on the device.
 
 ## What is installed
 
 | Part | Detail |
 | --- | --- |
-| Manifest | `/manifest.webmanifest`. Name "OsagyefoCare – Hospital Records", short name "OsagyefoCare", `start_url` and `scope` `/`, `display: standalone`, `theme_color` `#c2410c` (brand orange), `background_color` `#f9fafb` (the light page surface) |
+| Manifest | `/manifest.webmanifest`. Name "OsagyefoCare – Infirmary Records", short name "OsagyefoCare", `start_url` and `scope` `/`, `display: standalone`, `theme_color` `#c2410c` (brand orange), `background_color` `#f9fafb` (the light page surface) |
 | Icons | All made from the client's logo (Kwame Nkrumah Hall Infirmary; see [branding](branding-dark-mode.md#logo)): `/icons/icon-192.png` and `/icons/icon-512.png` (the oval logo on a transparent square), `/icons/icon-maskable-512.png` (full-bleed black, the logo inside the central safe zone, for Android), `/icons/apple-touch-icon.png` (180 px on black, for iPhone and iPad) and `/favicon.png` (64 px). No generic icons |
 | Page tags | `index.html` links the manifest and Apple touch icon and names the app "OsagyefoCare" for home screens. There is still no inline script or style |
 | Service worker | `/sw.js` at scope `/`, generated at build time (below) |
 
 ## What the service worker caches, and what it never touches
 
-This is a hospital records system, so the worker is deliberately conservative.
+This is a infirmary records system, so the worker is deliberately conservative.
 
 **It caches** one release's static application files:
 
@@ -62,7 +62,7 @@ Online, every page load fetches the live page from the server.
 
 - **Shell only:** the worker serves the cached shell. It contains no data, so the app opens.
 - **Connection-required screen:** because every record request still needs the server, OsagyefoCare
-  shows "OsagyefoCare needs a network connection to access hospital records. Reconnect to continue."
+  shows "OsagyefoCare needs a network connection to access infirmary records. Reconnect to continue."
   with a **Retry** button.
 - **No stale records:** no patient or clinical record can appear, because none was ever stored.
 
@@ -223,7 +223,7 @@ then see an update notice and move to it when refreshed. To remove the worker en
 ## Limitations
 
 - **Not tested on real devices:** installing through a browser's own UI, opening from a real home
-  screen or Start menu, and Safari on iPhone or iPad all need checking on hospital devices.
+  screen or Start menu, and Safari on iPhone or iPad all need checking on infirmary devices.
 - **Headless test browsers:** they don't fire `beforeinstallprompt`. The install flow was exercised
   with a simulated prompt event; Chrome and Edge confirmed installability directly.
 - **Light splash:** the startup splash is light even in dark mode (above).

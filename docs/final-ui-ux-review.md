@@ -31,7 +31,7 @@ Every screen worked against the real API, but the screens had been built one mod
 and it showed:
 
 - **Branding:**
-  - the sign-in screen said "Hospital Records System", the sidebar said "Hospital Records" and
+  - the sign-in screen said "Infirmary Records System", the sidebar said "Infirmary Records" and
     the browser tab said "medicare";
   - the tab icon was the Vite logo;
   - the mobile header, session screens and error screen had no wordmark.
@@ -156,10 +156,10 @@ hover and focus row highlight, and wrapping instead of truncation.
 - **Empty states:** a dashed panel with an icon, a message and, where the role allows, a next
   action.
 
-**Brand:** one `Brand` lockup, "Medicare" with "Hospital Records" beneath, used on sign-in, in the
+**Brand:** one `Brand` lockup, "Medicare" with "Infirmary Records" beneath, used on sign-in, in the
 sidebar, the mobile header, the session check and error screens, and the recovery screen. The
 favicon is the same mark, in the client's original orange (`#f97316`), and the tab title is
-"Medicare – Hospital Records". Nothing loads from a remote server.
+"Medicare – Infirmary Records". Nothing loads from a remote server.
 
 ## Fixes by area
 
@@ -182,7 +182,7 @@ favicon is the same mark, in the client's original orange (`#f97316`), and the t
 
 **Overview:**
 
-- **Admin and Records Officer:** the sections are "Current status" and "Hospital activity".
+- **Admin and Records Officer:** the sections are "Current status" and "Infirmary activity".
 - **Doctor:** the sections are "My current workload" and "My activity".
 - **Current-status cards:** an accent line, so the live snapshot reads differently from the period
   figures.

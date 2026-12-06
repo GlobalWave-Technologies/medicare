@@ -184,7 +184,7 @@ it('covers the app with a connection-required screen while offline, and Retry re
   expect(document.querySelector('.app-frame')?.hasAttribute('inert')).toBe(false)
   act(() => { window.dispatchEvent(new Event('offline')) })
   const overlay = document.querySelector('[role="alertdialog"]')!
-  expect(overlay.querySelector('h1')?.textContent).toBe('OsagyefoCare needs a network connection to access hospital records.')
+  expect(overlay.querySelector('h1')?.textContent).toBe('OsagyefoCare needs a network connection to access infirmary records.')
   expect(overlay.textContent).toContain('Reconnect to continue.')
   expect(document.querySelector('.app-frame')?.hasAttribute('inert')).toBe(true)
   expect(document.querySelector('.app-frame')?.getAttribute('aria-hidden')).toBe('true')

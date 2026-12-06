@@ -23,7 +23,7 @@ export type SignInProblems = { email?: string; password?: string }
 export function signInProblems(email: string, password: string): SignInProblems {
   const problems: SignInProblems = {}
   if (!email) problems.email = 'Enter your email address.'
-  else if (!/^[^\s@]+@[^\s@]+$/.test(email)) problems.email = 'Enter a valid email address, for example name@hospital.org.'
+  else if (!/^[^\s@]+@[^\s@]+$/.test(email)) problems.email = 'Enter a valid email address, for example name@infirmary.org.'
   if (!password) problems.password = 'Enter your password.'
   return problems
 }

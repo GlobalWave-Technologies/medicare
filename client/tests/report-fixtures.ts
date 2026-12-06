@@ -19,15 +19,15 @@ export const week = Array.from({ length: 7 }, (_, index) => ({ period: new Date(
   admissions: [2, 0, 3, 1, 4, 2, 5][index]!, discharges: [1, 1, 0, 2, 3, 1, 2][index]! }))
 const activity = { admissions: 17, discharges: 10, series: week }, todays = { admissions: 5, discharges: 2 }
 export const adminDashboard: AdminDashboard = {
-  role: 'ADMIN', generatedAt, range: last7, today: todays, activity,
+  role: 'ADMIN', generatedAt, range: last7, today: todays, activity, complaints: { ranked: [{ name: 'Fever', count: 6, active: true }, { name: 'Headache', count: 3, active: true }], freeText: 1, total: 10, recordsWithComplaints: 7 },
   snapshot: { currentAdmissions: 9, unreadNotifications: 3, activePatients: 128, archivedPatients: 6, staffActiveNow: 4, staffSignedInToday: 7 },
 }
 export const recordsDashboard: RecordsDashboard = {
-  role: 'RECORDS_OFFICER', generatedAt, range: last7, today: todays, activity,
+  role: 'RECORDS_OFFICER', generatedAt, range: last7, today: todays, activity, complaints: { ranked: [{ name: 'Fever', count: 6, active: true }, { name: 'Headache', count: 3, active: true }], freeText: 1, total: 10, recordsWithComplaints: 7 },
   snapshot: { currentAdmissions: 9, unreadNotifications: 1, activePatients: 128, archivedPatients: 6 },
 }
 export const doctorDashboard: DoctorDashboard = {
-  role: 'DOCTOR_IN_CHARGE', generatedAt, range: last7, today: todays, activity,
+  role: 'DOCTOR_IN_CHARGE', generatedAt, range: last7, today: todays, activity, complaints: { ranked: [{ name: 'Fever', count: 6, active: true }, { name: 'Headache', count: 3, active: true }], freeText: 1, total: 10, recordsWithComplaints: 7 },
   snapshot: { currentAdmissions: 9, unreadNotifications: 0, currentAuthoredDrafts: 3 },
 }
 export const emptyActivity = { admissions: 0, discharges: 0, series: week.map((point) => ({ ...point, admissions: 0, discharges: 0 })) }

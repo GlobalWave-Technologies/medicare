@@ -19,7 +19,7 @@ other choice.
 
 **If you forget your password or cannot sign in,** select **Need help signing in?** on the sign-in
 page and contact your system administrator. They reset it and give you a new temporary password through the
-hospital's approved channel.
+infirmary's approved channel.
 
 **Install OsagyefoCare (optional):** after your first sign-in with your own password, OsagyefoCare offers
 to add itself to the device so it opens in its own window.
@@ -28,7 +28,7 @@ to add itself to the device so it opens in its own window.
 - You can install later from **Install OsagyefoCare** in the menu, where your browser supports it.
 - On iPhone or iPad, use **Share** › **Add to Home Screen** › **Add**.
 - OsagyefoCare needs a network connection: it keeps no records on the device, and shows "OsagyefoCare
-  needs a network connection to access hospital records." when it is offline.
+  needs a network connection to access infirmary records." when it is offline.
 - When an update is available, a small notice offers **Refresh when safe**. Save or close any open
   form first.
 
@@ -42,7 +42,7 @@ Everyone starts on **Overview**, which shows the figures for their own role. **R
 
 ## Patients
 
-Search for an existing patient before registering another (you can type the full name, part of it, or part of the patient number): a patient keeps one record for life, and each hospital stay is added to it. Check the patient number, name and date of birth before admitting or entering clinical information. Registration asks for names and date of birth; phone numbers are no longer collected. The duplicate warning needs a phone number, so it rarely appears now: searching first is what prevents duplicates. Never alter identifying details just to bypass a duplicate warning. Report suspected duplicate patients to the records office.
+Search for an existing patient before registering another (you can type the full name, part of it, or part of the patient number): a patient keeps one record for life, and each infirmary stay is added to it. Check the patient number, name and date of birth before admitting or entering clinical information. Registration asks for names and date of birth; phone numbers are no longer collected. The duplicate warning needs a phone number, so it rarely appears now: searching first is what prevents duplicates. Never alter identifying details just to bypass a duplicate warning. Report suspected duplicate patients to the records office.
 
 **Patients** has three views: **All patients**, **Currently admitted** and **Discharged**. Use **Register patient** to add someone (the record only), or **Register & admit** to save the record and go straight on to the room. Choose the patient's **Sex** (Male or Female); it is required for every new patient. If a name or the sex is missing, the field is marked and the cursor moves to it. Patients registered before Sex was recorded show **Not recorded**: administrators and Records Officers can record it with **Edit details** when the patient is next seen. Never guess it.
 
@@ -54,7 +54,7 @@ Editing a patient saves only the fields you changed. If another person changes t
 
 ## Admissions and discharge
 
-Appointments are no longer used. Care is recorded per hospital stay (an **admission**).
+Appointments are no longer used. Care is recorded per infirmary stay (an **admission**).
 
 - **Admit:** open the patient and select **Admit patient** (or use **Register & admit**). Enter the room, for example "Room 4" or "Ward A – Bed 6". The admission time is now unless you change it; times use the browser's local time zone, which is shown on screen. Each stay gets an admission number such as AD-000123.
 - **Already admitted:** a patient can have only one current admission. If you see "This patient is already admitted.", select **Open current admission** instead of admitting again.
@@ -104,7 +104,11 @@ Administrators can send a **New broadcast** to all active staff or to one role. 
 
 ## Overview and Reports
 
-**Overview** starts with four cards for today: **Currently admitted**, **Admissions today**, **Discharges today**, and **Total patients** (administrators and Records Officers) or **My unfinished records** (Medical Officers: your drafts, which must be finalized before discharge). Below is the **Admissions and discharges** chart for the whole hospital: choose **Last 7 days**, **Last 30 days** or **This month**. The solid line with dots is admissions and the dashed line with squares is discharges; point at a day, or select the chart and use the arrow keys, to see that day's numbers, or select **Show data table**. Then come the most recent admissions (and, for administrators and Records Officers, discharges). The figures update by themselves every minute while the Overview is open; select **Refresh** for them at once. **Register patient** at the top opens registration straight away. Days are UTC calendar days, as in Reports.
+**Overview** keeps today's admission, discharge and workload cards (plus Staff active now for administrators). **Presenting Complaints** is the default graph, covering the last 30 days. Choose **Last 7 days**, **Last 30 days**, **Last 90 days**, or enter From and Through dates and select **Apply custom range** (up to 366 days, inclusive dates). All dates use Ghana time (GMT).
+
+The complaint summary shows total occurrences, records with complaints and the most frequent category (ties are identified). Horizontal bars rank the ten most common categories, with counts and percentages of **all complaint occurrences**, not patients. Draft and finalized records are included by their time of care; voided records are excluded. Historical text matching a catalog name is included under that name; unmatched text is grouped without showing its contents. These are presenting complaints, never confirmed diagnoses or disease prevalence.
+
+Select **Admissions & Discharges** to use the existing daily chart, keyboard inspection and data table. The selected period applies to either view. Recent admissions and discharges remain below the chart. Figures refresh every minute while the page is visible; **Refresh** requests current figures and **Register patient** opens registration. A failed period change never relabels old complaint figures as the new period.
 
 **Reports** lets administrators and Records Officers review the **Patient register** and **Admissions and discharges**. Choose a reporting period and how to group it (day, week or month), then select **Apply**. Reporting dates are Ghana calendar dates and times are Ghana time (GMT). Weeks start on Monday, and the first and last week or month can be partial. Admissions are counted by admission time and discharges by discharge time, so one stay can appear in two periods. A period with no activity is a valid result, not an error. Reports never include clinical notes, diagnoses, rooms or patient names.
 
@@ -113,11 +117,11 @@ Below the summary of each tab is the detailed list:
 - **Patient register:** every patient registered in the period with patient number, name, sex, date of birth, age (babies in days or months), registration date and whether they are currently admitted. Filter by sex (including Not recorded), admission status or a name or patient number, then **Apply filters**.
 - **Admissions register:** one row per admission, with room, admission and discharge times, length of stay and status. Choose **Admitted in this period**, **Discharged in this period** or **Currently admitted**, and filter by status, sex, room or a name or number. A patient who returns is a new admission, not a new patient. Discharge notes are clinical and are never shown here.
 
-**Download PDF** (for reading and printing) or **Download CSV** (for Excel) gives every row that matches, not just the page on screen. While the file is made the page says **Preparing report…**. A PDF holds up to 2,000 rows and a CSV up to 5,000: for a longer list, narrow the filters (or use the CSV). These files name patients: they are **confidential** and say so on every page. Keep them only as long as needed, never email them outside the hospital's approved channels, and delete copies you no longer need. Every download is recorded for security.
+**Download PDF** (for reading and printing) or **Download CSV** (for Excel) gives every row that matches, not just the page on screen. While the file is made the page says **Preparing report…**. A PDF holds up to 2,000 rows and a CSV up to 5,000: for a longer list, narrow the filters (or use the CSV). These files name patients: they are **confidential** and say so on every page. Keep them only as long as needed, never email them outside the infirmary's approved channels, and delete copies you no longer need. Every download is recorded for security.
 
 **Clinical reports (Medical Officers):** **Reports** shows **Clinical activity**, the finalized clinical records written in the period (everyone's or **My records**), with a CSV summary (patient, Medical Officer, complaints, diagnoses and medicines; never clinical notes). To export a patient's clinical documentation as a PDF, open their medical record: **Export PDF** on a finalized record, **Export admission report** on an admission, or **Export clinical history** for a period you choose. Only finalized records are exported; drafts never are. The PDF is confidential medical information.
 
-The **Management report** tab summarises a period for meetings and planning: patients registered, admissions, discharges, clinical records written and patients currently admitted; Male / Female / Not recorded counts with their shares; the most common complaints (as recorded, never turned into diagnoses); and the admissions and discharges trend. Choose a period (**This month** is offered too), select **Apply**, then **Download PDF** (for reading, printing and meetings) or **Download CSV** (for Excel). The file is named after the period, for example `osagyefocare-management-report-2026-11.pdf` for November. It contains counts only, but treat it as hospital information all the same.
+The **Management report** tab summarises a period for meetings and planning: patients registered, admissions, discharges, clinical records written and patients currently admitted; Male / Female / Not recorded counts with their shares; the most common complaints (as recorded, never turned into diagnoses); and the admissions and discharges trend. Choose a period (**This month** is offered too), select **Apply**, then **Download PDF** (for reading, printing and meetings) or **Download CSV** (for Excel). The file is named after the period, for example `osagyefocare-management-report-2026-11.pdf` for November. It contains counts only, but treat it as infirmary information all the same.
 
 ## Staff Activity (administrators)
 
@@ -127,7 +131,7 @@ The **Management report** tab summarises a period for meetings and planning: pat
 
 Only administrators see **Staff & Access**. It lists every staff account with its role and status, and the totals at the top count all accounts, not just the page shown. Filter by role or status; there is no name search.
 
-**Add staff member** creates an account that can sign in straight away. Enter the institution staff number (STF- followed by 6 to 32 letters or digits) and a work email that no other account uses. Neither these nor the name can be changed later on this screen, so check them before creating the account. Choose the role deliberately. Set an initial password of 15 to 128 characters and give it to the person only through the hospital's approved secure channel, never by ordinary email, chat or ticket; it is not shown again. If creation "could not be confirmed", select **Create account** again without changing anything: the account will not be created twice. A message that the email is already in use after you changed the form may mean the first attempt worked; check the directory.
+**Add staff member** creates an account that can sign in straight away. Enter the institution staff number (STF- followed by 6 to 32 letters or digits) and a work email that no other account uses. Neither these nor the name can be changed later on this screen, so check them before creating the account. Choose the role deliberately. Set an initial password of 15 to 128 characters and give it to the person only through the infirmary's approved secure channel, never by ordinary email, chat or ticket; it is not shown again. If creation "could not be confirmed", select **Create account** again without changing anything: the account will not be created twice. A message that the email is already in use after you changed the form may mean the first attempt worked; check the directory.
 
 Select **Manage** to open an account. Every change asks for confirmation and takes effect only when the server confirms it:
 
@@ -135,12 +139,12 @@ Select **Manage** to open an account. Every change asks for confirmation and tak
 - **Suspend account** signs the person out and blocks sign-in until you select **Reactivate account**. Use it for leave or while access is reviewed.
 - **Disable account** is permanent under the current policy and cannot be reversed; the account stays on record. Use it only when the person must never regain access with this account. You must tick a confirmation first.
 - **Sign out all sessions** signs the person out on every device without changing their status, for example after a lost device or an unattended shared computer.
-- **Reset password** gives someone who forgot their password, or whose password may be known to others, a new one, and signs them out everywhere. **Set password** gives a pending account its first password; activate the account separately. Hand the password over only through the hospital's approved secure channel. It is never shown again, and you cannot reset your own password here: use **Change password** in the menu. Every password you type for someone (when adding them, resetting, or setting a first password) is temporary: they must replace it with their own the next time they sign in. Verify the person's identity with the hospital's procedure before resetting.
+- **Reset password** gives someone who forgot their password, or whose password may be known to others, a new one, and signs them out everywhere. **Set password** gives a pending account its first password; activate the account separately. Hand the password over only through the infirmary's approved secure channel. It is never shown again, and you cannot reset your own password here: use **Change password** in the menu. Every password you type for someone (when adding them, resetting, or setting a first password) is temporary: they must replace it with their own the next time they sign in. Verify the person's identity with the infirmary's procedure before resetting.
 
 At least one active administrator must always remain; the system refuses any change that would leave none. Changing, suspending or signing out your own account signs you out immediately, so keep a second active administrator who can restore access. There is no emailed reset link: a forgotten password is replaced by an administrator. Agree how staff reach an administrator out of hours.
 
 ## Getting help
 
-Provide the screen or action, approximate time, browser and the support reference shown with the error. Exclude passwords, cookies, security tokens and patient or clinical text from ordinary support messages. Use the hospital's approved secure process when a support investigation needs patient-specific information.
+Provide the screen or action, approximate time, browser and the support reference shown with the error. Exclude passwords, cookies, security tokens and patient or clinical text from ordinary support messages. Use the infirmary's approved secure process when a support investigation needs patient-specific information.
 
 Before rollout, complete a supervised practice with synthetic data: search, register and admit, a room change, a clinical record with a medication, a discharge refused because of a draft, finalize and discharge, re-admission, amend, session expiry, and checking a record after an uncertain save. Practise opening Overview and a report for each role and comparing **Currently admitted** with the Patients list. Administrators should also practise adding a test account, changing its role, suspending and reactivating it, signing out its sessions and disabling it. Confirm the support contact and downtime procedure locally.

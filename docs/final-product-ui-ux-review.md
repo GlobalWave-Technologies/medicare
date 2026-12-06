@@ -104,7 +104,7 @@ Remaining (10), accepted for client testing:
 | 40 | The clinical form says "Encounter time" | Familiar clinical term; kept to match records and reports |
 | 41 | The iPhone install offer's button reads "Done" | Clear in context |
 | 42 | Medication Catalog's button reads "Refresh list" where others read "Refresh" | Harmless |
-| 43 | Reports repeat that days are UTC days | Deliberate while the hospital's time zone is confirmed |
+| 43 | Reports repeat that days are UTC days | Deliberate while the infirmary's time zone is confirmed |
 
 ## 4. What changed, by area
 
@@ -150,7 +150,7 @@ the panel width without large empty areas (except the top bar, which holds only 
   forgot-password help shown), the temporary-password screen, each role's Overview, the patient
   record, the medical record, the clinical form (Dark), Staff & Access, Staff Activity, Medication
   Catalog, Reports and Notifications. Automated checks do not replace a screen-reader review on
-  the hospital's devices.
+  the infirmary's devices.
 - Keyboard: focus starts on the page title; Skip to main content works; every control shows a
   3-pixel outline; dialogs keep focus inside and close with Escape (asking first if something
   was typed); the phone menu closes with Escape and returns focus to the menu button; the chart
@@ -176,7 +176,7 @@ help boxes all use the dark theme's colours. System follows the device setting.
   the record offers Copy patient number.
 - "Today" and chart days are UTC calendar days, as in Reports.
 - The P3 items in section 3 marked as remaining.
-- A real screen-reader walkthrough and a check on the hospital's own phones and browsers remain
+- A real screen-reader walkthrough and a check on the infirmary's own phones and browsers remain
   part of client testing (see the [release acceptance checklist](release-acceptance-checklist.md)).
 
 ## 9. Verification

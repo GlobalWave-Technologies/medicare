@@ -12,7 +12,7 @@ export function renderManagementPdf(report: ManagementReport) {
   const doc = new ReportDocument({
     title: 'Management report', confidentiality: 'aggregate', created: new Date(report.generatedAt),
     meta: [`Reporting period: ${period} (Ghana calendar dates)`, `Generated: ${formatLongDateTime(report.generatedAt)} · grouped by ${unit}`],
-    footer: `OsagyefoCare Hospital Records · Management report · ${period}`,
+    footer: `OsagyefoCare Infirmary Records · Management report · ${period}`,
   })
   if (report.empty) doc.paragraph('No activity was recorded for this reporting period.', { style: 'bold', color: [0.3, 0.33, 0.39] })
 

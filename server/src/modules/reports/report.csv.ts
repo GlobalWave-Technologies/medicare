@@ -8,7 +8,7 @@ export function renderManagementCsv(report: ManagementReport) {
   const rows: Cell[][] = [['Section', 'Item', 'Value', 'Percentage']]
   const add = (section: string, item: string, value: Cell, share: number | null = null) => rows.push([section, item, value, share])
   const { first, last } = periodDates(report.range)
-  add('Report', 'Title', 'Management report'); add('Report', 'System', 'OsagyefoCare Hospital Records')
+  add('Report', 'Title', 'Management report'); add('Report', 'System', 'OsagyefoCare Infirmary Records')
   add('Report', 'Period start (Ghana date)', first); add('Report', 'Period end (Ghana date, inclusive)', last)
   add('Report', 'Grouped by', report.range.bucket); add('Report', 'Generated (Ghana time, GMT)', isoDateTime(report.generatedAt))
   add('Report', 'Contents', 'Aggregate counts only: no patient names, numbers, clinical notes, diagnoses or medicines')

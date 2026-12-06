@@ -29,7 +29,7 @@ export function Patients({ role, onAdd, onSelect, refreshKey = 0, initialView = 
   return <section className="panel page-panel patients-panel" aria-busy={loading}>
     <div className="panel-header patients-header">
       <div><h2>{views.find(([value]) => value === view)![1]}</h2>
-        <p>{view === 'all' ? (data ? `${data.pagination.total.toLocaleString()} patient records in this view` : 'Search permanent patient records') : view === 'admitted' ? 'Patients in hospital now, with their room.' : 'Closed stays, latest discharge first. Patients stay on record.'}</p></div>
+        <p>{view === 'all' ? (data ? `${data.pagination.total.toLocaleString()} patient records in this view` : 'Search permanent patient records') : view === 'admitted' ? 'Patients in the infirmary now, with their room.' : 'Closed stays, latest discharge first. Patients stay on record.'}</p></div>
       {canRegister && <button type="button" className="button button-primary patients-add-button" onClick={onAdd}><Plus size={17} aria-hidden="true" />Register patient</button>}
     </div>
     <div role="group" aria-label="Patient view" className="report-segments patient-views">

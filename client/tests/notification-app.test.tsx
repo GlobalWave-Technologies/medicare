@@ -42,7 +42,7 @@ const badge = () => navButton('Notifications').querySelector('.nav-badge')
 it.each(['ADMIN', 'RECORDS_OFFICER', 'DOCTOR_IN_CHARGE'] as const)('%s opens their own real inbox; only admin can broadcast', async (role) => {
   await start(role); await nav('Notifications')
   expect(host.querySelector('h1')?.textContent).toBe('Notifications')
-  expect(host.querySelector('.subheading')?.textContent).toBe('Stay up to date with hospital operations.')
+  expect(host.querySelector('.subheading')?.textContent).toBe('Stay up to date with infirmary operations.')
   expect(host.querySelectorAll('.notification-list > li')).toHaveLength(2); expect(host.textContent).not.toContain('not available yet')
   expect(Boolean(button('New broadcast'))).toBe(role === 'ADMIN')
   expect(vi.mocked(notificationsApi.list).mock.calls.every(([query]) => Object.keys(query!).every((key) => ['page', 'limit', 'read', 'type'].includes(key)))).toBe(true)

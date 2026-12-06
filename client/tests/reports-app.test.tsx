@@ -37,16 +37,16 @@ const nav = async (label: string) => { await act(async () => Array.from(host.que
 const click = async (text: string) => { await act(async () => Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find((item) => item.textContent?.trim() === text && !item.closest('[hidden]'))!.click()); await tick() }
 
 it.each([
-  ['ADMIN', ['Overview', 'Patients', 'Staff & Access', 'Staff Activity', 'Medication Catalog', 'Complaint Catalog', 'Notifications', 'Reports'], 'Monitor hospital operations and current workload.'],
-  ['RECORDS_OFFICER', ['Overview', 'Patients', 'Notifications', 'Reports'], 'Track admissions, discharges and who is in hospital.'],
+  ['ADMIN', ['Overview', 'Patients', 'Staff & Access', 'Staff Activity', 'Medication Catalog', 'Complaint Catalog', 'Notifications', 'Reports'], 'Monitor infirmary operations and current workload.'],
+  ['RECORDS_OFFICER', ['Overview', 'Patients', 'Notifications', 'Reports'], 'Track admissions, discharges and who is in the infirmary.'],
   ['DOCTOR_IN_CHARGE', ['Overview', 'Patients', 'Medical Records', 'Notifications', 'Reports'], 'See who is admitted and your clinical workload.'],
 ] as const)('%s lands on its own Overview with the revised navigation', async (role, labels, description) => {
   await start(role)
   expect(navLabels()).toEqual(labels)
   expect(host.querySelector('h1')?.textContent).toBe('Overview'); expect(host.querySelector('.subheading')?.textContent).toBe(description)
-  // The chart opens on the last 7 UTC days; every role can register a patient from the overview.
+  // The chart opens on the last 30 GMT days; every role can register a patient from the overview.
   expect(dashboardApi.get).toHaveBeenCalledOnce(); expect(Object.keys(vi.mocked(dashboardApi.get).mock.calls[0]![0]!).sort()).toEqual(['from', 'to'])
-  expect(host.querySelector('.kpi-card')).not.toBeNull(); expect(host.querySelector('.activity-chart')).not.toBeNull()
+  expect(host.querySelector('.kpi-card')).not.toBeNull(); expect(host.querySelector('.complaint-chart')).not.toBeNull()
   await act(async () => host.querySelector<HTMLButtonElement>('.dashboard-register')!.click()); await tick()
   expect(host.querySelector('[role="dialog"] h2')?.textContent).toBe('Register patient')
 })

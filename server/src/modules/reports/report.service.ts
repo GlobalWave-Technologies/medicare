@@ -1,11 +1,11 @@
 import { Prisma, type PrismaClient, type StaffRole } from '../../generated/prisma/client.js'
 import { assertCurrentActor } from '../auth/security.transaction.js'
 import type { AuthContext } from '../auth/auth.context.js'
-import { assertPermission, type Permission } from '../../shared/authorization/permissions.js'
+import { assertPermission, hasPermission, type Permission } from '../../shared/authorization/permissions.js'
 import { rangeDto } from './report.dto.js'
 import { DAY_MS, resolveReportRange, type ReportQuery } from './report.validation.js'
 import { admissionActivity, authoredDrafts, currentAdmissions, ownUnreadNotifications, patientActivity, patientSnapshot } from './report.queries.js'
-import { managementReport } from './report.management.js'
+import { complaintCounts, managementReport } from './report.management.js'
 import { staffPresenceCounts } from '../staff-activity/activity.service.js'
 
 const dashboardPermission = { ADMIN: 'DASHBOARD_VIEW_ADMIN', RECORDS_OFFICER: 'DASHBOARD_VIEW_RECORDS',
@@ -20,7 +20,7 @@ function reportTransaction<T>(db: PrismaClient, auth: AuthContext,
   }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 10000 })
 }
 // Every role sees aggregate counts only: patients admitted now, today's admissions and discharges,
-// and the daily admission/discharge series for the chart (hospital-wide). Admin and Records also
+// and the daily admission/discharge series for the chart (infirmary-wide). Admin and Records also
 // see patient totals; a Medical Officer sees their own unfinished clinical records; Admin also sees
 // how many staff are active now and signed in today (counts only).
 export function getDashboardForPrincipal(db: PrismaClient, auth: AuthContext, query: { from?: string; to?: string }) {
@@ -30,7 +30,11 @@ export function getDashboardForPrincipal(db: PrismaClient, auth: AuthContext, qu
     const midnight = new Date(now); midnight.setUTCHours(0, 0, 0, 0)
     const today = (await admissionActivity(tx, { from: midnight, to: new Date(midnight.getTime() + DAY_MS), bucket: 'day' })).summary
     const activity = await admissionActivity(tx, range)
-    const common = { role, generatedAt: now.toISOString(), range: rangeDto(range),
+    // Existing operational aggregate access, or existing clinical read access, is required.
+    if (!hasPermission(role, 'REPORT_OPERATIONAL_VIEW')) assertPermission(role, 'CLINICAL_RECORD_READ')
+    const counts = await complaintCounts(tx, range)
+    const complaints = { ranked: counts.ranked, freeText: counts.freeText, total: counts.total, recordsWithComplaints: counts.recordsWithComplaints }
+    const common = { complaints, role, generatedAt: now.toISOString(), range: rangeDto(range),
       today: { admissions: today.admissionsInRange, discharges: today.dischargesInRange },
       activity: { admissions: activity.summary.admissionsInRange, discharges: activity.summary.dischargesInRange, series: activity.series } }
     const snapshot = { currentAdmissions: await currentAdmissions(tx), unreadNotifications: await ownUnreadNotifications(tx, auth.principal.id) }

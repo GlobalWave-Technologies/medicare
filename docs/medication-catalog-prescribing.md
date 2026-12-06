@@ -70,7 +70,7 @@ twice on one record triggers a warning, and every catalog change is audited.
 
 The migration seeds the old list with readable capitalisation. Two spellings were standardised
 so that searching by the usual name finds them. Both are easy to reverse before release if the
-hospital prefers the old wording (deactivate the entry and add the preferred name).
+infirmary prefers the old wording (deactivate the entry and add the preferred name).
 
 | Old list | Catalog name | Change |
 | --- | --- | --- |
@@ -276,7 +276,7 @@ prescribing. Staff Activity shows the addition as "Added a medicine to the catal
    and `20261111120100_medication_catalog`). A second run reports nothing pending.
 2. Re-run `server/ops/runtime-grants.sql`: it adds `SELECT, INSERT, UPDATE` on `Medication` (no `DELETE`).
 3. `server/ops/restore-check.sql` now includes the `Medication` table.
-4. Ask an administrator to review the initial catalog and add the hospital's other medicines
+4. Ask an administrator to review the initial catalog and add the infirmary's other medicines
    before Medical Officers start prescribing (Medical Officers can also add a missing one later).
 
 Phase 19F (Medical Officers adding medicines) has no migration and no grant change: the runtime

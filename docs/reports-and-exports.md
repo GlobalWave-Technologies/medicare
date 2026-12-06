@@ -45,7 +45,7 @@ record): completed years; under one year, completed months; under one month, day
 Unchanged in meaning from Phase 19H, now with draft and finalized records counted separately and a
 "How these figures are counted" section.
 
-- **PDF:** masthead (OsagyefoCare Hospital Records, Kwame Nkrumah Hall Infirmary logo, title, period,
+- **PDF:** masthead (OsagyefoCare Infirmary Records, Kwame Nkrumah Hall Infirmary logo, title, period,
   generation time), the aggregate-data notice, patient activity (patients registered, admissions,
   discharges, clinical records written with finalized and draft counts, currently admitted), patient
   sex (registrations and admissions, Male, Female, Not recorded, shares), the ten most common
@@ -133,7 +133,7 @@ Clinical file names never contain a patient's name or a diagnosis.
   notice on the first page, "CONFIDENTIAL" in the running header and the notice in every footer.
   Every such CSV starts with the same notice.
 - Clinical reports also say **Contains confidential patient medical information. Handle in accordance
-  with hospital confidentiality and data protection policies.**
+  with infirmary confidentiality and data protection policies.**
 - The management report keeps its aggregate-data notice and "AGGREGATE DATA" badge.
 
 ## PDF design and fonts

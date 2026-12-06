@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Phase 19G: the sign-in and temporary-password screens as a hospital records system presents
+// Phase 19G: the sign-in and temporary-password screens as a infirmary records system presents
 // them: factual wording, administrator-assisted help, plain errors, a quiet theme choice, and the
 // app's own validation, loading and slow-network states.
 import { act } from 'react'
@@ -37,19 +37,19 @@ it('presents factual, operational wording in a banner and a main landmark, with 
   await render()
   const banner = host.querySelector('header.login-visual')!, main = host.querySelector('main.login-form-wrap')!
   expect(banner.querySelector('.login-headline')?.textContent).toBe('Secure records.Clearer care.')
-  expect(banner.textContent).toContain('A protected workspace for managing patient admissions, clinical records and hospital operations.')
-  expect(banner.textContent).toContain('Access for authorized hospital staff')
-  expect(banner.querySelector('.brand-copy')?.textContent).toBe('OsagyefoCareHospital Records')
+  expect(banner.textContent).toContain('A protected workspace for managing patient admissions, clinical records and infirmary operations.')
+  expect(banner.textContent).toContain('Access for authorized infirmary staff')
+  expect(banner.querySelector('.brand-copy')?.textContent).toBe('OsagyefoCareInfirmary Records')
   expect(host.textContent).not.toMatch(/Clarity for every|moments that matter|GlobalWave|HIPAA|unhackable|military-grade|completely secure/i)
   expect(Array.from(host.querySelectorAll('h1')).map((h) => h.textContent)).toEqual(['Sign in to OsagyefoCare'])
   expect(main.querySelector('.eyebrow')?.textContent).toBe('Welcome back')
-  expect(main.querySelector('.login-helper')?.textContent).toBe('Access your hospital workspace using your assigned staff account.')
+  expect(main.querySelector('.login-helper')?.textContent).toBe('Access your infirmary workspace using your assigned staff account.')
   expect(host.querySelectorAll('.login-orbit[aria-hidden="true"]')).toHaveLength(2)
 })
 
 it('starts with an empty email field and keeps sign-in autocomplete for password managers', async () => {
   await render()
-  expect([field('email').value, field('email').placeholder, field('email').autocomplete, field('email').type]).toEqual(['', 'name@hospital.org', 'username', 'email'])
+  expect([field('email').value, field('email').placeholder, field('email').autocomplete, field('email').type]).toEqual(['', 'name@infirmary.org', 'username', 'email'])
   expect([field('password').value, field('password').type, field('password').autocomplete]).toEqual(['', 'password', 'current-password'])
   expect(host.textContent).not.toMatch(/ama\.mensah|@example\.com/)
   await act(async () => button('Show password')!.click()); expect(field('password').type).toBe('text')
@@ -64,7 +64,7 @@ it('checks the fields itself, marks them and moves focus, without sending anythi
   expect(described(field('email'))).toBe('Enter your email address.'); expect(described(field('password'))).toBe('Enter your password.')
   expect(document.activeElement).toBe(field('email')); expect(login).not.toHaveBeenCalled()
   await type('email', 'not-an-address'); await type('password', 'x'); await submit()
-  expect(described(field('email'))).toBe('Enter a valid email address, for example name@hospital.org.'); expect(field('password').getAttribute('aria-invalid')).toBeNull()
+  expect(described(field('email'))).toBe('Enter a valid email address, for example name@infirmary.org.'); expect(field('password').getAttribute('aria-invalid')).toBeNull()
   expect(login).not.toHaveBeenCalled()
 })
 
@@ -125,7 +125,7 @@ it('offers administrator-assisted help and a factual security note', async () =>
   const toggle = button('Need help signing in?')!
   expect(toggle.getAttribute('aria-expanded')).toBe('false'); await act(async () => toggle.click())
   expect(host.querySelector('#login-forgot-note')?.textContent?.trim()).toBe('Contact your system administrator if you have forgotten your password or cannot access your account.')
-  expect(host.querySelector('.login-security')?.textContent).toBe('Authorized hospital staff only. Activity in OsagyefoCare is recorded for security and accountability.')
+  expect(host.querySelector('.login-security')?.textContent).toBe('Authorized infirmary staff only. Activity in OsagyefoCare is recorded for security and accountability.')
 })
 
 it('keeps a labelled, compact Light / Dark / System choice below the form', async () => {
@@ -136,7 +136,7 @@ it('keeps a labelled, compact Light / Dark / System choice below the form', asyn
   expect(options.map((item) => item.textContent)).toEqual(['Light', 'Dark', 'System'])
   await act(async () => options[1]!.click()); expect(options.map((item) => item.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false'])
   await act(async () => options[2]!.click()); expect(options[2]!.getAttribute('aria-pressed')).toBe('true')
-  expect(host.querySelector('footer.login-meta .login-copyright')?.textContent).toBe('© 2026 OsagyefoCare Hospital Records')
+  expect(host.querySelector('footer.login-meta .login-copyright')?.textContent).toBe('© 2026 OsagyefoCare Infirmary Records')
 })
 
 it('presents the temporary password change in the same frame, plainly, with no way to skip it', async () => {

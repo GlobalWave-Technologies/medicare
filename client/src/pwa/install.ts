@@ -1,5 +1,5 @@
 // Installation as a home-screen / desktop app. Optional: nothing here gates access to OsagyefoCare.
-// The only things stored are two device preferences that carry no identity or hospital data.
+// The only things stored are two device preferences that carry no identity or infirmary data.
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>

@@ -66,7 +66,7 @@ export function staffFormProblems(form: StaffForm): Partial<Record<StaffField, s
   }
   const email = form.email.trim()
   if (!email) problems.email = 'Enter the work email address.'
-  else if (email.length > EMAIL_LIMIT || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) problems.email = 'Enter a valid email address, for example name@hospital.org.'
+  else if (email.length > EMAIL_LIMIT || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) problems.email = 'Enter a valid email address, for example name@infirmary.org.'
   if (!normalizeStaffNumber(form.staffNumber)) problems.staffNumber = 'Enter the staff number.'
   else if (!/^STF-[A-Z0-9]{6,32}$/u.test(normalizeStaffNumber(form.staffNumber))) problems.staffNumber = 'Use STF- followed by 6 to 32 letters or digits, for example STF-A1B2C3.'
   if (!form.role) problems.role = 'Choose a role for this account.'

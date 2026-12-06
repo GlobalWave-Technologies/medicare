@@ -98,7 +98,7 @@ describe('report authorization and contracts', () => {
       if (allowed) {
         expect(response.body.success).toBe(true)
         expect(response.body.data.range.timezone).toBe('UTC')
-        expect(JSON.stringify(response.body)).not.toMatch(/Private|patientId|clinicianId|createdById|authorId|password|csrf|session|email|diagnos|complaint|medicalHistory|content|roomNumber|dischargeNotes/)
+        expect(JSON.stringify(response.body)).not.toMatch(/Private|patientId|clinicianId|createdById|authorId|password|csrf|session|email|diagnos|medicalHistory|content|roomNumber|dischargeNotes/)
       }
     })
   }
@@ -112,13 +112,13 @@ describe('report authorization and contracts', () => {
   })
   it.each(roles)('%s receives only its server-selected dashboard contract', async (role) => {
     const { data } = (await read(`${paths[0]}?from=${from}&to=${to}`, actor(role))).body
-    expect(Object.keys(data).sort()).toEqual(['role', 'generatedAt', 'range', 'snapshot', 'today', 'activity'].sort())
+    expect(Object.keys(data).sort()).toEqual(['role', 'generatedAt', 'range', 'snapshot', 'today', 'activity', 'complaints'].sort())
     expect(data.role).toBe(role)
     const common = ['currentAdmissions', 'unreadNotifications']
     const extra = role === 'DOCTOR_IN_CHARGE' ? ['currentAuthoredDrafts'] : ['activePatients', 'archivedPatients', ...(role === 'ADMIN' ? ['staffActiveNow', 'staffSignedInToday'] : [])]
     expect(Object.keys(data.snapshot).sort()).toEqual([...common, ...extra].sort())
     expect(Object.keys(data.today).sort()).toEqual(['admissions', 'discharges'])
-    // The chart series is hospital-wide, aggregate-only and identical for every role.
+    // The chart series is infirmary-wide, aggregate-only and identical for every role.
     expect(data.activity).toEqual({ admissions: 3, discharges: 2, series: [
       { period: '2024-02-28', admissions: 2, discharges: 1 }, { period: '2024-02-29', admissions: 1, discharges: 1 }, { period: '2024-03-01', admissions: 0, discharges: 0 }] })
     expect(data.range.bucket).toBe('day')
@@ -132,9 +132,9 @@ describe('report authorization and contracts', () => {
   it.each(['role', 'clinicianId', 'authorId', 'patientId', 'status', 'page', 'limit', 'timezone', 'where', 'orderBy', 'select', 'include', 'diagnosis'])('rejects report selector %s', async (key) => {
     for (const path of paths.slice(1)) expect((await read(`${path}?${key}=injected`)).status).toBe(400)
   })
-  it('limits the dashboard chart to 31 UTC days', async () => {
+  it('allows custom dashboard ranges but limits them to 366 GMT days', async () => {
     expect((await read(`${paths[0]}?from=2024-01-01T00:00:00Z&to=2024-02-01T00:00:00Z`)).status).toBe(200)
-    const over = await read(`${paths[0]}?from=2024-01-01T00:00:00Z&to=2024-02-01T00:00:00.001Z`)
+    const over = await read(`${paths[0]}?from=2024-01-01T00:00:00Z&to=2025-01-01T00:00:00.001Z`)
     expect([over.status, over.body.error.code]).toEqual([400, 'REPORT_RANGE_TOO_LARGE'])
     const month = (await read(`${paths[0]}?from=2024-01-01T00:00:00Z&to=2024-02-01T00:00:00Z`)).body.data
     expect(month.activity.series).toHaveLength(31)
@@ -196,7 +196,7 @@ describe('patient, admission and clinical aggregates', () => {
     const { data } = (await read(path)).body
     const today = new Date(data.generatedAt); today.setUTCHours(0, 0, 0, 0)
     expect(Date.parse(data.range.to)).toBe(today.getTime() + 86400000)
-    expect(Date.parse(data.range.to) - Date.parse(data.range.from)).toBe((path === paths[0] ? 7 : 30) * 86400000)
+    expect(Date.parse(data.range.to) - Date.parse(data.range.from)).toBe(30 * 86400000)
   })
   it('normalizes offset endpoints before filtering and grouping', async () => {
     const { data } = (await read(`${paths[1]}?${query('2024-02-28T02:00:00+02:00', '2024-03-01T22:00:00-02:00')}`)).body
@@ -222,11 +222,11 @@ describe('patient, admission and clinical aggregates', () => {
 })
 
 describe('dashboard snapshots, audit and privacy', () => {
-  it('returns a valid empty personal workload and a full 7-day chart for a Medical Officer with no activity', async () => {
+  it('returns a valid empty personal workload and a full 30-day chart for a Medical Officer with no activity', async () => {
     const who = await newActor(), response = await read(paths[0], who)
     expect(response.status).toBe(200)
     expect(response.body.data.snapshot).toEqual({ currentAuthoredDrafts: 0, currentAdmissions: await current(), unreadNotifications: 0 })
-    expect(response.body.data.activity.series).toHaveLength(7)
+    expect(response.body.data.activity.series).toHaveLength(30)
     expect(JSON.stringify(response.body.data)).not.toMatch(/null|NaN|Infinity/)
   })
   it.each(roles)('%s sees actual UTC-today admissions and discharges, also as the last chart point', async (role) => {
@@ -250,7 +250,7 @@ describe('dashboard snapshots, audit and privacy', () => {
     expect((await read(paths[0], other)).body.data.snapshot.unreadNotifications).toBe(2)
     expect(await db.notificationRecipient.count({ where: { staffUserId: who.id, readAt: null } })).toBe(1)
   })
-  it('counts current admissions hospital-wide for every role, independently of report dates', async () => {
+  it('counts current admissions infirmary-wide for every role, independently of report dates', async () => {
     const before = await current()
     await stay('2023-06-01T00:00:00Z')
     await stay('2023-06-01T00:00:00Z', '2023-06-02T00:00:00Z')

@@ -43,7 +43,7 @@ to it, refreshes by itself one minute after the last load while the page is visi
 **Refresh** button. A hidden browser tab makes no requests and catches up once when shown again.
 No WebSockets are used.
 
-**Roles and privacy.** Every role sees the same hospital-wide chart, which contains only counts. No
+**Roles and privacy.** Every role sees the same infirmary-wide chart, which contains only counts. No
 patient names, rooms, clinical text or staff details reach the dashboard. Administrators and Records
 Officers still cannot open clinical records or medication history.
 
@@ -175,7 +175,7 @@ scrolling, and with automated accessibility checks.
   type and wrap cleanly, and search accepts part of a number, but they are hard to read aloud or
   type. Short sequential numbers (like the `AD-000001` admission numbers) would need a migration
   and a decision on existing numbers; this is recommended as the next change.
-- "Today" and the chart's days are **UTC calendar days**, as in Reports. For a hospital on UTC this
+- "Today" and the chart's days are **UTC calendar days**, as in Reports. For a infirmary on UTC this
   is the local day.
 - The chart labels its lines through the legend, tooltip and data table rather than text at the end
   of each line, which would collide on phones.

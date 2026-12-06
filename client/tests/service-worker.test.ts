@@ -176,7 +176,7 @@ it('the build plugin writes sw.js listing the built assets (and no source maps)'
 const png = (path: string) => { const data = readFileSync(path); return { signature: data.subarray(1, 4).toString(), width: data.readUInt32BE(16), height: data.readUInt32BE(20) } }
 it('the manifest preserves OsagyefoCare identity and references versioned, correctly sized icons', () => {
   const manifest = JSON.parse(readFileSync(join(CLIENT, 'public/manifest.webmanifest'), 'utf8'))
-  expect(manifest).toMatchObject({ id: '/', name: 'OsagyefoCare – Hospital Records', short_name: 'OsagyefoCare', start_url: '/', scope: '/', display: 'standalone', theme_color: '#c2410c', background_color: '#f9fafb' })
+  expect(manifest).toMatchObject({ id: '/', name: 'OsagyefoCare – Infirmary Records', short_name: 'OsagyefoCare', start_url: '/', scope: '/', display: 'standalone', theme_color: '#c2410c', background_color: '#f9fafb' })
   const icons = manifest.icons as { src: string; sizes: string; type: string; purpose: string }[]
   for (const [size, purpose] of [['192x192', 'any'], ['512x512', 'any'], ['512x512', 'maskable']]) {
     const icon = icons.find((candidate) => candidate.sizes === size && candidate.purpose === purpose)!

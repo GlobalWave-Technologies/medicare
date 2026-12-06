@@ -12,8 +12,8 @@ appears only on their Overview. Sections below describe the current contracts; t
 appointment report is kept at the end for reference.
 
 **Phase 19C** reshaped the dashboard around a live chart: it now returns today's admissions and
-discharges and a daily admissions/discharges series for the chart period (last 7 UTC days by
-default, at most 31 days). The Medical Officer's period clinical counts (`period.clinical`), the
+discharges and a daily admissions/discharges series for the chart period (originally last 7 UTC days by
+default, at most 31 days; superseded by Phase 19K below). The Medical Officer's period clinical counts (`period.clinical`), the
 administrator's active-staff counts and the period registration count were removed from the
 dashboard; registrations remain in the patient report. See
 [final UI/UX audit](final-ui-ux-audit.md).
@@ -59,12 +59,11 @@ upper instant. `from < to` is required, with a maximum duration of 366 elapsed
 24-hour days. Supported UTC endpoint years are 1–9999. Future ranges are allowed;
 they simply count nothing yet.
 
-With no endpoints, the dashboard chart covers the 7 UTC calendar dates ending with today
-(today minus 6 days through tomorrow's UTC midnight); a dashboard range longer than 31 days is
-rejected with `REPORT_RANGE_TOO_LARGE`. Reports default to the 30 UTC calendar dates ending with
-today (today minus 29 days through tomorrow). The server OS timezone is never used for calendar
-grouping. A requested range replaces the dashboard's default chart period; the `today` counts always
-cover today's UTC date.
+With no endpoints, both the dashboard and reports cover the 30 Ghana/GMT calendar dates ending today (today minus 29 days through tomorrow's midnight). Both accept custom half-open ranges up to 366 days; larger ranges return `REPORT_RANGE_TOO_LARGE`. Daily dashboard series can contain up to 367 partial-edge buckets. The dashboard UI offers 7, 30 and 90 days and inclusive custom dates. `today` remains independent of the selected range.
+
+Phase 19K adds `complaints: { ranked: [{ name, count, active }], freeText, total, recordsWithComplaints }` to every authorized dashboard contract. It uses the **same** `complaintCounts` SQL aggregation as management reports, one additional query per dashboard request. `ranked` contains catalog categories only; unmatched historical text is represented solely by `freeText`. No patient/record identifiers, descriptions, diagnoses or notes are returned. Access requires the existing role-specific dashboard permission plus existing `REPORT_OPERATIONAL_VIEW` or `CLINICAL_RECORD_READ` permission. No role permissions changed. Admin/Records retain aggregate access; Medical Officers use existing clinical read access. The management-report endpoint itself remains unavailable to Medical Officers.
+
+Draft and finalized records are counted by `occurredAt` in `[from, to)`; voided records are excluded. Each complaint entry contributes one occurrence. Historical unlinked entries match catalog names case-insensitively after trimming and collapsing whitespace. Inactive catalog entries remain included. `recordsWithComplaints` is distinct clinical records; `total` is all occurrences including unmatched text. Percentages divide by `total`. The UI ranks catalog categories plus the grouped historical category, displays at most ten, and retains the full denominator. It never describes complaints as diagnoses or prevalence.
 
 Day buckets begin at UTC midnight, week buckets on Monday at UTC midnight, and
 month buckets on the first at UTC midnight. The label `period` is the bucket's
@@ -118,7 +117,7 @@ All dashboards return `{ role, generatedAt, range, snapshot, today, activity }`:
 
 | Field | Meaning |
 | --- | --- |
-| `snapshot.currentAdmissions` | Stays with status `ADMITTED` now, hospital-wide |
+| `snapshot.currentAdmissions` | Stays with status `ADMITTED` now, infirmary-wide |
 | `snapshot.unreadNotifications` | The signed-in user's own unread notifications |
 | `snapshot.activePatients`, `archivedPatients` | ADMIN and RECORDS_OFFICER only |
 | `snapshot.staffActiveNow`, `staffSignedInToday` | ADMIN only (Phase 19D): staff who made a request in the last 5 minutes, and staff who signed in since UTC midnight; counts only |
@@ -127,7 +126,7 @@ All dashboards return `{ role, generatedAt, range, snapshot, today, activity }`:
 | `activity` | The chart period: totals and one row per UTC day, admissions by `admittedAt`, discharges by `dischargedAt` |
 
 Every figure is an aggregate count; no patient, staff or clinical record is returned. Admission
-figures cover the whole hospital for every role. The range bucket is always `day` and cannot be
+figures cover the whole infirmary for every role. The range bucket is always `day` and cannot be
 client-selected.
 
 `unreadNotifications` counts only current
@@ -214,7 +213,7 @@ days, **This month**, Last 90 days and Custom dates.
 
 Complaints are reported as recorded: no diagnosis is inferred from them. Nothing in the report names a
 patient, gives a patient number, room, clinical note, diagnosis or medicine, or links a complaint to a
-person. Small periods can still have small counts; share them with the same care as other hospital data.
+person. Small periods can still have small counts; share them with the same care as other infirmary data.
 
 `GET /api/v1/reports/management/export?format=pdf|csv` (plus the same range parameters) returns the
 same report as a download named `osagyefocare-report-<first date>-to-<last date>.pdf|csv`:

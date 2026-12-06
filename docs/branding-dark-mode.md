@@ -1,6 +1,6 @@
 # Branding and dark mode
 
-OsagyefoCare uses the hospital's orange-and-white identity in a light theme and a matching
+OsagyefoCare uses the infirmary's orange-and-white identity in a light theme and a matching
 dark theme. Both themes come from one set of colour tokens in
 `client/src/styles/App.css`, and every screen uses those tokens. This page records:
 
@@ -26,7 +26,7 @@ with a caduceus, "Kwame Nkrumah Hall" in orange, "Infirmary" in white and a stet
 | `client/public/icons/apple-touch-icon.png` | 180 | The oval on its own black | iPhone and iPad home screens |
 
 - **One brand component:** `Brand` (`client/src/components/branding/BrandMarks.tsx`) shows the logo,
-  then "OsagyefoCare" with "Hospital Records" beneath. The logo keeps its proportions (46 px high,
+  then "OsagyefoCare" with "Infirmary Records" beneath. The logo keeps its proportions (46 px high,
   38 px in the compact mobile header).
 - **Screen readers:** the logo's text alternative is "Kwame Nkrumah Hall Infirmary", the words it
   shows.
@@ -34,14 +34,14 @@ with a caduceus, "Kwame Nkrumah Hall" in orange, "Infirmary" in white and a stet
   traces its edge. The light theme needs none.
 - **Offline:** `logo.png` is part of the app shell the service worker keeps, so the sign-in and
   connection-required screens show it without a network.
-- **Reports:** the management report PDF and CSV say "OsagyefoCare Hospital Records" and download
+- **Reports:** the management report PDF and CSV say "OsagyefoCare Infirmary Records" and download
   as `osagyefocare-report-<first date>-to-<last date>.pdf|csv`. The PDF has no logo image.
 - **Source image:** the supplied JPEG is 541 × 393 px, so the logo is sharp at the sizes used here
   but would look soft printed large. Ask the client for a vector or larger original if it is needed
   on posters or printed forms.
 
 - **Report PDFs (Phase 19I):** every report PDF carries the logo (`server/assets/report-logo.png`, a
-  240 px copy of the same image), "OsagyefoCare Hospital Records" and "Kwame Nkrumah Hall Infirmary",
+  240 px copy of the same image), "OsagyefoCare Infirmary Records" and "Kwame Nkrumah Hall Infirmary",
   with orange accents. See [reports and secure exports](reports-and-exports.md#pdf-design-and-fonts).
 - **Favicon review (Phase 19I):** the browser-tab and app icons are made from the client's logo only.
   At 16 px the oval reads as a black mark (the lettering needs 32 px or more); no other emblem was
@@ -295,9 +295,9 @@ The walkthrough passed 1,117 of 1,117 checks. Further checks covered:
 ## Remaining limitations
 
 - **Autofill.** Password-manager autofill is covered by a style rule but could not be
-  triggered by automation. Check it once by hand in each hospital browser.
+  triggered by automation. Check it once by hand in each infirmary browser.
 - **Browsers.** Live checks ran in Chrome. Firefox, Safari and Edge should be checked on
-  hospital devices.
+  infirmary devices.
 - **Forced colours.** Windows high-contrast mode is left to the operating system and has no
   dedicated styling.
 - **Per device.** The preference belongs to the browser, not the staff account, so it does

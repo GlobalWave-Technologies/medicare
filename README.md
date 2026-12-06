@@ -1,6 +1,6 @@
-# OsagyefoCare - Hospital Records
+# OsagyefoCare - Infirmary Records
 
-React and TypeScript frontend for hospital records: patients, admissions and discharge,
+React and TypeScript frontend for infirmary records: patients, admissions and discharge,
 clinical records, reports and notifications, with an Express/PostgreSQL backend.
 OsagyefoCare was called Medicare until November 2026. It carries the client's logo (Kwame Nkrumah
 Hall Infirmary); [name and logo](docs/branding-dark-mode.md#name-and-logo) lists the logo files and
@@ -12,7 +12,7 @@ export auditing and limits.
 credentials, HttpOnly sessions, backend roles and CSRF-protected logout.
 The [patient frontend](docs/frontend-patient-integration.md) supports listing,
 search, registration, detail, editing, archive and reactivation with role-aware actions.
-[Admissions and discharge](docs/admissions-discharge.md) covers hospital stays: register and
+[Admissions and discharge](docs/admissions-discharge.md) covers infirmary stays: register and
 admit, room changes with history, the Medical Officer's admission-scoped medical record, structured
 medication orders and an atomic discharge that never deletes anything. Appointments have been retired.
 [Medication catalog and prescribing](docs/medication-catalog-prescribing.md) covers the controlled medicine

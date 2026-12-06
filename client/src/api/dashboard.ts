@@ -1,9 +1,10 @@
 import { request } from './client'
-import { count, generated, invalidResponse, rangeParams, record, type ReportRange } from './reports'
+import { count, generated, invalidResponse, rangeParams, record, type ManagementReport, type ReportRange } from './reports'
 
 // Aggregate counts only: no patient, staff or clinical record ever reaches the dashboard.
 type Common = {
   generatedAt: string; range: ReportRange
+  complaints: ManagementReport['complaints']
   today: { admissions: number; discharges: number }
   activity: { admissions: number; discharges: number; series: ActivityPoint[] }
 }
@@ -17,7 +18,7 @@ export type Dashboard = AdminDashboard | RecordsDashboard | DoctorDashboard
 export type DashboardQuery = { from?: string; to?: string }
 
 function series(value: unknown): ActivityPoint[] {
-  if (!Array.isArray(value) || value.length > 32) throw invalidResponse()
+  if (!Array.isArray(value) || value.length > 367) throw invalidResponse()
   return value.map((item) => {
     const row = record(item)
     if (typeof row.period !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(row.period)) throw invalidResponse()
@@ -32,7 +33,15 @@ export const dashboardApi = {
     const data = record(await request<unknown>(`/dashboard${rangeParams(query, false)}`, { signal, headers: automatic ? { 'X-Background-Refresh': '1' } : undefined }))
     const { generatedAt, range } = generated(data), snapshot = record(data.snapshot), today = record(data.today), activity = record(data.activity)
     if (range.bucket !== 'day') throw invalidResponse()
-    const common: Common = { generatedAt, range, today: { admissions: count(today.admissions), discharges: count(today.discharges) },
+    const complaints = record(data.complaints)
+    if (!Array.isArray(complaints.ranked)) throw invalidResponse()
+    const ranked = complaints.ranked.map((item) => {
+      const row = record(item)
+      if (typeof row.name !== 'string' || typeof row.active !== 'boolean') throw invalidResponse()
+      return { name: row.name, active: row.active, count: count(row.count) }
+    })
+    const common: Common = { generatedAt, range,
+      complaints: { ranked, total: count(complaints.total), freeText: count(complaints.freeText), recordsWithComplaints: count(complaints.recordsWithComplaints) }, today: { admissions: count(today.admissions), discharges: count(today.discharges) },
       activity: { admissions: count(activity.admissions), discharges: count(activity.discharges), series: series(activity.series) } }
     const shared = { currentAdmissions: count(snapshot.currentAdmissions), unreadNotifications: count(snapshot.unreadNotifications) }
     if (data.role === 'DOCTOR_IN_CHARGE') return { ...common, role: data.role, snapshot: { ...shared, currentAuthoredDrafts: count(snapshot.currentAuthoredDrafts) } }

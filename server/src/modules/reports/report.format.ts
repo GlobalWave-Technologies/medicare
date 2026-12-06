@@ -1,4 +1,4 @@
-// Dates, ages, file names and CSV cells for every report. The hospital is in Ghana, which keeps
+// Dates, ages, file names and CSV cells for every report. The infirmary is in Ghana, which keeps
 // Greenwich Mean Time all year (no daylight saving), so a Ghana calendar date is the UTC date: the
 // stored UTC timestamps are unchanged and simply labelled "Ghana time (GMT)" for staff.
 export const TIME_LABEL = 'Ghana time (GMT)'

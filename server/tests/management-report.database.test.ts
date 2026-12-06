@@ -153,7 +153,7 @@ describe('management report exports', () => {
     const entries = raw.slice(xref).split('\n').slice(3).filter((line) => / 00000 n $/.test(line))
     entries.forEach((line, index) => expect(raw.slice(Number(line.slice(0, 10)), Number(line.slice(0, 10)) + `${index + 1} 0 obj`.length)).toBe(`${index + 1} 0 obj`))
     const pages = pdfPages(pdf), text = pdfText(pdf)
-    for (const phrase of ['OsagyefoCare Hospital Records', 'Kwame Nkrumah Hall Infirmary', 'Management report', 'Reporting period: 1 May 2023 – 31 May 2023 (Ghana calendar dates)',
+    for (const phrase of ['OsagyefoCare Infirmary Records', 'Kwame Nkrumah Hall Infirmary', 'Management report', 'Reporting period: 1 May 2023 – 31 May 2023 (Ghana calendar dates)',
       'Patient activity', 'Patient sex', 'Most common complaints', 'Admissions and discharges by week', `Page 1 of ${pages.length}`, 'Not recorded', 'Fever',
       'Chills (no longer offered)', 'Recorded as free text before the complaint list', '1 finalized · 5 draft', 'How these figures are counted'])
       expect(text).toContain(phrase)
@@ -226,4 +226,19 @@ describe('management report access', () => {
     expect([denied.entityType, denied.metadata]).toEqual(['REPORT', { source: 'API', report: 'MANAGEMENT', format: 'PDF' }])
     expect(logs).not.toMatch(/Fever|Headache|PrivatePatient|registrations|%PDF/)
   })
+})
+
+// Same synthetic database, range and inclusion rules: the dashboard must reconcile exactly.
+it.each(['ADMIN', 'RECORDS_OFFICER', 'DOCTOR_IN_CHARGE'] as const)('%s dashboard complaints reconcile with management', async (role) => {
+  const management = await read(`${base}?${query()}`)
+  const dashboard = await read(`/api/v1/dashboard?${new URLSearchParams({ from, to })}`, actor(role))
+  expect(dashboard.status).toBe(200)
+  expect(dashboard.headers['cache-control']).toBe('no-store')
+  expect(dashboard.body.data.complaints).toEqual(management.body.data.complaints)
+  expect(JSON.stringify(dashboard.body.data.complaints)).not.toMatch(/Private|patientId|encounterId|description|diagnos|notes/i)
+})
+it('returns zero complaint totals for an empty dashboard period', async () => {
+  const result = await read('/api/v1/dashboard?from=1990-01-01T00:00:00Z&to=1990-01-31T00:00:00Z')
+  expect(result.status).toBe(200)
+  expect(result.body.data.complaints).toEqual({ ranked: [], freeText: 0, total: 0, recordsWithComplaints: 0 })
 })

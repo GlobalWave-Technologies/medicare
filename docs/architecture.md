@@ -16,7 +16,7 @@ Patient demographics now live under `/api/v1/patients`; see the
 [patient API and domain permission policy](patient-api.md). Administrative patient
 access is separate from clinical-record access; ADMIN has no implicit
 clinical permissions. Patient services use explicit DTOs and transactional audits.
-Hospital stays live under `/api/v1/admissions`; see
+Infirmary stays live under `/api/v1/admissions`; see
 [admissions and discharge](admissions-discharge.md). A patient has at most one current
 admission (partial unique index) and stays never overlap (GiST exclusion). Admission locks the
 patient row; room change and discharge lock the admission row; triggers keep stays permanent, room

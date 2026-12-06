@@ -5,9 +5,9 @@ import { AppError } from '../../shared/errors/AppError.js'
 export const DAY_MS = 86400000
 export const MAX_RANGE_DAYS = 366
 export const MAX_BUCKETS = 367
-// The dashboard chart shows daily points: at most one month (31 days), last 7 days by default.
-export const DASHBOARD_MAX_DAYS = 31
-export const DASHBOARD_DEFAULT_DAYS = 7
+// Dashboard: last 30 Ghana/GMT days by default; custom ranges share the report limit.
+export const DASHBOARD_MAX_DAYS = 366
+export const DASHBOARD_DEFAULT_DAYS = 30
 export const reportBucketSchema = z.enum(['day', 'week', 'month'])
 export type ReportBucket = z.infer<typeof reportBucketSchema>
 const rangeFields = { from: timezoneTimestamp.optional(), to: timezoneTimestamp.optional() }
@@ -26,7 +26,7 @@ const sex = z.enum(['MALE', 'FEMALE', 'NOT_RECORDED']).optional()
 export const patientRegisterQuerySchema = z.object({ ...rangeFields, sex, status: z.enum(['ADMITTED', 'NOT_ADMITTED']).optional(), search, ...page }).strict().refine(paired)
 export const patientRegisterExportSchema = z.object({ ...rangeFields, sex, status: z.enum(['ADMITTED', 'NOT_ADMITTED']).optional(), search, format: z.enum(['pdf', 'csv']) }).strict().refine(paired)
 export type PatientRegisterFilters = Omit<z.infer<typeof patientRegisterQuerySchema>, 'page' | 'limit'>
-// Admissions: those admitted in the period, those discharged in the period, or everyone in hospital now.
+// Admissions: those admitted in the period, those discharged in the period, or everyone in the infirmary now.
 const admissionFields = { ...rangeFields, basis: z.enum(['admitted', 'discharged', 'current']).default('admitted'),
   status: z.enum(['ADMITTED', 'DISCHARGED']).optional(), sex, room: z.string().trim().min(1).max(100).optional(), search }
 export const admissionRegisterQuerySchema = z.object({ ...admissionFields, ...page }).strict().refine(paired)
@@ -49,8 +49,8 @@ export function assertExportSize(rows: number, limit: number) {
   if (rows > limit) throw new AppError(422, 'REPORT_TOO_LARGE', 'The report has more rows than can be exported at once; narrow the filters', { rows, limit })
 }
 
-// Half-open ranges compose without counting midnight twice. Defaults include today: the last 7
-// UTC days for the dashboard, the last 30 for reports.
+// Half-open ranges compose without counting midnight twice. Defaults include today: the last 30
+// GMT days for both dashboard and reports.
 export function resolveReportRange(query: { from?: string; to?: string; bucket?: ReportBucket }, dashboard: boolean, now = new Date()): ReportRange {
   const today = new Date(now); today.setUTCHours(0, 0, 0, 0)
   const from = query.from ? new Date(query.from) : new Date(today.getTime() - (dashboard ? DASHBOARD_DEFAULT_DAYS - 1 : 29) * DAY_MS)
@@ -63,7 +63,7 @@ export function resolveReportRange(query: { from?: string; to?: string; bucket?:
     throw new AppError(400, 'REPORT_RANGE_TOO_LARGE', 'Report range cannot exceed 366 days')
   }
   if (dashboard && to.getTime() - from.getTime() > DASHBOARD_MAX_DAYS * DAY_MS) {
-    throw new AppError(400, 'REPORT_RANGE_TOO_LARGE', 'Dashboard range cannot exceed 31 days')
+    throw new AppError(400, 'REPORT_RANGE_TOO_LARGE', 'Dashboard range cannot exceed 366 days')
   }
   return { from, to, bucket: query.bucket ?? 'day' }
 }

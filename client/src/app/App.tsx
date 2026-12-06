@@ -37,20 +37,20 @@ import { useOffline } from '../pwa/connectivity'
 import '../styles/App.css'
 
 const descriptions: Record<View, string> = {
-  Overview: 'Monitor hospital operations and current workload.',
-  Patients: 'Register patients, admit them, change rooms and see who is in hospital.',
+  Overview: 'Monitor infirmary operations and current workload.',
+  Patients: 'Register patients, admit them, change rooms and see who is in the infirmary.',
   'Medical records': 'Document care for admitted patients: clinical records, diagnoses and medications.',
   Staff: 'Manage staff accounts, roles and system access.',
   Activity: 'See who is signed in, when staff last used the system, and recent actions.',
   Medicines: 'Keep the list of medicines Medical Officers prescribe from.',
   Complaints: 'Keep the list of complaints Medical Officers record on clinical records.',
   Reports: 'The management report, the patient register and admissions and discharges for a reporting period, with PDF and CSV downloads.',
-  Notifications: 'Stay up to date with hospital operations.',
+  Notifications: 'Stay up to date with infirmary operations.',
 }
 
 // Overview and Reports describe the dashboard and reports the server provides for each role.
 const roleDescriptions: Partial<Record<StaffUser['role'], Partial<Record<View, string>>>> = {
-  RECORDS_OFFICER: { Overview: 'Track admissions, discharges and who is in hospital.' },
+  RECORDS_OFFICER: { Overview: 'Track admissions, discharges and who is in the infirmary.' },
   DOCTOR_IN_CHARGE: {
     Overview: 'See who is admitted and your clinical workload.', Patients: 'Register and admit patients, change rooms and open their medical records.',
     Reports: 'Clinical activity from finalized records, with a CSV summary. Individual clinical reports are exported from a patient’s medical record.',

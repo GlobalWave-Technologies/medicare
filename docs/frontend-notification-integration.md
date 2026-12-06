@@ -70,7 +70,7 @@ and keeps the session; a 401 uses the existing global invalidation.
 ## Inbox, filters and pagination
 
 The page heading (from the shell) is **Notifications** with "Stay up to date with
-appointments and hospital operations." The panel header offers **Refresh**
+appointments and infirmary operations." The panel header offers **Refresh**
 (accessible name "Refresh notifications"), **Mark all as read** and, for ADMIN,
 **New broadcast**. Two small summary pills show the server unread count and the
 backend `total` for the current filter. Neither is an organization-wide figure.

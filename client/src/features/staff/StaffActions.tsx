@@ -131,9 +131,9 @@ export function PasswordDialog({ member, onClose, onDone }: { member: StaffMembe
   return <Confirm title={setup ? 'Set password' : 'Reset password'} mutation="password" command={command} confirm={setup ? 'Set password' : 'Reset password'}
     confirmClass="staff-button-caution" busyText={setup ? 'Setting password…' : 'Resetting password…'} onClose={onClose} onSubmit={submit} tone="caution" warning={setup
       ? <><p>This sets the password {name} will use to sign in. The account stays Pending until you activate it.</p>
-        <p>Give the password to {name} through your hospital’s approved secure channel. It isn’t shown again after you save it.</p></>
+        <p>Give the password to {name} through your infirmary’s approved secure channel. It isn’t shown again after you save it.</p></>
       : <><p>This replaces {name}’s password and <strong>immediately signs them out on all devices</strong>. Their old password stops working.</p>
-        <p>Give the new password to {name} through your hospital’s approved secure channel. It isn’t shown again after you save it. OsagyefoCare never emails or displays passwords.</p></>}>
+        <p>Give the new password to {name} through your infirmary’s approved secure channel. It isn’t shown again after you save it. OsagyefoCare never emails or displays passwords.</p></>}>
     <div ref={fields} className="staff-password">
       <div className="staff-password-heading"><strong>New password</strong>
         <button type="button" className="button button-ghost staff-password-toggle" aria-pressed={show} aria-controls={`${id}-password ${id}-confirm`} onClick={() => setShow((value) => !value)}>

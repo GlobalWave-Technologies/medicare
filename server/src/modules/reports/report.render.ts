@@ -25,14 +25,14 @@ function admissionFilterText(filters: AdmissionRegisterFilters) {
 }
 // CSV files open with the confidentiality notice and what the file contains, then one table.
 const preamble = (title: string, lines: [string, Cell][], clinical = false): Cell[][] =>
-  [[CONFIDENTIAL], ...(clinical ? [[CLINICAL_NOTICE]] : []), ['Report', `OsagyefoCare Hospital Records - ${title}`], ...lines, []]
+  [[CONFIDENTIAL], ...(clinical ? [[CLINICAL_NOTICE]] : []), ['Report', `OsagyefoCare Infirmary Records - ${title}`], ...lines, []]
 
 // ---- Patient register ---------------------------------------------------------------------------------
 export function renderPatientRegisterPdf(rows: PatientRegisterRow[], range: Range, filters: PatientRegisterFilters, generatedAt: Date) {
   const period = periodLabel(range)
   const doc = new ReportDocument({ title: 'Patient register', confidentiality: 'confidential', created: generatedAt,
     meta: [`Patients registered: ${period} (Ghana calendar dates)`, patientFilterText(filters), `Generated: ${formatLongDateTime(generatedAt)}`],
-    footer: `OsagyefoCare Hospital Records · Patient register · ${period}` })
+    footer: `OsagyefoCare Infirmary Records · Patient register · ${period}` })
   const count = (test: (row: PatientRegisterRow) => boolean) => formatCount(rows.filter(test).length)
   doc.tiles([{ label: 'Patients listed', value: formatCount(rows.length) }, { label: 'Male', value: count((row) => row.sex === 'MALE') },
     { label: 'Female', value: count((row) => row.sex === 'FEMALE') }, { label: 'Sex not recorded', value: count((row) => !row.sex) },
@@ -59,7 +59,7 @@ export function renderAdmissionRegisterPdf(report: AdmissionRegister, range: Ran
   const period = periodLabel(range)
   const doc = new ReportDocument({ title: 'Admissions and discharges', confidentiality: 'confidential', orientation: 'landscape', created: generatedAt,
     meta: [basisText(filters, range), admissionFilterText(filters), `Generated: ${formatLongDateTime(generatedAt)}`],
-    footer: `OsagyefoCare Hospital Records · Admissions and discharges · ${filters.basis === 'current' ? 'currently admitted' : period}` })
+    footer: `OsagyefoCare Infirmary Records · Admissions and discharges · ${filters.basis === 'current' ? 'currently admitted' : period}` })
   doc.tiles([{ label: 'Admissions in period', value: formatCount(report.summary.admittedInPeriod), detail: `Admitted ${period}` },
     { label: 'Discharges in period', value: formatCount(report.summary.dischargedInPeriod), detail: `Discharged ${period}` },
     { label: 'Currently admitted', value: formatCount(report.summary.currentlyAdmitted), detail: 'When generated' },
@@ -93,7 +93,7 @@ export function renderClinicalPdf(report: ClinicalReport, generatedAt: Date, ran
   const scope = report.kind === 'record' ? `Clinical record ${report.reference}` : report.kind === 'admission' ? `All finalized clinical records of admission ${report.reference}`
     : `Finalized clinical records written ${periodLabel(range!)} (Ghana calendar dates)`
   const doc = new ReportDocument({ title, confidentiality: 'clinical', created: generatedAt,
-    meta: [scope, `Generated: ${formatLongDateTime(generatedAt)}`], footer: `OsagyefoCare Hospital Records · ${title} · Patient ${patient.patientNumber}` })
+    meta: [scope, `Generated: ${formatLongDateTime(generatedAt)}`], footer: `OsagyefoCare Infirmary Records · ${title} · Patient ${patient.patientNumber}` })
   doc.heading('Patient', 60)
   doc.keyValues([['Full name', patient.name], ['Patient number', patient.patientNumber], ['Sex', sexLabel(patient.sex)],
     ['Date of birth', patient.dateOfBirth ? formatLongDate(patient.dateOfBirth) : 'Not recorded'], ['Age', `${patient.age} (on ${formatLongDate(generatedAt)})`]], 3)

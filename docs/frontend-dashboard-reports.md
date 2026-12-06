@@ -1,5 +1,11 @@
 # Step 15 — Dashboard and reports frontend
 
+## Phase 19K current behavior
+
+The Overview defaults to **Presenting Complaints**, last 30 Ghana/GMT days. It displays occurrence and record totals, the leading category, and a responsive top-ten horizontal chart with occurrence percentages. **Admissions & Discharges** remains available through an accessible pressed-button switch with no extra request. Period controls offer 7, 30, 90 days and custom inclusive dates up to 366 days. Both charts use one database-backed dashboard response. See [dashboard API](dashboard-reports-api.md) and [staff guide](staff-release-guide.md) for inclusion and authorization rules. All product descriptors now say **Infirmary Records**; the product remains **OsagyefoCare**.
+
+The sections below retain the earlier implementation history.
+
 ## Phase 19A update
 
 Appointments were retired, so the Overview and Reports now show admissions and discharges
@@ -22,7 +28,7 @@ its appointment figures, charts and navigation rows are historical.
     notifications for everyone; patients on record (with the archived count) for Admin and
     Records Officer; active staff for Admin; **My unfinished records** for the Medical Officer,
     explaining that a patient cannot be discharged while one is open.
-  - *Hospital activity* for the period: **Admissions** and **Discharges** for everyone;
+  - *Infirmary activity* for the period: **Admissions** and **Discharges** for everyone;
     patients registered for Admin and Records Officer; records documented, records finalized
     and amendments added (their own) for the Medical Officer.
   - **Recent admissions** for everyone and **Recent discharges** for Admin and Records Officer,
@@ -103,7 +109,7 @@ storage, nothing polls, and there is no SSE or WebSocket.
 
 | Role | Navigation | Overview | Reports |
 |---|---|---|---|
-| Admin | Overview, Patients, Appointments, Staff, Reports, Notifications | Hospital operations | Patient activity, Appointment activity |
+| Admin | Overview, Patients, Appointments, Staff, Reports, Notifications | Infirmary operations | Patient activity, Appointment activity |
 | Records Officer | Overview, Patients, Appointments, Reports, Notifications | Registration and appointments | Patient activity, Appointment activity |
 | Doctor in Charge | Overview, Patients, Appointments, Medical records, Reports, Notifications | Own workload | My clinical activity |
 
@@ -127,7 +133,7 @@ storage, nothing polls, and there is no SSE or WebSocket.
   - **Records Officer:** the same without staff.
   - **Doctor:** my upcoming appointments, my open drafts and unread notifications.
 - **Activity {today | in the last N days}:** labelled with the UTC dates and its
-  scope ("Across the whole hospital" or "Only appointments assigned to you and your own
+  scope ("Across the whole infirmary" or "Only appointments assigned to you and your own
   clinical work").
   - **Admin and Records Officer:** patients registered, appointments, and the server's
     cancellation and no-show rates (for example "1 of 12 appointments cancelled").

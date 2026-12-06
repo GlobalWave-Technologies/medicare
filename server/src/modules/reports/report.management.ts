@@ -33,7 +33,7 @@ async function sexCounts(db: Database, range: ReportRange) {
 // same name only when the names are identical apart from capitals and spacing; any other typed text
 // is counted in one "free text" figure and never listed (it could describe an individual patient).
 // Complaints only: nothing is inferred about diagnoses.
-async function complaintCounts(db: Database, range: ReportRange) {
+export async function complaintCounts(db: Database, range: ReportRange) {
   const from = range.from.toISOString(), to = range.to.toISOString()
   // Performance (Phase 19I): catalog complaints are counted by their link, and only complaints typed
   // before the catalog (no link) are matched by name. Matching every row by a normalised name made a
@@ -63,12 +63,7 @@ async function complaintCounts(db: Database, range: ReportRange) {
     else named.set(row.name, { name: row.name, count: countNumber(row.count), active: row.active ?? true })
   }
   const ranked = [...named.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
-  const [records] = await db.$queryRaw<[{ records: bigint; finalized: bigint; drafts: bigint }]>(Prisma.sql`
-    SELECT count(*) AS records, count(*) FILTER (WHERE e."status" = 'REVIEWED') AS finalized, count(*) FILTER (WHERE e."status" = 'DRAFT') AS drafts
-    FROM "Encounter" e WHERE e."status" <> 'VOIDED' AND e."occurredAt" >= ${from}::timestamptz AND e."occurredAt" < ${to}::timestamptz`)
-  return { ranked, freeText, total: ranked.reduce((sum, row) => sum + row.count, freeText),
-    clinicalRecords: countNumber(records.records), finalizedRecords: countNumber(records.finalized), draftRecords: countNumber(records.drafts),
-    recordsWithComplaints }
+  return { ranked, freeText, total: ranked.reduce((sum, row) => sum + row.count, freeText), recordsWithComplaints }
 }
 
 // A management report: aggregate counts for a period, ready to read on screen or export. It holds
@@ -76,12 +71,16 @@ async function complaintCounts(db: Database, range: ReportRange) {
 export async function managementReport(db: Database, range: ReportRange, now: Date) {
   const registrations = await patientActivity(db, range), admissions = await admissionActivity(db, range)
   const sex = await sexCounts(db, range), complaints = await complaintCounts(db, range)
+  const from = range.from.toISOString(), to = range.to.toISOString()
+  const [records] = await db.$queryRaw<[{ records: bigint; finalized: bigint; drafts: bigint }]>(Prisma.sql`
+    SELECT count(*) AS records, count(*) FILTER (WHERE e."status" = 'REVIEWED') AS finalized, count(*) FILTER (WHERE e."status" = 'DRAFT') AS drafts
+    FROM "Encounter" e WHERE e."status" <> 'VOIDED' AND e."occurredAt" >= ${from}::timestamptz AND e."occurredAt" < ${to}::timestamptz`)
   const byPeriod = new Map(registrations.series.map((row) => [row.period, row.registrations]))
   const series = admissions.series.map((row) => ({ period: row.period, registrations: byPeriod.get(row.period) ?? 0, admissions: row.admissions, discharges: row.discharges }))
   if (series.length !== buildTimeBuckets(range).length) throw new Error('Unexpected report series')
   const activity = { registrations: registrations.registrationsInRange, admissions: admissions.summary.admissionsInRange,
-    discharges: admissions.summary.dischargesInRange, clinicalRecords: complaints.clinicalRecords,
-    finalizedRecords: complaints.finalizedRecords, draftRecords: complaints.draftRecords, currentAdmissions: await currentAdmissions(db) }
+    discharges: admissions.summary.dischargesInRange, clinicalRecords: countNumber(records.records),
+    finalizedRecords: countNumber(records.finalized), draftRecords: countNumber(records.drafts), currentAdmissions: await currentAdmissions(db) }
   return {
     generatedAt: now.toISOString(), range: rangeDto(range), activity, sex,
     complaints: { ranked: complaints.ranked, freeText: complaints.freeText, total: complaints.total, recordsWithComplaints: complaints.recordsWithComplaints },
@@ -98,7 +97,7 @@ export const MANAGEMENT_DEFINITIONS = [
   ['Admissions', 'Admissions whose admission time is in the period. A readmission is a new admission, never a new registration.'],
   ['Discharges', 'Discharges whose discharge time is in the period, whenever the patient was admitted.'],
   ['Clinical records written', 'Records whose recorded time of care is in the period: finalized and draft are counted separately; voided records are excluded.'],
-  ['Currently admitted', 'Patients in hospital when the report was generated. It does not depend on the period.'],
+  ['Currently admitted', 'Patients in the infirmary when the report was generated. It does not depend on the period.'],
   ['Patient sex', 'Patients registered in the period, and the patient of each admission in the period. "Not recorded" means the patient was registered before sex was recorded; it is never guessed.'],
   ['Most common complaints', 'Complaints on clinical records written in the period (finalized and draft), counted once per record. Reported as recorded: no diagnosis is inferred.'],
 ] as const
